@@ -478,7 +478,7 @@ The default maximum request body is 4,000,000 bytes. Requests larger than that r
 
 Long-running calls are streamed after the server’s stream threshold so that response headers are sent before model execution finishes. The body remains the same contract response; whitespace heartbeat chunks do not change the JSON result.
 
-The browser’s default model-call timeout is 15 minutes for `fill`, `judge`, `style_fit`, `plan`, and `generate`. `status` uses a five-second timeout. A client integrating independently should choose timeouts appropriate to its deployment and use named jobs when it must recover from a lost connection.
+The browser’s default model-call timeout is 20 minutes for `fill`, `judge`, `style_fit`, `plan`, and `generate`. `status` uses a five-second timeout. A client integrating independently should choose timeouts appropriate to its deployment and use named jobs when it must recover from a lost connection.
 
 ## Client behavior
 
