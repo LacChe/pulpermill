@@ -230,7 +230,7 @@ def test_a_long_chapter_with_large_related_cards_fits_the_context_at_some_squeez
     kit = Kit(request)
     flow = fill.build_flow(request, kit)
     made, factor, measures = budget.fit(lambda f: [budget.Sized(s.name, s.text(f), s.max_output) for s in flow.worst_case()])
-    assert all(m.ok for m in measures) and flow.worst_case()[0].max_output == fill.MAX_OUTPUT
+    assert all(m.ok for m in measures) and flow.worst_case()[0].max_output == (fill.WORLD_MAX_OUTPUT if card == "world" else fill.MAX_OUTPUT)
 
 
 # ---- the check -------------------------------------------------------------------------------------------------------------------
