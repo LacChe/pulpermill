@@ -18,7 +18,9 @@ from pulpermill.prompter.stub.stub import sample
 from . import common
 
 VERSION = "fill-4"
-MAX_OUTPUT = 2000      # a long World (nine places and their detail) is the heaviest reply
+MAX_OUTPUT = 2000      # the reply of every card but the World
+WORLD_MAX_OUTPUT = 4200      # five items in each of five lists, every text at its cap, measures about 4,040 tokens; at half the caps it is still over 2,200,
+                             # so 2,000 cut the reply off mid-JSON on both attempts (see docs/model-calls.md)
 
 
 def language_name(code: str | None) -> str:
@@ -325,7 +327,8 @@ class FillFlow(Flow):
         return None
 
     def _step(self) -> Step:
-        return Step("fill", lambda f: build_prompt(self.request, self.kit, f), "json", MAX_OUTPUT, self.kit.grammar.fill(),
+        limit = WORLD_MAX_OUTPUT if self.request.get("card") == "world" else MAX_OUTPUT
+        return Step("fill", lambda f: build_prompt(self.request, self.kit, f), "json", limit, self.kit.grammar.fill(),
                     self._check, "structured", True)
 
     def next(self, results):
