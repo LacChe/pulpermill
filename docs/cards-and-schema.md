@@ -297,9 +297,9 @@ Some cards can stand alone more easily than others:
 | Style | Portable writing direction | Does not depend on a particular cast or world |
 | Characters | Portable character descriptions | Identity and traits do not contain ties |
 | World | Portable setting description | Describes facts without assigning ownership |
-| Entanglements | Story glue | References characters and world items |
-| Setup | Story launch | References the project protagonist and story context |
-| Outline | Growing chapter plan | References current project state and history |
+| Entanglements | Story glue; can be exported and brought into another story | References characters and world items by id. In another story a link to something that is not there comes in blank, as if it had not been filled in, and the rest of the card comes in |
+| Setup | Story launch (not exported) | References the project protagonist and story context |
+| Outline | Growing chapter plan (not exported) | References current project state and history |
 
 This separation prevents relationships, ownership, and current story state from being hidden inside portable descriptions.
 

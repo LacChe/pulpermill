@@ -1,5 +1,5 @@
 """Entanglements card: the connections between people, groups, things and places.
-Glue (static): reads Characters and World, not portable. It holds ties and holdings only. The card is locked once the
+Glue (static): reads Characters and World. Portable: in another story a link to someone or something that is not there comes in blank (the page does this). It holds ties and holdings only. The card is locked once the
 story starts and changes only through shifts (see shifts.py). A tie's two ends and a holding's holdee are its identity (`identity=True`).
 It is the only card that links to other cards, always by id. The writer prompt shows names."""
 from .common import spec, Rule, Item
@@ -8,7 +8,7 @@ CARD = {
     "id": "entanglements",
     "type": "glue",
     "reads": ["characters", "world"],
-    "portable": False,
+    "portable": True,
     "between_chapters": "static",
 }
 

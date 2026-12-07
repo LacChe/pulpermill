@@ -33,7 +33,7 @@ test("the story is the title and every written chapter in order, in one markdown
   assert.equal(storyMarkdown({ chapters: [] }), "# Untitled story\n");
 });
 
-test("each card is its own file: the portable ones, and the entanglements for the writer's records", async () => {
+test("each card is its own file: style, each person, the world and the entanglements", async () => {
   const project = await story(1);
   const files = cardFiles(schema, project);
   assert.deepEqual(files.map((f) => f.name), [
@@ -42,7 +42,8 @@ test("each card is its own file: the portable ones, and the entanglements for th
   ]);
   assert.deepEqual(files.map((f) => JSON.parse(f.text)[CARD_FILE_KEY]), ["style", "characters", "characters", "world", "entanglements"]);
   assert.equal(new Set(files.map((f) => f.name)).size, files.length);
-  assert.equal(readCardFile(files[4].text, schema).reason, "not_portable", "it can be kept, but not brought into another story");
+  assert.equal(readCardFile(files[4].text, schema).ok, true, "the entanglements can be brought in like any other card file");
+  assert.equal(readCardFile(JSON.stringify({ [CARD_FILE_KEY]: "setup", values: {} }), schema).reason, "not_portable");
 });
 
 // A finished story whose chapter changed the edge of one tie, as the model's chapters do.
@@ -84,7 +85,7 @@ test("a story that changed nothing gives every card once, and one a chapter did 
 
 test("a card file reads back as the same card", async () => {
   const project = await story(1);
-  for (const f of cardFiles(schema, project).filter((file) => JSON.parse(file.text)[CARD_FILE_KEY] !== "entanglements")) {      // that one is kept, not brought in
+  for (const f of cardFiles(schema, project)) {
     const read = readCardFile(f.text, schema);
     assert.equal(read.ok, true, f.name);
     assert.deepEqual(read.ignored, [], f.name);

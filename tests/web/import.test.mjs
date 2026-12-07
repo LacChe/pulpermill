@@ -2,6 +2,7 @@ import "./text-setup.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { schema, readyProject } from "./helpers.mjs";
+import { story } from "./fixture.mjs";
 import { newProject, settledProject, addInstance, setNote, noteFor } from "../../web/logic.js";
 import { lockStaticCards } from "../../web/gate.js";
 import { cardFiles, readCardFile, fileKind, planImport, planBatchImport, applyImport, linksLost, relinkMap, CARD_FILE_KEY } from "../../web/exporting.js";
@@ -91,6 +92,52 @@ test("a card with malformed World fields is rejected as incorrectly formatted", 
   assert.equal(result.accepted.length, 0);
   assert.equal(result.failed[0].reason, "wrong_format");
   assert.equal(project.world.name, "");
+});
+
+// A story's entanglements, written out as a card file, and an empty project of the kind it will be brought into.
+const entanglementsFile = () => {
+  const p = story();
+  return cardFiles(schema, p).find((f) => JSON.parse(f.text)[CARD_FILE_KEY] === "entanglements");
+};
+const withPeople = (ids) => {
+  const project = blank();
+  for (const id of ids) { const c = addInstance(project, schema.cards.characters); c.id = id; c.name = `Person ${id}`; }
+  return project;
+};
+const tiesOf = (plan) => plan.next.ties.map((t) => [t.tie_from, t.tie_to, t.bond]);
+
+test("entanglements come in like any card, and a link to someone this story does not have comes in blank", () => {
+  const file = entanglementsFile();
+  const original = JSON.parse(file.text).values.ties;
+  const [a, b] = [original[0].tie_from, original[0].tie_to];
+  const read = readCardFile(file.text, schema, { strict: true });
+  assert.equal(read.ok, true);
+  const none = planImport(schema, blank(), read);
+  assert.equal(none.ok, true);
+  assert.ok(none.next.ties.length === original.length, "the ties come in, with their words");
+  assert.ok(none.next.ties.every((t) => t.tie_from === "" && t.tie_to === ""), "no one is here, so every end is blank");
+  assert.equal(none.next.ties[0].bond, original[0].bond);
+  assert.equal(none.next.ties[0].edge, original[0].edge);
+  assert.ok(none.next.holdings.every((h) => h.holdee === "" && h.held_by === ""), "so are a holding's thing and holder");
+  assert.ok(none.unlinked >= original.length * 2);
+  const some = planImport(schema, withPeople([a]), read);
+  assert.deepEqual(tiesOf(some)[0].slice(0, 2), [a, ""], "the end that is here stays, the one that is not is blank");
+  const both = planImport(schema, withPeople([a, b]), read);
+  assert.deepEqual(tiesOf(both)[0].slice(0, 2), [a, b]);
+});
+
+test("in a group import the entanglements come in after the people and the world they link to, whatever the order of the files", () => {
+  const source = story();
+  const files = cardFiles(schema, source);
+  const people = files.filter((f) => JSON.parse(f.text)[CARD_FILE_KEY] === "characters");
+  const ent = files.find((f) => JSON.parse(f.text)[CARD_FILE_KEY] === "entanglements");
+  const entries = [ent, ...people].map((f) => ({ file: f.name, text: f.text }));      // the entanglements first
+  const result = planBatchImport(schema, blank(), entries);
+  assert.equal(result.failed.length, 0);
+  assert.equal(result.accepted.at(-1).plan.card, "entanglements");
+  const ids = new Set(people.map((f) => JSON.parse(f.text).values.id));
+  const ties = result.accepted.at(-1).plan.next.ties;
+  assert.ok(ties.some((t) => ids.has(t.tie_from) && ids.has(t.tie_to)), "the links to the people brought in the same time are kept");
 });
 
 test("the same character brought in twice gets a new id the second time", async () => {
