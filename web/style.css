@@ -295,11 +295,12 @@ select.text-control[hidden], .checks[hidden] { display: none; }
 .connection[data-state="unreachable"]::before { color: var(--bad); }
 .backend-bar button { padding: var(--sp-1) var(--sp-3); font-size: var(--fs-small); }
 /* What the model is doing and how far along, at the right end of the bar; only while a call runs. */
-.run-progress { --run-track: min(120px, 30vw); margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex: 0 1 auto; min-width: 0; max-width: 100%; color: var(--muted); }
+.run-progress { --run-track: min(120px, 30vw); margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); flex: 0 0 auto; max-width: 100%; color: var(--muted); }
 .run-progress[hidden] { display: none; }
-/* The label is as wide as its words and never shrinks to make room, so no browser can squeeze it down to a letter; the bar stays at the right
-   end and the words grow leftwards. Only when the window is too narrow for both is the label cut, to what is left beside the bar. */
-.run-progress-label { flex: 0 0 auto; min-width: 0; max-width: calc(100% - var(--run-track) - var(--sp-2)); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The label is as wide as its words, and neither it nor the bar's box may be squeezed: no size here depends on the size of its own parent
+   (a percentage of a box that is itself sized by its contents is resolved differently, and sometimes to nothing, by different browsers, which
+   left a single letter). The only limit is the window: what is left of its width beside the bar, the bar's side padding and the gap. */
+.run-progress-label { flex: 0 0 auto; max-width: calc(100vw - var(--run-track) - var(--sp-2) - 2 * var(--sp-5) - 1rem); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .run-progress-track { position: relative; flex: 0 0 var(--run-track); height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
 .run-progress-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.25s linear; }
 .run-progress-mark { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--surface-1); }   /* the gaps between steps */
