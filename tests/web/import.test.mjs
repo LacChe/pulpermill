@@ -165,6 +165,29 @@ test("a file of this version with parts that do not fit is refused, and says whi
   assert.deepEqual(result.failed[0].fields, ["rules"]);
 });
 
+// "New project" gives a project that has drawn no card yet (no world, no entanglements). Every card file comes into it.
+test("every card file comes into a brand-new project, the world included, and each can be undone", async () => {
+  const files = cardFiles(schema, await readyProject());
+  assert.ok(files.length >= 4);
+  const project = newProject(schema);
+  const result = planBatchImport(schema, project, files.map((f) => ({ file: f.name, text: f.text })));
+  assert.deepEqual(result.failed, []);
+  assert.equal(result.accepted.length, files.length);
+  const dones = result.accepted.map(({ plan }) => applyImport(schema, project, plan));
+  assert.equal(project.world.name, JSON.parse(files.find((f) => JSON.parse(f.text)[CARD_FILE_KEY] === "world").text).values.name);
+  for (const done of dones.reverse()) assert.equal(done.undo().done, true);
+});
+
+test("a world file comes into a project that has nothing in it yet, on its own", async () => {
+  const world = cardFiles(schema, await readyProject()).find((f) => JSON.parse(f.text)[CARD_FILE_KEY] === "world");
+  const project = newProject(schema);
+  const plan = planImport(schema, project, readCardFile(world.text, schema, { strict: true }));
+  assert.equal(plan.ok, true);
+  const done = applyImport(schema, project, plan);
+  assert.ok(project.world.name);
+  assert.equal(done.undo().done, true);
+});
+
 test("the same character brought in twice gets a new id the second time", async () => {
   const files = filesOf(await readyProject());
   const project = blank();

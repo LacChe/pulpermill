@@ -61,7 +61,7 @@ export function createImportPanel(root, hooks) {
       dones = result.accepted.map(({ plan }) => applyImport(schema, project, plan));
     } catch {
       close();
-      hooks.notice(STRINGS.failedFile.replace("{file}", session.entries.map((entry) => entry.file).join(", ")).replace("{reason}", STRINGS.reasons.wrong_format), "notice-bad");
+      hooks.notice(STRINGS.failedFile.replace("{file}", session.entries.map((entry) => entry.file).join(", ")).replace("{reason}", STRINGS.reasons.import_failed), "notice-bad");
       return;
     }
     const last = result.accepted[result.accepted.length - 1].plan;

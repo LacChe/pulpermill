@@ -420,7 +420,8 @@
       "locked": "{card} is locked, so nothing can be brought into it.",
       "no_target": "That character is not there any more.",
       "duplicate_batch": "Another file in this selection is for the same card.",
-      "conflicting_id": "A character with this id is already in the project or another selected file."
+      "conflicting_id": "A character with this id is already in the project or another selected file.",
+      "import_failed": "The card file looks right, but this page could not bring it in. Nothing was changed."
     },
     "undoBlocked": "Undo would throw away what you changed since the card came in, so nothing was put back.",
     "unlinked": "{n} links to people, groups, things or places that are not in this story were left blank."
