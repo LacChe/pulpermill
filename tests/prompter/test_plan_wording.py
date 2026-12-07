@@ -640,7 +640,7 @@ def test_idea_use_reaches_the_trace_and_not_the_reply(tmp_path):
 
 # ---- the pressure (world-pressure-2): the line, the judge, the notes ----------------------------------------------------------------
 
-SENTENCE = "a part of the collision, whether or not it has anything to do with the aim or the tie to begin with"
+SENTENCE = "to work. It comes into play in one concrete moment of the collision"
 
 
 def with_pressure(request=None, kind="rule") -> dict:

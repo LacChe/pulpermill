@@ -201,7 +201,7 @@ def test_the_brainstorm_and_the_plan_carry_the_three_combinations_instead_of_one
     for prompt in (brainstorm, planned):
         assert "## The three combinations" in prompt and "Combination 1" in prompt and "Combination 3" in prompt and "## The tie in the spotlight" not in prompt
         assert all(i not in prompt for i in ids_in(request))
-        assert "is a part of that chapter's collision, whether or not it has anything to do with the aim or the tie to begin with" in prompt
+        assert "is what that chapter puts to work. It comes into play in one concrete moment of the collision" in prompt
         assert "is kept at its price, bent, or broken, with what follows its breaking" in prompt
     assert "one idea for each, in order: idea 1 is built on combination 1" in brainstorm
     assert "Choose one idea and build the plan on it alone" in planned and "Begin your reply with idea" in planned and "combine two" not in planned

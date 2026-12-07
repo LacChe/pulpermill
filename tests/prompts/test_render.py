@@ -647,10 +647,10 @@ OBJECT_PRESSURE = {"kind": "object", "name": "The ledger", "description": "Green
 def test_a_pressure_is_one_kind_sentence_and_the_element_in_words_once():
     rule = render.render_pressure(RULE_PRESSURE)
     sentence, element = rule.split("\n")
-    assert "the rule below is a part of the collision" in sentence and "The rule itself stays as it is." in sentence and "object below" not in sentence
+    assert "puts the rule below to work" in sentence and "The rule itself stays as it is." in sentence and "object below" not in sentence
     assert element == "Debts are written, never spoken. Cost: A spoken debt is void. When broken: The board is shamed."
     thing = render.render_pressure(OBJECT_PRESSURE).split("\n")
-    assert "the object below is a part of the collision" in thing[0] and "rule below" not in thing[0]
+    assert "puts the object below to work" in thing[0] and "rule below" not in thing[0]
     assert thing[1] == "The ledger: Green cloth cover. Why it matters: Names who owes the board."
 
 
