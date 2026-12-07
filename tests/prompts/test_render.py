@@ -734,3 +734,36 @@ def test_the_fill_step_still_shows_every_want():
     from pulpermill.prompter.mill import fill
     import inspect
     assert "pick=" not in inspect.getsource(fill)
+
+
+# ---- The explicitness baseline: a standing stance for `shown`, nothing at all for `implied` ----------------------------
+
+def _prompts(explicitness: str, genre: str = "Harbour noir, small-town and damp") -> tuple[str, str]:
+    from pulpermill.prompter.mill import generate
+    req = generate_request()
+    req["style"].update(explicitness=explicitness, genre=genre)
+    return generate.write_prompt(req), render.render_baseline(req["style"], scope="planner")
+
+
+def test_implied_adds_no_baseline_anywhere():
+    writer, planner = _prompts("implied")
+    assert planner == "" and "commonplace" not in writer
+    assert render.render_baseline({"explicitness": "implied"}, scope="writer") == ""
+    assert render.render_baseline({}, scope="writer") == ""
+
+
+def test_shown_states_the_baseline_once_after_the_voice_rule_and_leaves_the_ends_alone():
+    writer, planner = _prompts("shown")
+    assert planner and "commonplace" in planner
+    baseline = render.render_baseline({"explicitness": "shown"}, scope="writer")
+    assert writer.count(baseline) == 1
+    voice = writer.split("## The voice of the story\n")[1].split("\n\n## ")[0]
+    assert voice.rstrip().endswith(baseline) and "Person and tense are rules" in voice.split(baseline)[0]
+    assert writer.startswith("You are a novelist") and writer.rstrip().endswith("so that it reads whole and ends on a finished beat.")
+
+
+def test_the_baseline_is_the_same_for_every_genre_and_names_no_subject():
+    texts = {_prompts("shown", g)[1] for g in ("Harbour noir", "Cozy fantasy", "Wuxia", "Island comedy")}
+    assert len(texts) == 1
+    for line in (render.render_baseline({"explicitness": "shown"}, scope=s) for s in ("writer", "planner")):
+        assert not re.search(r"violen|sex|intima|romance|blood|war|crime|magic|fantasy|noir", line, re.I)
