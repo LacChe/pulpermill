@@ -58,7 +58,7 @@ export function createProgressBar({ client, host, cardName = (id) => id, storage
     const percent = Math.round(read.fraction * 1000) / 10;
     root.hidden = false;
     label.textContent = read.slow ? `${text} · ${msg("progress.slow")}` : text;
-    root.title = read.slow ? `${text}: ${msg("progress.slowHelp")}` : text;     // the label is cut to a fixed width, so the whole of it is here
+    root.title = read.slow ? `${text}: ${msg("progress.slowHelp")}` : text;     // the label is cut only in a window too narrow for it, so the whole of it is here
     fill.style.width = `${percent}%`;
     root.toggleAttribute("data-slow", read.slow);
     root.setAttribute("aria-valuenow", String(Math.round(percent)));
