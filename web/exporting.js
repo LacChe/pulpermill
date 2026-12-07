@@ -46,24 +46,48 @@ export function cardFileText(schema, cardId, values) {
   return `${JSON.stringify({ [CARD_FILE_KEY]: cardId, schema_version: schema.schema_version, values }, null, 2)}\n`;
 }
 
-// Every card file the project can give: [{name, label, text}].
+// Content, not the order of keys, decides whether two cards are the same.
+const canon = (value) => JSON.stringify(value, (key, v) => (isObject(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v));
+
+// Every card file the project can give: [{name, label, text}]. Style, each character and the world are portable (they can be brought
+// into another story); the Entanglements card goes out too, for the writer's records, since it only means something in its own story.
+// Once the story has ended, a card that the story left as it was is given once, under its plain name. A card the story changed (in a
+// story the model wrote, that is the Entanglements card: a chapter changes the edge of a tie) is given twice, as it was before the story
+// and as it is after it, and the names and labels say which is which.
 export function cardFiles(schema, project) {
   const settled = settledProject(schema, project);
+  const after = project.after_story
+    ? settledProject(schema, { ...project, style: project.after_story.style, characters: project.after_story.characters, world: project.after_story.world, entanglements: project.after_story.entanglements })
+    : null;
   const base = slug(project.title, msg("files.untitled"));
   const files = [];
   const add = (prefix, label, cardId, values, part) => files.push({
     name: `${base}${prefix ? `-${prefix}` : ""}${part}.json`, label, text: cardFileText(schema, cardId, values),
   });
-  const set = (prefix, labelPrefix, cards) => {
-    add(prefix, `${labelPrefix}${schema.cards.style.label}`, "style", cards.style, msg("files.stylePart"));
-    cards.characters.forEach((c, at) => {
-      const name = instanceName(c);
-      add(prefix, `${labelPrefix}${name || msg("files.characterLabel", { n: at + 1 })}`, "characters", c, msg("files.characterPart", { n: at + 1, name: slug(name, msg("files.unnamed")) }));
-    });
-    add(prefix, `${labelPrefix}${schema.cards.world.label}`, "world", cards.world, msg("files.worldPart"));
+  const BEFORE = [msg("files.beforeStory"), msg("files.beforeStoryLabel")];
+  const AFTER = [msg("files.afterStory"), msg("files.afterStoryLabel")];
+  // One card: its plain file, or, when the story changed it, the before and the after.
+  const give = (cardId, label, was, now, part) => {
+    if (!now || canon(was) === canon(now)) { add("", label, cardId, was, part); return; }
+    add(BEFORE[0], `${BEFORE[1]}${label}`, cardId, was, part);
+    add(AFTER[0], `${AFTER[1]}${label}`, cardId, now, part);
   };
-  set("", "", settled);
-  if (project.after_story) set(msg("files.afterStory"), msg("files.afterStoryLabel"), { style: project.after_story.style, characters: project.after_story.characters, world: project.after_story.world });
+  const characterFile = (c, at) => {
+    const name = instanceName(c);
+    return [name || msg("files.characterLabel", { n: at + 1 }), msg("files.characterPart", { n: at + 1, name: slug(name, msg("files.unnamed")) })];
+  };
+  give("style", schema.cards.style.label, settled.style, after?.style, msg("files.stylePart"));
+  settled.characters.forEach((c, at) => {
+    const [label, part] = characterFile(c, at);
+    give("characters", label, c, after?.characters.find((x) => x.id === c.id), part);
+  });
+  (after?.characters ?? []).forEach((c, at) => {       // a person the story added exists only after it
+    if (settled.characters.some((x) => x.id === c.id)) return;
+    const [label, part] = characterFile(c, at);
+    add(AFTER[0], `${AFTER[1]}${label}`, "characters", c, part);
+  });
+  give("world", schema.cards.world.label, settled.world, after?.world, msg("files.worldPart"));
+  give("entanglements", schema.cards.entanglements.label, settled.entanglements, after?.entanglements, msg("files.entanglementsPart"));
   return files;
 }
 
