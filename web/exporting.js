@@ -3,16 +3,17 @@
 //
 // A card file looks like this, and readCardFile reads it back:
 //   { "pulpermill_card": "characters", "schema_version": 1, "values": { ...the card's fields, ids included... } }
-// Only the portable cards go out: Style, each Character, and World. The others (Entanglements, Setup, Outline) point at ids
-// in this one story, so they mean nothing in another. When the story has an after-story copy, its cards go out too, named
-// "after-story".
+// The cards that go out are Style, each Character, World and Entanglements; Setup and the Outline belong to one story only.
+// A card that links to other cards (Entanglements) holds their ids, so in another story a link to a person, group, thing or place
+// that is not there comes in blank, as if it had not been filled in, and the rest of the card comes in. When the story has
+// an after-story copy, the cards it changed go out too, named "after-story".
 //
 // Bringing a card file in (planImport, applyImport) is the other way round, and only into a card that is not locked. A
 // character comes in as a new character or in place of one the writer already has; Style and World replace the card.
 // planImport changes nothing: it says what would happen, so the page can show it first. applyImport does it and hands back an undo.
 
 import {
-  settledProject, instanceName, blankCard, blankItem, newId, isFilled, sameValue, ensureCard, findInstance, removeInstance, setCardValues,
+  refOptions, blankValue, settledProject, instanceName, blankCard, blankItem, newId, isFilled, sameValue, ensureCard, findInstance, removeInstance, setCardValues,
 } from "./logic.js";
 import { cardLocked } from "./gate.js";
 import { msg } from "./text.js";
@@ -20,7 +21,6 @@ import { sameValue as sameJson, untouched } from "./undo.js";
 import { chapterInfo } from "./plan.js";
 
 export const CARD_FILE_KEY = "pulpermill_card";
-export const PORTABLE = ["style", "characters", "world"];
 
 const slug = (text, fallback) => String(text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40).replace(/-+$/g, "") || fallback;
 
@@ -46,24 +46,46 @@ export function cardFileText(schema, cardId, values) {
   return `${JSON.stringify({ [CARD_FILE_KEY]: cardId, schema_version: schema.schema_version, values }, null, 2)}\n`;
 }
 
-// Every card file the project can give: [{name, label, text}].
+// Content, not the order of keys, decides whether two cards are the same.
+const canon = (value) => JSON.stringify(value, (key, v) => (isObject(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v));
+
+// Every card file the project can give: [{name, label, text}]: Style, each character, the world and the entanglements. Once the story has ended, a card that the story left as it was is given once, under its plain name. A card the story changed (in a
+// story the model wrote, that is the Entanglements card: a chapter changes the edge of a tie) is given twice, as it was before the story
+// and as it is after it, and the names and labels say which is which.
 export function cardFiles(schema, project) {
   const settled = settledProject(schema, project);
+  const after = project.after_story
+    ? settledProject(schema, { ...project, style: project.after_story.style, characters: project.after_story.characters, world: project.after_story.world, entanglements: project.after_story.entanglements })
+    : null;
   const base = slug(project.title, msg("files.untitled"));
   const files = [];
   const add = (prefix, label, cardId, values, part) => files.push({
     name: `${base}${prefix ? `-${prefix}` : ""}${part}.json`, label, text: cardFileText(schema, cardId, values),
   });
-  const set = (prefix, labelPrefix, cards) => {
-    add(prefix, `${labelPrefix}${schema.cards.style.label}`, "style", cards.style, msg("files.stylePart"));
-    cards.characters.forEach((c, at) => {
-      const name = instanceName(c);
-      add(prefix, `${labelPrefix}${name || msg("files.characterLabel", { n: at + 1 })}`, "characters", c, msg("files.characterPart", { n: at + 1, name: slug(name, msg("files.unnamed")) }));
-    });
-    add(prefix, `${labelPrefix}${schema.cards.world.label}`, "world", cards.world, msg("files.worldPart"));
+  const BEFORE = [msg("files.beforeStory"), msg("files.beforeStoryLabel")];
+  const AFTER = [msg("files.afterStory"), msg("files.afterStoryLabel")];
+  // One card: its plain file, or, when the story changed it, the before and the after.
+  const give = (cardId, label, was, now, part) => {
+    if (!now || canon(was) === canon(now)) { add("", label, cardId, was, part); return; }
+    add(BEFORE[0], `${BEFORE[1]}${label}`, cardId, was, part);
+    add(AFTER[0], `${AFTER[1]}${label}`, cardId, now, part);
   };
-  set("", "", settled);
-  if (project.after_story) set(msg("files.afterStory"), msg("files.afterStoryLabel"), { style: project.after_story.style, characters: project.after_story.characters, world: project.after_story.world });
+  const characterFile = (c, at) => {
+    const name = instanceName(c);
+    return [name || msg("files.characterLabel", { n: at + 1 }), msg("files.characterPart", { n: at + 1, name: slug(name, msg("files.unnamed")) })];
+  };
+  give("style", schema.cards.style.label, settled.style, after?.style, msg("files.stylePart"));
+  settled.characters.forEach((c, at) => {
+    const [label, part] = characterFile(c, at);
+    give("characters", label, c, after?.characters.find((x) => x.id === c.id), part);
+  });
+  (after?.characters ?? []).forEach((c, at) => {       // a person the story added exists only after it
+    if (settled.characters.some((x) => x.id === c.id)) return;
+    const [label, part] = characterFile(c, at);
+    add(AFTER[0], `${AFTER[1]}${label}`, "characters", c, part);
+  });
+  give("world", schema.cards.world.label, settled.world, after?.world, msg("files.worldPart"));
+  give("entanglements", schema.cards.entanglements.label, settled.entanglements, after?.entanglements, msg("files.entanglementsPart"));
   return files;
 }
 
@@ -110,7 +132,7 @@ function cleanItem(field, item) {
   return { out, bad };
 }
 
-// {ok: true, card, values, ignored: [keys]} or {ok: false, reason}: unreadable, not_card_file, unknown_card, not_portable, newer, damaged, and in a strict read
+// {ok: true, card, values, ignored: [keys]} or {ok: false, reason}: unreadable, not_card_file, unknown_card, not_portable (Setup, Outline), newer, damaged, and in a strict read
 // wrong_format (no version, or a file of this version with parts that do not fit, named in `fields`; a file of an older version is read, minus those parts).
 // Only keys the card has are kept (ignored lists the rest); a value of the wrong kind is ignored too, and so is a part of a
 // list item that does not fit (the rest of the item stays). A character file gives one character.
@@ -120,7 +142,7 @@ export function readCardFile(text, schema, { strict = false } = {}) {
   if (!isObject(data) || typeof data[CARD_FILE_KEY] !== "string" || !isObject(data.values)) return { ok: false, reason: "not_card_file" };
   const card = schema.cards[data[CARD_FILE_KEY]];
   if (!card) return { ok: false, reason: "unknown_card" };
-  if (!PORTABLE.includes(card.id)) return { ok: false, reason: "not_portable" };
+  if (!card.portable) return { ok: false, reason: "not_portable" };
   const version = Number.isInteger(data.schema_version) ? data.schema_version : null;
   if (version !== null && version > schema.schema_version) return { ok: false, reason: "newer" };
   if (strict && version === null) return { ok: false, reason: "wrong_format", card: card.id };
@@ -239,14 +261,41 @@ function relinkLinks(schema, project, maps) {
   };
 }
 
+// The links in a card's values that point at nothing in this project (a person, group, thing or place that is not here), blanked as
+// if they had not been filled in; the rest of the card stays. `next` is changed in place; returns how many links were blanked.
+// A link to something the project has (same id) stays. Which fields are links is read from each field's `ref`.
+function blankUnknownLinks(card, project, next) {
+  const known = (def) => new Set(refOptions(project, def.ref, "").map((o) => o.value));
+  let count = 0;
+  const clean = (def, holder) => {
+    const have = known(def);
+    const value = holder[def.key];
+    if (Array.isArray(value)) {
+      const kept = value.filter((one) => !isFilled(one) || have.has(one));
+      count += value.length - kept.length;
+      holder[def.key] = kept;
+    } else if (isFilled(value) && !have.has(value)) {
+      count += 1;
+      holder[def.key] = blankValue(def);
+    }
+  };
+  for (const field of card.fields) {
+    if (field.repeat) {
+      for (const item of next[field.key] ?? []) for (const def of field.item_fields ?? []) if (def.ref) clean(def, item);
+    } else if (field.ref) clean(field, next);
+  }
+  return count;
+}
+
 // What bringing this card file in would do, without doing it. `read` is what readCardFile gave.
 // choice (Characters only): {mode: "add"} (the default) or {mode: "replace", id} for one of the writer's characters.
 // {ok: false, reason: "locked" | "no_target"} or
-//   {ok: true, card, mode, targetId, id, name, next, replaced, filled, ignored, lost}
+//   {ok: true, card, mode, targetId, id, name, next, replaced, filled, ignored, unlinked, lost}
 //   next      the card's values as they would be (a copy); for a new character it carries the id it would get
 //   replaced  labels of the fields where the writer has words that would change (including ones the file leaves blank)
 //   filled    labels of the fields that are empty now and would get words
 //   ignored   labels of what in the file did not fit and was left out
+//   unlinked  how many links in the file pointed at a person, group, thing or place this story does not have, and came in blank
 //   lost      for a replaced World: {count, cards} of links that would point at nothing, else null
 //   relinked  for a replaced World: how many links would be re-pointed to a same-named thing in the new World (relink: the map)
 // A character's id from the file is kept unless someone here already has it; list items keep their ids unless two share one.
@@ -285,11 +334,12 @@ export function planImport(schema, project, read, choice = {}) {
       : read.values[field.key];
   }
   if (mode === "add") next.id = id;
+  const unlinked = blankUnknownLinks(card, project, next);       // links to what this story does not have come in blank
   const replaced = card.fields.filter((f) => isFilled(current[f.key]) && !sameValue(f, current[f.key], next[f.key])).map((f) => f.label);
   const filled = card.fields.filter((f) => !isFilled(current[f.key]) && isFilled(next[f.key])).map((f) => f.label);
   return {
     ok: true, card: card.id, mode, targetId: target?.id ?? null, id, name: card.many_per_project ? instanceName(next) : "",
-    next, replaced, filled, ignored: [...new Set(read.ignored.map(label))],
+    next, replaced, filled, ignored: [...new Set(read.ignored.map(label))], unlinked,
     lost: card.id === "world" ? linksLost(schema, project, next) : null,
     relinked: card.id === "world" ? linksRelinked(schema, project, next) : 0,
     relink: card.id === "world" ? relinkMap(project, next) : null,
@@ -325,6 +375,10 @@ export function planBatchImport(schema, project, entries) {
 
   const working = copy(project);
   const accepted = [];
+  // A card that holds links comes in after the cards it links to, whatever the order of the files, so a link to a character or
+  // a world thing that is in the same selection is kept.
+  const holdsLinks = (entry) => schema.cards[entry.read.card].fields.some((f) => f.ref || f.item_fields?.some((g) => g.ref));
+  candidates.sort((a, b) => holdsLinks(a) - holdsLinks(b));
   for (const entry of candidates) {
     let plan;
     try {

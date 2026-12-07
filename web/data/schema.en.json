@@ -1674,7 +1674,7 @@
     "characters",
     "world"
    ],
-   "portable": false,
+   "portable": true,
    "between_chapters": "static",
    "label": "Entanglements",
    "summary": "The connections in this story: ties between people and groups, and who holds what. It is locked once the story starts.",

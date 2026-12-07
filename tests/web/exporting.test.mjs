@@ -6,6 +6,7 @@ import { createMock } from "../../web/mock.js";
 import { createClient } from "../../web/client.js";
 import { makeAfterStory } from "../../web/endstory.js";
 import { lockStaticCards } from "../../web/gate.js";
+import { story as fixtureStory } from "./fixture.mjs";
 import { storyMarkdown, storyFileName, cardFiles, readCardFile, CARD_FILE_KEY } from "../../web/exporting.js";
 
 async function story(chapters, withEnd = false) {
@@ -32,25 +33,54 @@ test("the story is the title and every written chapter in order, in one markdown
   assert.equal(storyMarkdown({ chapters: [] }), "# Untitled story\n");
 });
 
-test("each portable card is its own file, and the others are left out", async () => {
+test("each card is its own file: style, each person, the world and the entanglements", async () => {
   const project = await story(1);
   const files = cardFiles(schema, project);
   assert.deepEqual(files.map((f) => f.name), [
     "the-salt-coast-style.json", "the-salt-coast-character-1-suvi.json", "the-salt-coast-character-2-ola.json", "the-salt-coast-world.json",
+    "the-salt-coast-entanglements.json",
   ]);
-  assert.deepEqual(files.map((f) => JSON.parse(f.text)[CARD_FILE_KEY]), ["style", "characters", "characters", "world"]);
+  assert.deepEqual(files.map((f) => JSON.parse(f.text)[CARD_FILE_KEY]), ["style", "characters", "characters", "world", "entanglements"]);
+  assert.equal(new Set(files.map((f) => f.name)).size, files.length);
+  assert.equal(readCardFile(files[4].text, schema).ok, true, "the entanglements can be brought in like any other card file");
+  assert.equal(readCardFile(JSON.stringify({ [CARD_FILE_KEY]: "setup", values: {} }), schema).reason, "not_portable");
+});
+
+// A finished story whose chapter changed the edge of one tie, as the model's chapters do.
+const finished = () => {
+  const p = fixtureStory();
+  p.setup.chapter_count = 1;
+  p.shifts.entries.push({ id: "s1", beat: "b0000001", card: "entanglements", target: null, patch: { ties: [{ op: "replace", id: "t1000001", values: { edge: "to bring her daughter home, whatever it costs" } }] } });
+  p.after_story = makeAfterStory(p).after;
+  return p;
+};
+const edgeOf = (file) => JSON.parse(file.text).values.ties.find((t) => t.id === "t1000001").edge;
+
+test("after the story, the cards it left alone are given once and the one it changed twice, named for before and after", () => {
+  const files = cardFiles(schema, finished());
+  assert.deepEqual(files.map((f) => f.name), [
+    "the-salt-coast-style.json", "the-salt-coast-character-1-suvi.json", "the-salt-coast-character-2-marit.json", "the-salt-coast-world.json",
+    "the-salt-coast-before-story-entanglements.json", "the-salt-coast-after-story-entanglements.json",
+  ]);
+  assert.deepEqual(files.map((f) => f.label), ["Style", "Suvi", "Marit", "World", "Before the story: Entanglements", "After the story: Entanglements"]);
+  const [before, after] = files.slice(4);
+  assert.equal(edgeOf(before), "to bring her daughter home");
+  assert.equal(edgeOf(after), "to bring her daughter home, whatever it costs", "the latest entanglements are the ones that have the story's changes");
   assert.equal(new Set(files.map((f) => f.name)).size, files.length);
 });
 
-test("the after-story copy goes out as its own set of files", async () => {
-  const project = await story(1, true);
-  const files = cardFiles(schema, project);
-  assert.equal(files.length, 8);
-  assert.ok(files.slice(4).every((f) => f.name.includes("after-story") && f.label.startsWith("After the story")));
-  const fearOf = (file) => JSON.parse(file.text).values.fear;
-  const before = files.find((f) => f.name.includes("character-1") && !f.name.includes("after-story"));
-  const after = files.find((f) => f.name.includes("after-story-character-1"));
-  assert.equal(fearOf(after), fearOf(before), "a chapter's shifts change ties, not people, so the copy of a character is the card as it was");
+test("a story that changed nothing gives every card once, and one a chapter did change a person in gives that person twice", () => {
+  const quiet = fixtureStory();
+  quiet.setup.chapter_count = 1;
+  quiet.after_story = makeAfterStory(quiet).after;
+  assert.deepEqual(cardFiles(schema, quiet).map((f) => f.name.replace("the-salt-coast-", "")),
+    ["style.json", "character-1-suvi.json", "character-2-marit.json", "world.json", "entanglements.json"]);
+  const moved = finished();
+  moved.shifts.entries.push({ id: "s2", beat: "b0000001", card: "characters", target: "c0000001", patch: { fear: "Her mother" } });
+  moved.after_story = makeAfterStory(moved).after;
+  const names = cardFiles(schema, moved).map((f) => f.name.replace("the-salt-coast-", ""));
+  assert.ok(names.includes("before-story-character-1-suvi.json") && names.includes("after-story-character-1-suvi.json"));
+  assert.ok(names.includes("character-2-marit.json"), "the person it left alone is still given once");
 });
 
 test("a card file reads back as the same card", async () => {

@@ -63,6 +63,9 @@
     "characterPart": "-character-{n}-{name}",
     "characterLabel": "Character {n}",
     "unnamed": "unnamed",
+    "beforeStory": "before-story",
+    "beforeStoryLabel": "Before the story: ",
+    "entanglementsPart": "-entanglements",
     "afterStory": "after-story",
     "afterStoryLabel": "After the story: ",
     "project": "pulpermill-project",
@@ -409,7 +412,7 @@
       "unreadable": "That file could not be read as a card.",
       "not_card_file": "That file is not a Pulpermill card file.",
       "unknown_card": "That card file is for a card this page does not have.",
-      "not_portable": "Only Style, Characters and World can be brought in. The other cards belong to one story.",
+      "not_portable": "Only Style, Characters, World and Entanglements can be brought in. Setup and the Outline belong to one story.",
       "newer": "That card was saved by a newer version of Pulpermill than this page, so it was not brought in.",
       "damaged": "That card file is damaged, so it was not brought in.",
       "wrong_format": "This card is not formatted correctly for this version of Pulpermill.",
@@ -419,7 +422,8 @@
       "duplicate_batch": "Another file in this selection is for the same card.",
       "conflicting_id": "A character with this id is already in the project or another selected file."
     },
-    "undoBlocked": "Undo would throw away what you changed since the card came in, so nothing was put back."
+    "undoBlocked": "Undo would throw away what you changed since the card came in, so nothing was put back.",
+    "unlinked": "{n} links to people, groups, things or places that are not in this story were left blank."
   },
   "export": {
     "title": "Export",
@@ -429,7 +433,7 @@
     "storyNone": "Nothing to export yet: no chapter is written.",
     "storyButton": "Download the story (.md)",
     "cards": "The cards",
-    "cardsHelp": "Style, each character and the world, each as its own JSON file, so they can be used in another story. The other cards belong to this story only.",
+    "cardsHelp": "Style, each character, the world and the entanglements, each as its own JSON file, so they can be used in another story. A link to someone or something the other story does not have comes in blank, as if it had not been filled in. When the story has ended, a card the story changed is given twice, as it was before the story and as it is after it; the others are given once.",
     "download": "Download",
     "downloadAll": "Download all the card files (.zip)",
     "project": "The project",

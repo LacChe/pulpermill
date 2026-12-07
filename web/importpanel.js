@@ -73,7 +73,9 @@ export function createImportPanel(root, hooks) {
     }
     hooks.goTo(last.card, dones[dones.length - 1].instanceId);
     hooks.changed();
-    hooks.notice(`${fill(STRINGS.importedBatch, { n: result.accepted.length })}${failures}`, "", {
+    const unlinked = result.accepted.reduce((n, { plan }) => n + (plan.unlinked ?? 0), 0);
+    const blanked = unlinked ? ` ${fill(STRINGS.unlinked, { n: unlinked })}` : "";
+    hooks.notice(`${fill(STRINGS.importedBatch, { n: result.accepted.length })}${blanked}${failures}`, "", {
       label: STRINGS.undo,
       run: () => {
         if (hooks.getProject() !== project) return;

@@ -63,6 +63,9 @@
     "characterPart": "-人物-{n}-{name}",
     "characterLabel": "人物{n}",
     "unnamed": "未命名",
+    "beforeStory": "原始版",
+    "beforeStoryLabel": "原始版：",
+    "entanglementsPart": "-关系网",
     "afterStory": "结局副本",
     "afterStoryLabel": "结局副本：",
     "project": "pulpermill-项目",
@@ -409,7 +412,7 @@
       "unreadable": "无法把那个文件当作卡片读取。",
       "not_card_file": "那个文件不是 Pulpermill 卡片文件。",
       "unknown_card": "那个卡片文件对应的卡片，本页并没有。",
-      "not_portable": "只有文风、人物和世界观可以导入。其他卡片只属于某一个故事。",
+      "not_portable": "只能导入文风、人物、世界观和关系网。设定和大纲只属于一个故事。",
       "newer": "那张卡片由比本页更新的 Pulpermill 保存，所以没有导入。",
       "damaged": "那个卡片文件已损坏，所以没有导入。",
       "wrong_format": "这张卡片的格式与这个版本的 Pulpermill 不符。",
@@ -419,7 +422,8 @@
       "duplicate_batch": "这次选择中有另一个文件对应同一张卡片。",
       "conflicting_id": "项目中或另一个所选文件里，已经有一个使用这个 id 的人物。"
     },
-    "undoBlocked": "撤销会丢掉你在卡片导入之后做的修改，所以什么都没有恢复。"
+    "undoBlocked": "撤销会丢掉你在卡片导入之后做的修改，所以什么都没有恢复。",
+    "unlinked": "有{n}处指向本故事中不存在的人物、势力、物品或地点的关联，已留空。"
   },
   "export": {
     "title": "导出",
@@ -429,7 +433,7 @@
     "storyNone": "还没有可导出的内容：没有任何章节已写。",
     "storyButton": "下载故事（.md）",
     "cards": "卡片",
-    "cardsHelp": "文风、每个人物和世界观，各自是一个 JSON 文件，可以用在另一个故事里。其他卡片只属于这个故事。",
+    "cardsHelp": "文风、每个人物、世界观和关系网，各自是一个 JSON 文件，可以用在另一个故事里。指向另一个故事里没有的人或事物的关联会留空，就像没有填写一样。故事结束后，被故事改动过的卡片会给出两份，分别是故事开始前和结束后的样子；其他的只给一份。",
     "download": "下载",
     "downloadAll": "下载全部卡片文件（.zip）",
     "project": "项目",

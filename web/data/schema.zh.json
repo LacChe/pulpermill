@@ -1674,7 +1674,7 @@
     "characters",
     "world"
    ],
-   "portable": false,
+   "portable": true,
    "between_chapters": "static",
    "label": "关系网",
    "summary": "这个故事里的各种联系：人物与群体之间的关系，以及谁持有什么。故事一旦开始，它就被锁定。",
