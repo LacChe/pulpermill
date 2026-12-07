@@ -140,6 +140,31 @@ test("in a group import the entanglements come in after the people and the world
   assert.ok(ties.some((t) => ids.has(t.tie_from) && ids.has(t.tie_to)), "the links to the people brought in the same time are kept");
 });
 
+const oldWorldFile = (version) => ({
+  [CARD_FILE_KEY]: "world", schema_version: version,
+  values: { name: "Thimble Hollow", era_and_technology: "A small village.", everyday_life: "Bread.", history: "",
+    rules: [{ statement: "Only applewood works.", cost: "Expensive.", status: "false_belief", when_broken: "Punished", truth: "Pearwood works.", id: "8af35c43" }] },
+});
+
+test("a card file made by an earlier version comes in with what no longer fits left out, and a newer or unversioned one does not", () => {
+  const project = blank();
+  const older = planBatchImport(schema, project, [{ file: "old-world.json", text: JSON.stringify(oldWorldFile(schema.schema_version - 1)) }]);
+  assert.equal(older.failed.length, 0);
+  assert.equal(older.accepted.length, 1);
+  assert.ok(older.accepted[0].read.ignored.includes("rules"), "the part that no longer fits is named, so the review can say so");
+  assert.equal(older.accepted[0].read.values.name, "Thimble Hollow");
+  const newer = planBatchImport(schema, project, [{ file: "new.json", text: JSON.stringify(oldWorldFile(schema.schema_version + 1)) }]);
+  assert.equal(newer.failed[0].reason, "newer");
+  const bare = oldWorldFile(1); delete bare.schema_version;
+  assert.equal(planBatchImport(schema, project, [{ file: "bare.json", text: JSON.stringify(bare) }]).failed[0].reason, "wrong_format");
+});
+
+test("a file of this version with parts that do not fit is refused, and says which parts", () => {
+  const result = planBatchImport(schema, blank(), [{ file: "world.json", text: JSON.stringify(oldWorldFile(schema.schema_version)) }]);
+  assert.equal(result.failed[0].reason, "wrong_format");
+  assert.deepEqual(result.failed[0].fields, ["rules"]);
+});
+
 test("the same character brought in twice gets a new id the second time", async () => {
   const files = filesOf(await readyProject());
   const project = blank();

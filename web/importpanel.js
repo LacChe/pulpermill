@@ -32,7 +32,8 @@ export function createImportPanel(root, hooks) {
 
   function failureText(failure) {
     if (failure.readError) return STRINGS.reasons.unreadable;
-    return fill(STRINGS.reasons[failure.reason], { card: failure.card ? hooks.schema.cards[failure.card].label : "" });
+    const reason = fill(STRINGS.reasons[failure.reason], { card: failure.card ? hooks.schema.cards[failure.card].label : "" });
+    return failure.fields?.length ? `${reason} ${fill(STRINGS.fieldsNote, { fields: joinList(failure.fields) })}` : reason;     // which parts, so it is not a guess
   }
 
   // The writer picked files. Open the panel for valid files, or report every failure.
