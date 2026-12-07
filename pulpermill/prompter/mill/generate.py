@@ -18,7 +18,7 @@ from pulpermill.prompter.base import Flow, Step
 from . import common
 from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, tiers, _norm
 
-VERSION = "generate-17"
+VERSION = "generate-18"
 
 # The chapter's length (decided 3 Nov): at most 1,200 words, or 2,400 Han characters for Chinese (twice the word figure, as in tools/trial_checks.mjs).
 # WRITE_TOKENS is a safety net so a chapter is never cut mid-sentence, not a target. Measured with pulpermill/prompts/tokens.py on ordinary narrative
@@ -89,12 +89,14 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     last = bool(total) and chapter >= total
     craft = [w["craft_interest"], w["craft_dialogue"], w["craft_turn"], w["craft_change_last" if last else "craft_change"]]
     style = r.render_style(request.get("style") or {}, scope="writer")
+    baseline = r.render_baseline(request.get("style") or {}, scope="writer")       # a standing stance (explicitness `shown`), after the voice rule; none for an ordinary story
+    voice_rule = w["voice_rule"] + (" " + baseline if baseline else "")
 
     role = w["role"].format(chapter=chapter, total=total, language=lang) if total else w["role_unknown_total"].format(chapter=chapter, language=lang)
     blocks = [
         role,
         _section(heads["plan"], w["plan_note"] + "\n" + r.render_scene(scene_beat, scope="writer")),
-        _section(heads["voice"], (style + "\n" + w["voice_rule"]) if style else w["voice_rule"]),
+        _section(heads["voice"], (style + "\n" + voice_rule) if style else voice_rule),
         _section(heads["setup"], r.render_setup(request.get("setup") or {}, chapter, total or None, protagonist_name=protagonist_name(request, names))),
         _section(heads["cast"], cast_text),
         _section(heads["spotlight"], r.render_spotlight(spot, cast, scope="writer", names=names) if spot else ""),

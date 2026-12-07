@@ -163,6 +163,17 @@ def render_style(style: dict, *, scope: str = "writer", report: Report | None = 
     return "\n\n".join(paragraphs)
 
 
+def render_baseline(style: dict, *, scope: str = "writer") -> str:
+    """The standing stance a Style option sets for the whole story, for the writer or the planner, or an empty string. Only an option that
+    changes how the story works as a whole has one (explicitness `shown`); every other value, `implied` included, renders nothing."""
+    entries = tx.prompt_text("style_directives").get("baseline") or {}
+    for key, options in entries.items():
+        line = (options.get(s(style.get(key))) or {}).get(scope)
+        if line:
+            return sentence(line)
+    return ""
+
+
 # ---- Characters -----------------------------------------------------------------------------------------------------
 
 def _list_items(person: dict, key: str, text_key: str, cap: int, report) -> list[str]:

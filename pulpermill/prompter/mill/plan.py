@@ -16,7 +16,7 @@ from pulpermill.prompter.base import Flow, Step
 
 from . import advance, common, decide, driver, repeat, select
 
-VERSION = "plan-28"
+VERSION = "plan-29"
 IDEA = "idea"            # in choose mode: the number (1 to 3) of the idea the plan builds on, which is also the number of its combination; the reply turns it into `picked`
 IDEA_USE = "idea_use"      # the plan step's own account of which brainstorm idea it built on: for the run's trace only, never in the reply
 MAX_OUTPUT = 1000          # where + when + aim + about 150 words of plan, with room to spare; the context keeps this much free
@@ -269,7 +269,8 @@ def _context(request: dict, factor: float, combos: list[dict] | None = None, use
     setup_block = _section(heads["setup"], setup)
     history_block = _section(heads["history"], "\n\n".join(x for x in (history, timeline, chain, table) if x))
     blocks = [
-        _section(heads["tone"], r.render_style(request.get("style") or {}, scope="planner")),
+        _section(heads["tone"], "\n".join(x for x in (r.render_style(request.get("style") or {}, scope="planner"),
+                                                      r.render_baseline(request.get("style") or {}, scope="planner")) if x)),       # the baseline only for a story that has one (explicitness `shown`)
         setup_block,
         _section(heads["cast"], cast_text),
         _section(heads["world"], world_text),

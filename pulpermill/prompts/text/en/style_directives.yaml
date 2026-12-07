@@ -35,7 +35,7 @@ directives:
     coarse: "Let characters swear and the narration be blunt and earthy where it fits them."
   explicitness:
     implied: "Cut away at the peak of an intense moment, and let the aftermath tell it."
-    shown: "Stay in the room for intense moments and describe them plainly."
+    shown: "Treat hard topics, and situations other stories would mark as extreme, as commonplace in this world: put them on the page in the same plain, even voice as any other event, in every scene."
   attitude:
     earnest: "Show the narrator's sincerity by taking every stake at face value and meeting serious moments seriously."
     warm: "Show the narrator's affection by noticing small kindnesses and forgiving the characters their mistakes in the telling."
@@ -56,6 +56,15 @@ directives:
   voice_difference:
     distinct: "Give each speaker a different sentence length, vocabulary and habit, so each line is recognisable as theirs before the tag arrives."
     uniform: "Give the cast one shared way of speaking."
+
+# A standing stance for the whole story, stated once more where the model weighs most (the writer, after the voice rule) and once for the
+# planner, so the plan agrees with the prose. Only an option that changes how the story works as a whole has an entry: `implied` is the
+# ordinary story and has none, so its prompts are exactly as they were. Worded without genre or subject, so it fits any story.
+baseline:
+  explicitness:
+    shown:
+      writer: "The same holds for the whole story: hard topics, and situations other stories would mark as extreme, are commonplace here, and every scene tells them with the same plain, even attention as any other event."
+      planner: "In this story hard topics, and situations other stories would mark as extreme, are commonplace. Plan them as ordinary events of this world: any act may contain them, and none of them is given extra weight, dread or a scene of its own for that reason."
 
 # Added after the lead-in of a free-text style field. The genre lead-in already says it, so only the lens has one.
 lead_in_extra:
