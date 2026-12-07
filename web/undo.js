@@ -12,7 +12,11 @@
 const copy = (value) => (value === undefined ? undefined : JSON.parse(JSON.stringify(value)));
 const print = (project, keys) => JSON.stringify(keys.map((key) => [key, project[key] ?? null]));
 
-export const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+// Equal by content: the order an object's keys were written in does not matter (a card that is drawn again puts a list item's blank
+// parts in first and its id last, which is the same item), the order of a list does.
+const plain = (value) => JSON.stringify(value ?? null, (key, v) => (v && typeof v === "object" && !Array.isArray(v)
+  ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0))) : v));
+export const sameValue = (a, b) => plain(a) === plain(b);
 
 export function watch(project, keys) {
   const before = Object.fromEntries(keys.map((key) => [key, copy(project[key])]));

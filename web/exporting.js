@@ -246,6 +246,7 @@ export function linksRelinked(schema, project, nextWorld) {
 function relinkLinks(schema, project, maps) {
   const changes = [];
   walkWorldLinks(schema, project, (cardId, def, container, key) => {
+    if (container[key] === undefined) return;      // a card the project has not drawn yet (a new project) holds no link to re-point
     const swap = (one) => {
       for (const source of def.ref) { const to = maps[source.replace("world.", "")]?.[one]; if (to) return to; }
       return one;
@@ -389,7 +390,7 @@ export function planBatchImport(schema, project, entries) {
       }
       applyImport(schema, working, plan);
     } catch {
-      failed.push({ ...entry, reason: "wrong_format", card: entry.read.card });
+      failed.push({ ...entry, reason: "import_failed", card: entry.read.card });      // not the file's fault: the page could not bring it in
       continue;
     }
     accepted.push({ ...entry, plan });
