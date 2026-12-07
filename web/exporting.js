@@ -110,7 +110,8 @@ function cleanItem(field, item) {
   return { out, bad };
 }
 
-// {ok: true, card, values, ignored: [keys]} or {ok: false, reason}: unreadable, not_card_file, unknown_card, not_portable, newer, damaged.
+// {ok: true, card, values, ignored: [keys]} or {ok: false, reason}: unreadable, not_card_file, unknown_card, not_portable, newer, damaged, and in a strict read
+// wrong_format (no version, or a file of this version with parts that do not fit, named in `fields`; a file of an older version is read, minus those parts).
 // Only keys the card has are kept (ignored lists the rest); a value of the wrong kind is ignored too, and so is a part of a
 // list item that does not fit (the rest of the item stays). A character file gives one character.
 export function readCardFile(text, schema, { strict = false } = {}) {
@@ -120,8 +121,10 @@ export function readCardFile(text, schema, { strict = false } = {}) {
   const card = schema.cards[data[CARD_FILE_KEY]];
   if (!card) return { ok: false, reason: "unknown_card" };
   if (!PORTABLE.includes(card.id)) return { ok: false, reason: "not_portable" };
-  if (strict && data.schema_version !== schema.schema_version) return { ok: false, reason: "wrong_format", card: card.id };
-  if (Number.isInteger(data.schema_version) && data.schema_version > schema.schema_version) return { ok: false, reason: "newer" };
+  const version = Number.isInteger(data.schema_version) ? data.schema_version : null;
+  if (version !== null && version > schema.schema_version) return { ok: false, reason: "newer" };
+  if (strict && version === null) return { ok: false, reason: "wrong_format", card: card.id };
+  const older = version !== null && version < schema.schema_version;      // made by an earlier version: what no longer fits is left out, and the review says so
   if (!card.fields.length) return { ok: false, reason: "damaged" };
   const values = {};
   const ignored = [];
@@ -137,7 +140,7 @@ export function readCardFile(text, schema, { strict = false } = {}) {
     } else if (fits(field, value)) values[key] = value;
     else ignored.push(key);
   }
-  if (strict && ignored.length) return { ok: false, reason: "wrong_format", card: card.id };
+  if (strict && ignored.length && !older) return { ok: false, reason: "wrong_format", card: card.id, fields: ignored };      // this version's own file that does not fit is damaged or edited, so a group is not brought in on trust
   return { ok: true, card: card.id, values, ignored };
 }
 
@@ -305,7 +308,7 @@ export function planBatchImport(schema, project, entries) {
     const kind = fileKind(entry.text);
     if (kind === "project") { failed.push({ ...entry, reason: "project" }); continue; }
     const read = readCardFile(entry.text, schema, { strict: true });
-    if (!read.ok) { failed.push({ ...entry, reason: read.reason }); continue; }
+    if (!read.ok) { failed.push({ ...entry, reason: read.reason, ...(read.fields ? { fields: read.fields } : {}) }); continue; }
     const card = schema.cards[read.card];
     if (!card.many_per_project && seenCards.has(read.card)) {
       failed.push({ ...entry, reason: "duplicate_batch", card: read.card });
