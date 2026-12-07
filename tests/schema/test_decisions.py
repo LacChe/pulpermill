@@ -82,10 +82,10 @@ def test_a_tie_has_a_bond_and_an_edge_that_are_both_required_and_ends_that_are_p
 
 def test_setup_has_no_goal_or_stakes_and_warns_when_the_protagonist_has_no_tie():
     from pulpermill.schema.setup import Setup, RENDER_ORDER, GROUPS
-    assert list(fields_of(Setup)) == ["protagonist", "normal", "disruption", "chapter_count"]
-    assert RENDER_ORDER == [["protagonist", "normal", "disruption"], ["chapter_count"]]
+    assert list(fields_of(Setup)) == ["protagonist", "normal", "disruption", "chapter_count", "chapter_words"]
+    assert RENDER_ORDER == [["protagonist", "normal", "disruption"], ["chapter_count", "chapter_words"]]
     assert {f.json_schema_extra["group"]: 0 for f in fields_of(Setup).values()} == {"opening": 0, "push": 0}
-    assert [n for n, f in fields_of(Setup).items() if f.json_schema_extra["group"] == "push"] == ["chapter_count"]
+    assert [n for n, f in fields_of(Setup).items() if f.json_schema_extra["group"] == "push"] == ["chapter_count", "chapter_words"]
     rules = {r.id: r for r in CARDS["setup"][3]}
     assert set(rules) == {"protagonist_link_broken", "normal_is_concrete", "disruption_is_event", "protagonist_has_tie"}
     rule = rules["protagonist_has_tie"]

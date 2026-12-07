@@ -37,7 +37,7 @@ Build the story foundation by editing these cards:
 | **Characters** | People who may take part in the story |
 | **World** | Places, objects, groups, rules, and terms |
 | **Entanglements** | Relationships and holdings |
-| **Setup** | Protagonist, ordinary situation, disruption, and chapter count |
+| **Setup** | Protagonist, ordinary situation, disruption, chapter count, and the maximum words per chapter |
 | **Outline** | The beat planned for each chapter |
 
 You can enter values yourself or use model-assisted filling where available. Model filling proposes card content; it does not bypass the browser’s validation or permanently replace your project without the result being applied.

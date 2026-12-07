@@ -38,9 +38,9 @@ def request(language: str = "en") -> dict:
 
 def test_the_writer_prompts_last_line_states_the_cap_in_words_and_in_characters():
     last = prompts("generate", request())["write"].rstrip().splitlines()[-1]
-    assert "at most 1,200 words" in last or "up to 1,200 words" in last, last
+    assert "at most 1200 words" in last or "up to 1200 words" in last, last
     last_zh = prompts("generate", request("zh"))["write"].rstrip().splitlines()[-1]
-    assert "2,400 Chinese characters" in last_zh and "1,200 words" not in last_zh, last_zh
+    assert "2400 Chinese characters" in last_zh and "1200 words" not in last_zh, last_zh
 
 
 def test_the_real_tokenizer_is_available_for_the_measure():
@@ -63,7 +63,7 @@ def test_the_overshoot_check_passes_a_chapter_at_the_cap_and_refuses_one_far_ove
     check = flow.next([]).check
     assert check(small) is None and check(at_cap) is None
     problem = check(over)
-    assert problem and "\n" not in problem and ("1,200 words" in problem or "2,400 Chinese characters" in problem), problem
+    assert problem and "\n" not in problem and ("1200 words" in problem or "2400 Chinese characters" in problem), problem
     assert check(words_of(1800) if language == "en" else han_of(3600))
     assert not check(" ".join(["word"] * 3)), "a short chapter is never refused"
 

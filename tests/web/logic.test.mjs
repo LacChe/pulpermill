@@ -396,6 +396,16 @@ test("every check named in the schema has a function or is listed as pending, an
   for (const name of PENDING_CHECKS) assert.ok(named.has(name) && !(name in CHECKS), name);
 });
 
+test("a number outside its range is a problem at the field, and a blank one is not", () => {
+  const setup = schema.cards.setup;
+  const filled = { ...blankCard(setup), protagonist: "c1", normal: "a", disruption: "b", chapter_count: 12 };
+  const rangeProblems = (words) => validate(setup, { ...filled, chapter_words: words }, { characters: [{ id: "c1", name: "Ines" }] }, schema.common).problems.filter((p) => p.rule === "out_of_range");
+  assert.deepEqual(rangeProblems(1200), []);
+  assert.deepEqual(rangeProblems(500).concat(rangeProblems(3000)), []);
+  for (const bad of [499, 3001]) assert.equal(rangeProblems(bad)[0].message, "Maximum words per chapter must be between 500 and 3000.");
+  assert.deepEqual(rangeProblems(null), [], "a blank is not out of range: the writer falls back to the default");
+});
+
 test("an empty required field is reported as missing, at the field", () => {
   const setup = schema.cards.setup;
   const { problems } = validate(setup, blankCard(setup), {}, schema.common);

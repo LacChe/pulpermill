@@ -14,6 +14,7 @@ from pulpermill.prompts import render as r
 from pulpermill.prompts import textfiles as tx
 from pulpermill.prompter.base import Flow, Step
 from pulpermill.prompter.stub.stub import sample
+from pulpermill.schema.setup import WORDS_DEFAULT
 
 from . import common
 
@@ -370,4 +371,5 @@ def script(request: dict, kit: Any) -> list[str]:
     if card == "setup":
         value["protagonist"] = (names["people"] or [""])[0]
         value["chapter_count"] = stated_chapter_count(r.s(request.get("note"))) or 12
+        value["chapter_words"] = WORDS_DEFAULT
     return [json.dumps(value, ensure_ascii=False)]

@@ -15,6 +15,10 @@
    "message": "{label}最多只能有{max}项。",
    "fix": "请删掉一项，或把相近的几项合并。"
   },
+  "out_of_range": {
+   "message": "{label}必须在{min}到{max}之间。",
+   "fix": "请改成这个范围内的数字。"
+  },
   "invalid": {
    "message": "{label}的值无法使用。",
    "fix": "请检查输入后重试。"
@@ -2004,6 +2008,20 @@
      "required": true,
      "placeholder": "例如：12",
      "why": "模型会朝着这个数字去规划，并知道自己什么时候在写最后一章。"
+    },
+    {
+     "key": "chapter_words",
+     "label": "每章最多字数",
+     "help": "每一章都不会超过这个长度，多数会略短一些。中文按这个数字的两倍计字数。",
+     "input": "number",
+     "kind": "free",
+     "group": "push",
+     "required": false,
+     "default": 1200,
+     "min": 500,
+     "max": 3000,
+     "placeholder": "留空则为 1200",
+     "why": "模型会写出在这个长度之内收尾的一章，让每章篇幅大致相当。"
     }
    ],
    "rules": [

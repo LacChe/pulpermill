@@ -51,7 +51,7 @@ function sampleValue(field, related, nth, taken = new Set()) {
     const option = field.options[nth % field.options.length].value;
     return field.input === "select-multiple" ? [option] : option;
   }
-  if (field.input === "number") return field.key === "chapter_count" ? 8 : 34;
+  if (field.input === "number") return field.default ?? (field.key === "chapter_count" ? 8 : 34);
   if (field.input === "checkbox") return undefined;
   return msg("mock.sample", { label: (field.label ?? field.key).toLowerCase() });
 }

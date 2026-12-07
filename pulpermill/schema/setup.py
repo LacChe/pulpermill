@@ -18,8 +18,11 @@ GROUPS = [
 
 RENDER_ORDER = [
     ["protagonist", "normal", "disruption"],
-    ["chapter_count"],
+    ["chapter_count", "chapter_words"],
 ]
+
+# The most words a chapter may have: what a blank means, and the range the page allows.
+WORDS_DEFAULT, WORDS_MIN, WORDS_MAX = 1200, 500, 3000
 
 
 # Everything is required for now. Source doc: Normal and What's at stake are optional.
@@ -31,6 +34,7 @@ class Setup(BaseModel):
 
     # Push
     chapter_count: int = spec("number", "push", "free")              # a budget; forced in code
+    chapter_words: int = spec("number", "push", "free", required=False, default=WORDS_DEFAULT, min=WORDS_MIN, max=WORDS_MAX)
 
 
 # [drives story] marks rules that guard what drives the story.

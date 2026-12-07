@@ -574,6 +574,9 @@ function fieldProblems(field, values, scope, common, out) {
   }
   const inOne = (scope.group?.one_of ?? []).some((g) => g.fields.includes(field.key));
   if (field.required && !isFilled(value) && !inOne) out.push(commonProblem(common, "missing", hit, field.label));
+  if (isFilled(value) && (value < field.min || value > field.max)) {      // both comparisons are false for a field with no range
+    out.push(commonProblem(common, "out_of_range", hit, field.label, { min: field.min, max: field.max }));
+  }
   if (field.options && isFilled(value)) {
     const wanted = Array.isArray(value) ? value : [value];
     if (wanted.some((v) => !field.options.some((o) => o.value === v))) out.push(commonProblem(common, "not_allowed", hit, field.label));

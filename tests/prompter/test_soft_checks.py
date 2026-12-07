@@ -98,7 +98,7 @@ def test_the_counts_are_those_of_the_reply_that_was_used_not_of_a_refused_one():
 def test_a_chapter_far_over_the_cap_fails_both_check_calls():
     req = request()
     req.pop("previous_ending")
-    body = filler(gen.OVERSHOOT_WORDS + 300)
+    body = filler(int(gen.WORDS_DEFAULT * gen.OVERSHOOT) + 300)
     _, check = write_check(req)
     assert check(body) and check(body)
     assert gen.write_problem(req, body, tolerate_soft=True)

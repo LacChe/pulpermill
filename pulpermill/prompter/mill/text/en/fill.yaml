@@ -96,6 +96,7 @@ fields:
     normal: "An ordinary day for the protagonist before the story, drawn from the world's everyday life and the ties, saying what that normal gave them (safety, status, a routine that kept a want or fear quiet) so that the disruption has something to threaten. Write a concrete day in five or six sentences and at most about 700 characters, because the card keeps no more than that. The day is made of routines, places and people from the world and the ties, with no more people and places than the cards hold. Show what the day gave the protagonist through what the day contains, never in the card's own words for their wants, fear or flaw."
     disruption: "The event that has already happened and broke the normal, so chapter 1 can open on it. Write one event in the past tense that ends on the event itself, with no closing line about how things stand afterwards. It lands on something the normal gave the protagonist and, where the cards show one, on one of the protagonist's ties. Every later chapter's planning reads it too, so it must be understandable on its own, without the normal beside it."
     chapter_count: "How many chapters the story runs, a whole number."
+    chapter_words: "The most words a chapter may have, a whole number from 500 to 3000: the number the note states, or 1200 when it states none."
 
 # ---- what each field inside a list item holds (printed under its list; every item field has one) ----
 item_lead: "Every item holds:"

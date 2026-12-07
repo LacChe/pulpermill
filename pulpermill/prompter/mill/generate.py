@@ -14,18 +14,19 @@ from typing import Any
 from pulpermill.prompts import render as r
 from pulpermill.prompts import textfiles as tx
 from pulpermill.prompter.base import Flow, Step
+from pulpermill.schema.setup import WORDS_DEFAULT
 
 from . import common
 from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, tiers, _norm
 
 VERSION = "generate-18"
 
-# The chapter's length (decided 3 Nov): at most 1,200 words, or 2,400 Han characters for Chinese (twice the word figure, as in tools/trial_checks.mjs).
-# WRITE_TOKENS is a safety net so a chapter is never cut mid-sentence, not a target. Measured with pulpermill/prompts/tokens.py on ordinary narrative
-# prose with dialogue (a 254-word sample repeated to length): 1,200 English words = 1,402 tokens; 2,400 Chinese characters = 2,041 tokens.
+# The chapter's length: at most the Setup's `chapter_words` (WORDS_DEFAULT when it is blank, decided 3 Nov), or twice that many Han characters for
+# Chinese (as in tools/trial_checks.mjs). WRITE_TOKENS is the safety net for the default cap, so a chapter is never cut mid-sentence, not a target;
+# a larger or smaller cap scales it. Measured with pulpermill/prompts/tokens.py on ordinary narrative prose with dialogue (a 254-word sample
+# repeated to length): 1,200 English words = 1,402 tokens; 2,400 Chinese characters = 2,041 tokens.
 # The larger count (Chinese) plus 25 percent is 2,551, rounded up to 2,560. English alone would need only about 1,760.
-CAP_WORDS, CAP_HAN = 1200, 2400
-OVERSHOOT_WORDS, OVERSHOOT_HAN = 1500, 3000      # the write check only speaks above these, so a few extra words never cost a second attempt
+OVERSHOOT = 1.25      # the write check only speaks above this share of the cap, so a few extra words never cost a second attempt
 WRITE_TOKENS = 2560
 EVENTS_TOKENS = 800
 SHIFTS_TOKENS = 1600
@@ -105,7 +106,7 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
         _section(heads["history"], history),
         _section(heads["ending"], w["ending_lead"].format(previous=chapter - 1, chapter=chapter) + "\n\n" + ending if ending else ""),
         _section(heads["craft"], "\n\n".join(craft)),
-        w["closing"].format(language=lang, **w["length"]["zh" if is_zh(request) else "en"]),
+        w["closing"].format(language=lang, **length_words(request)),
     ]
     return "\n\n".join(b for b in blocks if b)
 
@@ -114,18 +115,35 @@ def is_zh(request: dict) -> bool:
     return str(request.get("language") or "en").lower().startswith("zh")
 
 
+def chapter_words(request: dict) -> int:
+    """The most words a chapter may have: the Setup's number, or the default when it is blank."""
+    return int((request.get("setup") or {}).get("chapter_words") or WORDS_DEFAULT)
+
+
+def chapter_cap(request: dict) -> int:
+    """The same limit as the prompts count it: words, or Han characters for Chinese (twice the word figure)."""
+    return chapter_words(request) * (2 if is_zh(request) else 1)
+
+
+def length_words(request: dict) -> dict:
+    """The chapter's length as the prompts say it: the cap, and what to aim for (three quarters of the cap up to it)."""
+    cap = chapter_cap(request)
+    return {k: v.format(low=cap * 3 // 4, cap=cap) for k, v in common.load_text("generate")["length"]["zh" if is_zh(request) else "en"].items()}
+
+
+def write_tokens(request: dict) -> int:
+    return WRITE_TOKENS * chapter_words(request) // WORDS_DEFAULT
+
+
 def write_findings(request: dict, text: Any) -> tuple[str | None, list[tuple[str, str]]]:
-    """(the hard problem line or None, the soft problems as [(kind, line)]). Hard: the chapter is far over the cap (more than 1,500 words, or
-    3,000 Han characters for Chinese; under the cap, or a little over it, passes and a short chapter is never rejected). Soft: the opening
+    """(the hard problem line or None, the soft problems as [(kind, line)]). Hard: the chapter is far over the cap (more than a quarter over
+    it; under the cap, or a little over it, passes and a short chapter is never rejected). Soft: the opening
     repeats a sentence of the previous chapter's ending ("echo"). A person on no card is never a problem here (see `write_names`)."""
     body = r.s(text)
     p = common.load_text("generate")["write_problems"]
-    if is_zh(request):
-        over, cap = len(re.findall(r"[\u4e00-\u9fff]", body)) > OVERSHOOT_HAN, "zh"
-    else:
-        over, cap = len(re.findall(r"[\w'’-]+", body)) > OVERSHOOT_WORDS, "en"
-    if over:
-        return p["too_long"].format(cap=common.load_text("generate")["length"][cap]["cap"]), []
+    size = len(re.findall(r"[\u4e00-\u9fff]" if is_zh(request) else r"[\w'’-]+", body))
+    if size > chapter_cap(request) * OVERSHOOT:
+        return p["too_long"].format(cap=length_words(request)["cap"]), []
     soft: list[tuple[str, str]] = []
     ending = r.s(request.get("previous_ending"))
     if ending and common.echoes_ending(body, ending):
@@ -355,7 +373,7 @@ class GenerateFlow(Flow):
     def _step(self, n: int, results: list) -> Step:
         g = self.kit.grammar
         if n == 0:
-            return Step("write", lambda f: write_prompt(self.request, f), "text", WRITE_TOKENS, None, self._write_check(), "prose", True)
+            return Step("write", lambda f: write_prompt(self.request, f), "text", write_tokens(self.request), None, self._write_check(), "prose", True)
         chapter, events = results[0], results[1] if n > 1 else None
 
         def noted(key: str, value: Any):
@@ -382,7 +400,8 @@ class GenerateFlow(Flow):
 
     def worst_case(self):
         events = {"happened": HAPPENED_STAND_IN, "changed": "word " * CHANGED_WORDS}
-        return [self._step(0, []), self._step(1, ["word " * WRITE_TOKENS]), self._step(2, ["word " * WRITE_TOKENS, events])]
+        chapter = "word " * write_tokens(self.request)
+        return [self._step(0, []), self._step(1, [chapter]), self._step(2, [chapter, events])]
 
     def reply(self, results):
         text = results[0].strip()

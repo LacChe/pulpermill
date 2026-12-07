@@ -8,6 +8,9 @@ not_allowed:
 too_many:
   message: "{label} can hold at most {max} items."
   fix: "Remove an item or merge similar ones."
+out_of_range:
+  message: "{label} must be between {min} and {max}."
+  fix: "Change it to a number in that range."
 invalid:
   message: "{label} has a value that can't be used."
   fix: "Check the entry and try again."

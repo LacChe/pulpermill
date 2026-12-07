@@ -41,7 +41,7 @@ OPTION_UI_KEYS = ["description"]
 
 # Structure flags copied from the field's declaration when set.
 FLAGS = ["ref", "ref_filter_by", "ref_where", "changes", "fixed", "identity", "filled_by", "limited_by",
-         "max_selected", "max_items", "uncapped", "repeat"]
+         "max_selected", "max_items", "uncapped", "repeat", "min", "max"]
 
 
 def literal_values(annotation):

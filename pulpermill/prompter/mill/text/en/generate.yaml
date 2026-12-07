@@ -48,12 +48,12 @@ craft_turn: "Prepare a turn the reader did not see coming but accepts once it la
 craft_change: "By the end of the chapter the collision between the protagonist's aim and the tie in the spotlight must be settled on the page: show how it ends, through what people do and say, and let it cost something that stays spent. Then leave both changed by that ending, the protagonist wanting something new and the tie standing differently, each grown out of how the collision ended, which makes the next chapter matter."
 craft_change_last: "By the end of the chapter the collision between the protagonist's aim and the tie in the spotlight must be settled on the page: show how it ends, through what people do and say, and let it cost something that stays spent. Then end the story on a moment that settles what it set in motion, with the aim and the tie in their final state and nothing new opened."
 
-# Length (decided 3 Nov: at most 1,200 words). Stated positively as a complete chapter that fits the cap and ends on a finished beat; the closing line stays the
+# Length (decided 3 Nov: at most 1,200 words, now the Setup's `chapter_words`). Stated positively as a complete chapter that fits the cap and ends on a finished beat; the closing line stays the
 # last line of the prompt. Chinese is counted in characters at twice the word figure (the trials kit's own ratio), so 2,400 characters.
 closing: "Write only the text of the chapter, in {language}, from its first sentence to its last: no title, no notes and no summary after the end. Write a complete chapter of up to {cap}, aiming for roughly {aim}, so that it reads whole and ends on a finished beat."
 length:
-  en: {cap: "1,200 words", aim: "900 to 1,200 words"}
-  zh: {cap: "2,400 Chinese characters", aim: "1,800 to 2,400 Chinese characters"}
+  en: {cap: "{cap} words", aim: "{low} to {cap} words"}
+  zh: {cap: "{cap} Chinese characters", aim: "{low} to {cap} Chinese characters"}
 write_problems:
   echo: "The chapter opens by repeating the end of the last chapter. Begin with a new moment that follows from that ending, and make the first sentence new."
   unknown_person: "The chapter uses {names}, capitalised words that are on no card. If one of them is a person, refer to that person by what they do or by one telling detail."

@@ -38,6 +38,12 @@ fields:
     placeholder: "e.g. 12"
     why: "The model plans toward this number and knows when it is writing the last chapter."
     lead_in: "The story runs for {value} chapters."
+  chapter_words:
+    label: "Maximum words per chapter"
+    help: "No chapter is written longer than this, and most come in a little under it."
+    placeholder: "1200 if left blank"
+    why: "The model is asked for a chapter that ends before this many words, so every chapter stays about the same size."
+    lead_in: "Each chapter is at most {value} words."
 rules:
   protagonist_link_broken:
     message: "The protagonist no longer exists in Characters."

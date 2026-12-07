@@ -86,8 +86,8 @@ def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_
         assert needed in prompt, needed
     assert prompt.index("## The plan for this chapter") < prompt.index("## The people on stage")      # the plan is the spine, read first
     assert prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")            # the task is said again at the end, with the cap
-    assert "a complete chapter of up to 1,200 words, aiming for roughly 900 to 1,200 words" in prompt.splitlines()[-1]
-    assert "1,800" not in prompt
+    assert "a complete chapter of up to 1200 words, aiming for roughly 900 to 1200 words" in prompt.splitlines()[-1]
+    assert "1800" not in prompt
 
 
 RULE = "The cast is fixed, and a name for anyone else would be a new character the reader has to keep track of."
@@ -218,7 +218,7 @@ def test_a_chinese_story_states_the_cap_in_characters_at_twice_the_word_figure()
     request = base()
     request["language"] = "zh"
     last = gen.write_prompt(request).splitlines()[-1]
-    assert "up to 2,400 Chinese characters" in last and "1,800 to 2,400 Chinese characters" in last and "1,200 words" not in last
+    assert "up to 2400 Chinese characters" in last and "1800 to 2400 Chinese characters" in last and "1200 words" not in last
     assert last.startswith("Write only the text of the chapter, in Chinese") or "Chinese" in last
 
 
@@ -229,7 +229,7 @@ def test_the_output_limit_holds_a_chapter_at_the_cap_with_room_to_spare():
     assert len(english.split()) == 1200 and len(re.findall(r"[\u4e00-\u9fff]", chinese)) >= 2400
     for text in (english, chinese):
         assert tokens.count(text) < gen.WRITE_TOKENS, (tokens.count(text), gen.WRITE_TOKENS)
-    assert gen.WRITE_TOKENS == 2560 and gen.CAP_WORDS == 1200 and gen.CAP_HAN == 2 * gen.CAP_WORDS
+    assert gen.WRITE_TOKENS == 2560 and gen.WORDS_DEFAULT == 1200
 
 
 @pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
@@ -259,7 +259,18 @@ def test_the_write_check_speaks_only_when_the_chapter_is_far_over_the_cap(n, fla
     problem = gen.write_problem(base(), words_of(n))
     assert (problem is not None) == flagged
     if flagged:
-        assert problem == "Shorten the chapter to at most 1,200 words by keeping the scenes the plan needs and cutting the rest." and "\n" not in problem
+        assert problem == "Shorten the chapter to at most 1200 words by keeping the scenes the plan needs and cutting the rest." and "\n" not in problem
+
+
+def test_the_setups_chapter_words_sets_the_cap_the_aim_the_check_and_the_token_budget():
+    request = base()
+    request["setup"] = {**request.get("setup", {}), "chapter_words": 600}
+    assert "a complete chapter of up to 600 words, aiming for roughly 450 to 600 words" in gen.write_prompt(request).splitlines()[-1]
+    assert gen.write_problem(request, words_of(750)) is None and "at most 600 words" in gen.write_problem(request, words_of(751))
+    assert gen.write_tokens(request) == gen.WRITE_TOKENS // 2
+    request["language"] = "zh"
+    assert "up to 1200 Chinese characters" in gen.write_prompt(request).splitlines()[-1]
+    assert gen.write_problem(request, "她" * 1500) is None and gen.write_problem(request, "她" * 1501)
 
 
 @pytest.mark.parametrize("text", ["", "One line.", words_of(10)])
@@ -274,7 +285,7 @@ def test_the_write_check_counts_han_characters_for_chinese(n, flagged):
     problem = gen.write_problem(request, "她" * n)
     assert (problem is not None) == flagged
     if flagged:
-        assert "at most 2,400 Chinese characters" in problem
+        assert "at most 2400 Chinese characters" in problem
     assert gen.write_problem(request, "word " * 1600) is None          # Latin words do not count in a Chinese story
 
 

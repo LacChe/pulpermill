@@ -24,6 +24,7 @@ fields:
       avoid: [气氛很紧张, 她的生活崩塌了]
     lead_in: 'What just broke that normal: {value}'
   chapter_count: {label: 章数, help: 这是预算，不是固定路线。, placeholder: 例如：12, why: 模型会朝着这个数字去规划，并知道自己什么时候在写最后一章。, lead_in: 'The story runs for {value} chapters.'}
+  chapter_words: {label: 每章最多字数, help: 每一章都不会超过这个长度，多数会略短一些。中文按这个数字的两倍计字数。, placeholder: 留空则为 1200, why: 模型会写出在这个长度之内收尾的一章，让每章篇幅大致相当。, lead_in: 'Each chapter is at most {value} words.'}
 rules:
   protagonist_link_broken: {message: 主角已经不在“人物”里了。, fix: 请选一个人物。}
   normal_is_concrete: {message: 这里没有写出具体的人、地点或习惯，也没写这份日常给了主角什么。, fix: 请描述寻常的一天，以及它给了主角什么：安全感、地位，或是一套让某个渴望或恐惧保持安静的习惯。, judge_prompt: 'Does this text describe a concrete ordinary day with specific routines, people or places, and say what that normal gave the protagonist? Answer yes or no. If no, suggest a rewrite.'}

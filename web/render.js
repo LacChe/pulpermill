@@ -162,6 +162,8 @@ function textControl(field, value, onInput) {
     rows: isArea ? 3 : false,
     type: isArea ? false : field.input === "number" ? "number" : "text",
     step: field.input === "number" ? "1" : false,
+    min: field.min ?? false,
+    max: field.max ?? false,
     "aria-label": field.label,
     readonly: isCodeFilled(field),
   });
