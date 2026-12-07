@@ -398,6 +398,7 @@
     "safe": "按下按钮之前不会有任何改动，之后你也可以撤销。",
     "bring": "导入",
     "batchReady": "{n}个卡片文件可以导入。",
+    "fieldsNote": "不符的部分：{fields}。",
     "failedFile": "{file}：{reason}",
     "importedBatch": "已导入{n}个卡片文件。",
     "cancel": "取消",

@@ -398,6 +398,7 @@
     "safe": "Nothing changes until you press the button, and you can undo it afterwards.",
     "bring": "Bring it in",
     "batchReady": "{n} card files are ready to bring in.",
+    "fieldsNote": "What does not fit: {fields}.",
     "failedFile": "{file}: {reason}",
     "importedBatch": "Brought in {n} card files.",
     "cancel": "Cancel",
