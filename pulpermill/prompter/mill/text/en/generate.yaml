@@ -7,7 +7,7 @@
 #  * The plan is the spine and comes right after the task, before the cards: the model reads everything else as material for the plan.
 #  * Cards arrive as prose paragraphs (the renderers), never as key: value lists, and the craft guidance is prose in the second person
 #    ("you"). Checklist-shaped input gives a checklist-shaped story, and the model otherwise ticks items off one by one.
-#  * Craft guidance asks for qualities (stakes, specific detail, costly choices, subtext, a turn that is earned, a changed ending) and
+#  * Craft guidance asks for qualities (stakes, specific detail, costly choices, a turn that is earned, a changed ending) and
 #    gives no list of items to cover, no word list and no bans.
 #  * The plan's Act labels are planning scaffolding: the writer is told to move through the four points without printing them.
 #  * Context blocks are headed with short plain titles, so the model can find the plan, the voice and the ending again at a glance.
@@ -42,7 +42,7 @@ ending_lead: "Chapter {previous} ended with the passage below. It is background,
 
 # R3. Craft guidance in second person prose; four paragraphs, no checklist. (R5, minor characters, is stated once, in the plan block: frames.yaml scene_minor_roles.)
 craft_interest: "Make this a chapter someone wants to keep reading. Build scenes where something is at stake and a person could lose something before the scene ends. Prefer the specific detail and the surprising one to the generic one. Give the people wants of their own, let them make choices that cost them, and let their flaws and fears get in their way."
-craft_dialogue: "Write dialogue with subtext. People in a tense scene rarely say exactly what they mean: they change the subject, answer a different question, or say the safe thing while the real one sits underneath. Keep the amount and manner of dialogue to the measure the voice above sets."
+craft_dialogue: "Keep the amount and manner of dialogue to the measure the voice above sets."
 craft_turn: "Prepare a turn the reader did not see coming but accepts once it lands, because it grows from what these people want and from what the chapter has already shown. Let the climax land in something a person does or decides that cannot be taken back, rather than in a thought."
 # R6. The change on the page.
 craft_change: "By the end of the chapter the collision between the protagonist's aim and the tie in the spotlight must be settled on the page: show how it ends, through what people do and say, and let it cost something that stays spent. Then leave both changed by that ending, the protagonist wanting something new and the tie standing differently, each grown out of how the collision ended, which makes the next chapter matter."

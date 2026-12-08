@@ -82,7 +82,7 @@ def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_
     for needed in ("Suvi hides the ledger in the quay stores", "Dusk, the second day", "The people on stage are Suvi and Marit", "Narrate in the first person",
                    "Person and tense are rules", "The character's name is Marit", "She closed the door on the quay and did not look back.",
                    "Chapter 1 ended with the passage below", "Suvi learned the board has the ledger", "chapter 2 of 8", "in English",
-                   "The Board [offstage]", "wants of their own", "subtext", "did not see coming", "no labels, no headings"):
+                   "The Board [offstage]", "wants of their own", "did not see coming", "no labels, no headings"):
         assert needed in prompt, needed
     assert prompt.index("## The plan for this chapter") < prompt.index("## The people on stage")      # the plan is the spine, read first
     assert prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")            # the task is said again at the end, with the cap
