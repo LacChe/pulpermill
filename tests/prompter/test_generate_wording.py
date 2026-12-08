@@ -86,7 +86,7 @@ def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_
         assert needed in prompt, needed
     assert prompt.index("## The plan for this chapter") < prompt.index("## The people on stage")      # the plan is the spine, read first
     assert prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")            # the task is said again at the end, with the cap
-    assert "a complete chapter of up to 1200 words, aiming for roughly 900 to 1200 words" in prompt.splitlines()[-1]
+    assert "a complete chapter of 900 to 1200 words" in prompt.splitlines()[-1]
     assert "1800" not in prompt
 
 
@@ -233,7 +233,7 @@ def test_a_chinese_story_states_the_cap_in_characters_at_twice_the_word_figure()
     request = base()
     request["language"] = "zh"
     last = gen.write_prompt(request).splitlines()[-1]
-    assert "up to 2400 Chinese characters" in last and "1800 to 2400 Chinese characters" in last and "1200 words" not in last
+    assert "of 1800 to 2400 Chinese characters" in last and "1200 words" not in last
     assert last.startswith("Write only the text of the chapter, in Chinese") or "Chinese" in last
 
 
@@ -277,14 +277,23 @@ def test_the_write_check_speaks_only_when_the_chapter_is_far_over_the_cap(n, fla
         assert problem == "Shorten the chapter to at most 1200 words by keeping the scenes the plan needs and cutting the rest." and "\n" not in problem
 
 
+def test_the_plan_section_asks_for_a_full_scene_per_point_sized_by_the_cap():
+    request = base()
+    assert "a full scene of about 300 words" in gen.write_prompt(request)
+    request["setup"] = {**request.get("setup", {}), "chapter_words": 600}
+    assert "a full scene of about 150 words" in gen.write_prompt(request)
+    request["language"] = "zh"
+    assert "a full scene of about 300 Chinese characters" in gen.write_prompt(request)
+
+
 def test_the_setups_chapter_words_sets_the_cap_the_aim_the_check_and_the_token_budget():
     request = base()
     request["setup"] = {**request.get("setup", {}), "chapter_words": 600}
-    assert "a complete chapter of up to 600 words, aiming for roughly 450 to 600 words" in gen.write_prompt(request).splitlines()[-1]
+    assert "a complete chapter of 450 to 600 words" in gen.write_prompt(request).splitlines()[-1]
     assert gen.write_problem(request, words_of(750)) is None and "at most 600 words" in gen.write_problem(request, words_of(751))
     assert gen.write_tokens(request) == gen.WRITE_TOKENS // 2
     request["language"] = "zh"
-    assert "up to 1200 Chinese characters" in gen.write_prompt(request).splitlines()[-1]
+    assert "of 900 to 1200 Chinese characters" in gen.write_prompt(request).splitlines()[-1]
     assert gen.write_problem(request, "她" * 1500) is None and gen.write_problem(request, "她" * 1501)
 
 

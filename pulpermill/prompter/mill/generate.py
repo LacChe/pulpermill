@@ -96,7 +96,7 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     role = w["role"].format(chapter=chapter, total=total, language=lang) if total else w["role_unknown_total"].format(chapter=chapter, language=lang)
     blocks = [
         role,
-        _section(heads["plan"], w["plan_note"] + "\n" + r.render_scene(scene_beat, scope="writer")),
+        _section(heads["plan"], w["plan_note"].format(act=length_words(request)["act"]) + "\n" + r.render_scene(scene_beat, scope="writer")),
         _section(heads["voice"], (style + "\n" + voice_rule) if style else voice_rule),
         _section(heads["setup"], r.render_setup(request.get("setup") or {}, chapter, total or None, protagonist_name=protagonist_name(request, names))),
         _section(heads["cast"], cast_text),
@@ -126,9 +126,9 @@ def chapter_cap(request: dict) -> int:
 
 
 def length_words(request: dict) -> dict:
-    """The chapter's length as the prompts say it: the cap, and what to aim for (three quarters of the cap up to it)."""
+    """The chapter's length as the prompts say it: the cap, what to aim for (three quarters of the cap up to it), and a scene's share (a quarter of the cap)."""
     cap = chapter_cap(request)
-    return {k: v.format(low=cap * 3 // 4, cap=cap) for k, v in common.load_text("generate")["length"]["zh" if is_zh(request) else "en"].items()}
+    return {k: v.format(low=cap * 3 // 4, cap=cap, act=cap // 4) for k, v in common.load_text("generate")["length"]["zh" if is_zh(request) else "en"].items()}
 
 
 def write_tokens(request: dict) -> int:

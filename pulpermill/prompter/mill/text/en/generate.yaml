@@ -32,7 +32,7 @@ role: "You are a novelist writing chapter {chapter} of {total} of a story. Write
 role_unknown_total: "You are a novelist writing chapter {chapter} of a story. Write the whole chapter as finished prose in {language}. Everything below is what you know about the story and this chapter; the chapter itself is yours to bring to life."
 
 # R3/R7. The plan as the spine; the four points are followed without labels.
-plan_note: "This plan is the spine of the chapter. It is organised in four points, Act 1 to Act 4. The labels belong to the planning: write one continuous chapter that moves through the four points in order, with no labels, no headings and no list of events. Give the fourth point its own scene: the chapter lands there, and it is where the collision of this chapter is shown decided."
+plan_note: "This plan is the spine of the chapter. It is organised in four points, Act 1 to Act 4. The labels belong to the planning: write one continuous chapter that moves through the four points in order, with no labels, no headings and no list of events. Give each of the four points a full scene of about {act}, played out in the people's words, actions and reactions, not summarised. The fourth point has its own scene: the chapter lands there, and it is where the collision of this chapter is shown decided."
 
 # R3. Voice: the Style paragraph comes from the renderer; person and tense in it are rules.
 voice_rule: "Person and tense are rules: keep every sentence in the voice above, in the narration, in thoughts and in the tags around dialogue, from the first sentence to the last."
@@ -50,10 +50,10 @@ craft_change_last: "By the end of the chapter the collision between the protagon
 
 # Length (decided 3 Nov: at most 1,200 words, now the Setup's `chapter_words`). Stated positively as a complete chapter that fits the cap and ends on a finished beat; the closing line stays the
 # last line of the prompt. Chinese is counted in characters at twice the word figure (the trials kit's own ratio), so 2,400 characters.
-closing: "Write only the text of the chapter, in {language}, from its first sentence to its last: no title, no notes and no summary after the end. Write a complete chapter of up to {cap}, aiming for roughly {aim}, so that it reads whole and ends on a finished beat."
+closing: "Write only the text of the chapter, in {language}, from its first sentence to its last: no title, no notes and no summary after the end. Write a complete chapter of {aim}, so that it reads whole and ends on a finished beat."
 length:
-  en: {cap: "{cap} words", aim: "{low} to {cap} words"}
-  zh: {cap: "{cap} Chinese characters", aim: "{low} to {cap} Chinese characters"}
+  en: {cap: "{cap} words", aim: "{low} to {cap} words", act: "{act} words"}
+  zh: {cap: "{cap} Chinese characters", aim: "{low} to {cap} Chinese characters", act: "{act} Chinese characters"}
 write_problems:
   echo: "The chapter opens by repeating the end of the last chapter. Begin with a new moment that follows from that ending, and make the first sentence new."
   unknown_person: "The chapter uses {names}, capitalised words that are on no card. If one of them is a person, refer to that person by what they do or by one telling detail."

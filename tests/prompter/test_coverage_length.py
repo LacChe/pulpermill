@@ -38,9 +38,9 @@ def request(language: str = "en") -> dict:
 
 def test_the_writer_prompts_last_line_states_the_cap_in_words_and_in_characters():
     last = prompts("generate", request())["write"].rstrip().splitlines()[-1]
-    assert "at most 1200 words" in last or "up to 1200 words" in last, last
+    assert "of 900 to 1200 words" in last, last
     last_zh = prompts("generate", request("zh"))["write"].rstrip().splitlines()[-1]
-    assert "2400 Chinese characters" in last_zh and "1200 words" not in last_zh, last_zh
+    assert "1800 to 2400 Chinese characters" in last_zh and "1200 words" not in last_zh, last_zh
 
 
 def test_the_real_tokenizer_is_available_for_the_measure():
