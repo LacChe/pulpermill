@@ -53,7 +53,7 @@ class StyleFitFlow(Flow):
     def _step(self) -> Step:
         g = self.kit.grammar
         return Step("style_fit", lambda f: build_prompt(self.request, f), "json", MAX_OUTPUT, g.obj({"fits": {"type": "boolean"}, "message": g.text()}),
-                    lambda v: style_fit_problem(self.request, v), "structured", True)
+                    lambda v: style_fit_problem(self.request, v), "structured", True, squeezed=common.clip_cuts)
 
     def next(self, results):
         return None if results else self._step()

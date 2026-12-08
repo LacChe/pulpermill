@@ -157,4 +157,4 @@ def label_step(request: dict, items: list[tuple[int, str]], names: list[str]) ->
     gate, never an error. Read the result with `read(value, items, names)`."""
     count = len(items)
     return Step("label", lambda f: build_label_prompt(request, items, names, f), "json", LABEL_MAX_OUTPUT, grammar(count),
-                lambda value: label_problem(value, count), SAMPLING, False, attempts=LABEL_ATTEMPTS, fallback=lambda: {})
+                lambda value: label_problem(value, count), SAMPLING, False, attempts=LABEL_ATTEMPTS, fallback=lambda: {}, squeezed=common.clip_cuts)

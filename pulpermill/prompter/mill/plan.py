@@ -48,6 +48,27 @@ def pressure_of(request: dict, factor: float = 1.0) -> dict | None:
     return pressure if isinstance(pressure, dict) and pressure and factor >= 1.0 else None
 
 
+def squeeze_cuts(request: dict, factor: float, table: bool = False) -> list[str]:
+    """What a squeeze at `factor` takes out of a prompt built on `tiers`, in short words, for the trace. `table`: the prompt carries the "already
+    used" table, which goes with the driver lines and the pressure sentence before any history, world or cast text."""
+    history_ratio, world_f, cast_f = tiers(factor)
+    chapter = int(request["chapter"])
+    earlier = len(cut_events(request.get("earlier_events"), chapter, 1.0))
+    kept = len(cut_events(request.get("earlier_events"), chapter, history_ratio))
+    cuts = []
+    if pressure_of(request):
+        cuts.append("pressure sentence")
+    if table:
+        cuts.append("already-used table and driver lines")
+    if kept < earlier:
+        cuts.append(f"history: newest {kept} of {earlier} chapters")
+    if world_f < 1.0:
+        cuts.append(f"world detail at {world_f:.0%}")
+    if cast_f < 1.0:
+        cuts.append(f"cast detail at {cast_f:.0%}")
+    return cuts
+
+
 def names_of(request: dict) -> dict[str, str]:
     return r.names_by_id({"world": request.get("world") or {}, "characters": request.get("cast") or []})
 
@@ -533,8 +554,9 @@ class PlanFlow(Flow):
             return ""
         use = combos if combos is not None else self.combos
         table = self.used if used is None else used
+        shown = select.without_pair(self.request) if use is not None else self.request       # the request as build_brainstorm_prompt reads it
         return Step("brainstorm", lambda f: build_brainstorm_prompt(self.request, f, use, table), "text", BRAINSTORM_OUTPUT, None, self._brainstorm_check,
-                    "thinking", False, attempts=BRAINSTORM_ATTEMPTS, fallback=none)
+                    "thinking", False, attempts=BRAINSTORM_ATTEMPTS, fallback=none, squeezed=lambda f: squeeze_cuts(shown, f, bool(table)))
 
     # -- the plan
 
@@ -580,7 +602,7 @@ class PlanFlow(Flow):
         table = self.used if used is None else used
         avoiding = self.avoid_fields if avoid is None else avoid
         return Step("plan", lambda f: build_prompt(request or self.request, f, text, use, decided, self.decision.position if decided else 0, table, avoiding), "json", MAX_OUTPUT, self._grammar(text, use), self._check(),
-                    "thinking", True)
+                    "thinking", True, squeezed=lambda f: squeeze_cuts(request or self.request, f, bool(table)))
 
     # -- the label step
 

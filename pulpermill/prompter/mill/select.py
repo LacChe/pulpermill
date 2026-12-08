@@ -157,7 +157,8 @@ def step(request: dict, on_fallback) -> Step:
         on_fallback()
         return {}
     return Step("select", lambda f: build_select_prompt(request, f), "json", MAX_OUTPUT, grammar(len(ties), len(options)),
-                lambda value: select_problem(value, len(ties), len(options)), "thinking", False, attempts=ATTEMPTS, fallback=none)
+                lambda value: select_problem(value, len(ties), len(options)), "thinking", False, attempts=ATTEMPTS, fallback=none,
+                squeezed=lambda f: plan.squeeze_cuts(without_pair(request), f))
 
 
 # ---- Combinations ---------------------------------------------------------------------------------------------------------------

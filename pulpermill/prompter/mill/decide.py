@@ -191,7 +191,8 @@ def step(request: dict, options: list[tuple[int, str]], order: list[int], on_fal
         on_fallback()
         return {}
     return Step("decide", lambda f: build_decide_prompt(request, options, order, f, criteria, combos), "json", MAX_OUTPUT, grammar(n, criteria),
-                lambda value: decide_problem(value, n, criteria), SAMPLING, False, attempts=ATTEMPTS, fallback=none)
+                lambda value: decide_problem(value, n, criteria), SAMPLING, False, attempts=ATTEMPTS, fallback=none,
+                squeezed=lambda f: plan.squeeze_cuts(request, f))
 
 
 # ---- Invented names -------------------------------------------------------------------------------------------------------------

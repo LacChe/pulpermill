@@ -17,7 +17,7 @@ from pulpermill.prompter.base import Flow, Step
 from pulpermill.schema.setup import WORDS_DEFAULT
 
 from . import common
-from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, tiers, _norm
+from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, squeeze_cuts, tiers, _norm
 
 VERSION = "generate-18"
 
@@ -373,7 +373,8 @@ class GenerateFlow(Flow):
     def _step(self, n: int, results: list) -> Step:
         g = self.kit.grammar
         if n == 0:
-            return Step("write", lambda f: write_prompt(self.request, f), "text", write_tokens(self.request), None, self._write_check(), "prose", True)
+            return Step("write", lambda f: write_prompt(self.request, f), "text", write_tokens(self.request), None, self._write_check(), "prose", True,
+                        squeezed=lambda f: squeeze_cuts(self.request, f))
         chapter, events = results[0], results[1] if n > 1 else None
 
         def noted(key: str, value: Any):
@@ -391,7 +392,7 @@ class GenerateFlow(Flow):
         g = self.kit.grammar
         return Step("shifts", lambda f: shifts_prompt(self.request, self.kit, events, f), "json", SHIFTS_TOKENS,
                     g.obj({"shifts": g.shifts()}), lambda v: shifts_problem(self.request, self.kit, v), "structured", True,
-                    SHIFTS_ATTEMPTS, fallback)
+                    SHIFTS_ATTEMPTS, fallback, squeezed=common.clip_cuts)
 
     def next(self, results):
         """write, events, shifts, then nothing: shifts that pass the deterministic checks (`shifts_problem`) stand as they are, and no model reads

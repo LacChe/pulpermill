@@ -138,11 +138,12 @@ def run_step(ctx: RunContext, step: Step, factor: float, language: str | None, p
     refused = 0
     for number in range(1, step.attempts + 1):
         ctx.cancel.raise_if_cancelled()
-        current = prompt
+        current, sent = prompt, m
         if problem is not None:
             noted = prompt.rstrip() + "\n\n" + RETRY_LINE.format(problem=short(problem))
-            if measure(ctx, budget.Sized(step.name, noted, step.max_output)).ok:     # a note that does not fit is left out
-                current = noted
+            with_note = measure(ctx, budget.Sized(step.name, noted, step.max_output))
+            if with_note.ok:                                                         # a note that does not fit is left out
+                current, sent = noted, with_note
         constrained = step.kind == "json" and (constrain_first or number > 1)
         if progress:
             ctx.set_stage(progress)
@@ -159,13 +160,13 @@ def run_step(ctx: RunContext, step: Step, factor: float, language: str | None, p
             else:
                 with trace.capture() as soft:
                     result.value = parse(text)
-            _trace(ctx, trace, step, attempt, current, text, None, soft)
+            _trace(ctx, trace, step, attempt, current, text, None, soft, sent, factor)
             return result
         except Unusable as e:
             problem = attempt.problem = short(e)
             entry["attempts"][-1]["problem"] = problem
             refused += 1
-            _trace(ctx, trace, step, attempt, current, text, str(e), [])
+            _trace(ctx, trace, step, attempt, current, text, str(e), [], sent, factor)
             if debug is not None:
                 _capture(ctx, debug, step, attempt, str(e), text, current if refused == 1 else None)
     if step.fallback is None:
@@ -208,16 +209,20 @@ def _capture(ctx: RunContext, debug: "debuglog.DebugLog", step: Step, attempt: A
 
 
 def _trace(ctx: RunContext, trace: "tracelog.Trace | None", step: Step, attempt: Attempt, prompt: str, text: str, problem: str | None,
-           soft: list[str]) -> None:
-    """One attempt, used (`problem` None) or refused, into the trace file. Never raises, whatever the engine or the disk does."""
+           soft: list[str], sent: budget.Measure, factor: float) -> None:
+    """One attempt, used (`problem` None) or refused, into the trace file, with the room its prompt took (`sent`) and, below squeeze 1.0, what the
+    prompter says the squeeze cut. Never raises, whatever the engine, the prompter or the disk does."""
     if trace is None:
         return
     try:
         tokens = (attempt.run or {}).get("output_tokens")
         if tokens is None and isinstance(text, str):
             tokens = ctx.engine.count_tokens(text)
+        room = {"tokens": sent.tokens, "limit": sent.limit, "headroom": sent.headroom, "squeeze": factor}
+        if factor < 1.0 and step.squeezed:
+            room["squeezed"] = step.squeezed(factor)
         trace.record(call=ctx.notes.get("call"), step=step.name, attempt=attempt.number, constrained=attempt.constrained, prompt=prompt,
-                     reply=text, used=problem is None, problem=problem, tokens=tokens, seconds=attempt.seconds, soft=soft)
+                     reply=text, used=problem is None, problem=problem, tokens=tokens, seconds=attempt.seconds, soft=soft, room=room)
     except Exception as e:
         log.warning("the trace could not record an attempt (%s)", type(e).__name__)
 

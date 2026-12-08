@@ -126,6 +126,17 @@ def check_input_sizes(note: str, chapter: str) -> None:
             raise budget.PromptTooLong(budget.Measure(name, n, limit, 0))
 
 
+def squeeze_cuts(request: dict, factor: float) -> list[str]:
+    """What a squeeze at `factor` does to the fill prompt, in short words, for the trace: the related cards shrink, and below 0.7 so does the
+    example chapter."""
+    cuts = []
+    if request.get("related"):
+        cuts.append(f"related cards at {factor:.0%}")
+    if factor < 0.7 and r.s(request.get("example_chapter")):
+        cuts.append(f"example chapter cut to {factor:.0%} of its length")
+    return cuts
+
+
 def build_prompt(request: dict, kit: Any, factor: float = 1.0) -> str:
     w = common.load_text("fill")
     card = request["card"]
@@ -330,7 +341,7 @@ class FillFlow(Flow):
     def _step(self) -> Step:
         limit = WORLD_MAX_OUTPUT if self.request.get("card") == "world" else MAX_OUTPUT
         return Step("fill", lambda f: build_prompt(self.request, self.kit, f), "json", limit, self.kit.grammar.fill(),
-                    self._check, "structured", True)
+                    self._check, "structured", True, squeezed=lambda f: squeeze_cuts(self.request, f))
 
     def next(self, results):
         return None if results else self._step()

@@ -202,6 +202,21 @@ def test_the_squeeze_cuts_oldest_history_then_world_then_cast_and_never_the_plan
     assert f"Chapter {request['chapter'] - 1}" in sections(prompts[0.3])[h]       # the newest history is the last to go
 
 
+def test_the_writer_step_reports_what_each_squeeze_cuts_in_the_order_it_cuts():
+    request = big()
+    request["pressure"] = {"element": "the quay"}                 # only that there is one matters to the report
+    step = gen.build_flow(request, Kit(request)).next([])
+    assert step.squeezed(0.85) == ["pressure sentence", "history: newest 8 of 9 chapters"]
+    assert step.squeezed(0.7) == ["pressure sentence", "history: newest 7 of 9 chapters", "world detail at 70%"]
+    assert step.squeezed(0.55) == ["pressure sentence", "history: newest 5 of 9 chapters", "world detail at 55%", "cast detail at 55%"]
+
+
+def test_the_used_table_is_reported_only_when_the_prompt_carries_one():
+    request = big()
+    assert "already-used table and driver lines" not in mill_plan.squeeze_cuts(request, 0.85)
+    assert mill_plan.squeeze_cuts(request, 0.85, table=True)[0] == "already-used table and driver lines"
+
+
 @pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 @pytest.mark.parametrize("size", ["small", "large"])
 def test_every_step_at_its_heaviest_fits_the_context_at_some_squeeze(size):

@@ -34,6 +34,8 @@ class Step:
                 value (in the same shape a parsed reply would have), marks it in the run record and the trace, and goes on. With none, the
                 runner answers `bad_output`. It makes no model call and must not fail; it is for a step whose loss would throw away work
                 that is already done (a chapter that was written, for example).
+    squeezed    optional squeezed(squeeze) -> short plain phrases saying what the prompt leaves out or shortens at that squeeze, for the trace.
+                The runner asks only below 1.0. None for a step whose prompt does not change with the squeeze.
     """
     name: str
     text: Callable[[float], str]
@@ -45,6 +47,7 @@ class Step:
     language: bool = True
     attempts: int = 2
     fallback: Callable[[], Any] | None = None
+    squeezed: Callable[[float], list[str]] | None = None
 
     def __post_init__(self):
         if not _NAME.match(self.name):

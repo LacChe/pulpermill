@@ -224,6 +224,8 @@ Treat debug files as sensitive working data:
 
 Trace capture records every prompt and reply attempt. It is also off by default and may contain the full story context. In the Kaggle notebook it is the `TRACE` setting.
 
+Each line also carries a `budget`: the prompt's `tokens`, its `limit`, the `headroom` left, and the call's `squeeze` factor. When the squeeze is below 1.0, `squeezed` lists what the prompter left out or shortened, for example `history: newest 5 of 9 chapters`.
+
 Use it only when detailed prompt-level diagnosis is required, and keep it outside version control.
 
 ## Connection and startup flow

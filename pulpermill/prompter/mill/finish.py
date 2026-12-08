@@ -106,7 +106,7 @@ class FinishFlow(Flow):
             self.notes["finish_fallback"] = True
             return {"shifts": []}
         return Step("finish", lambda f: build_prompt(self.request, self.kit, f), "json", MAX_OUTPUT, g.obj({"shifts": g.finish()}),
-                    lambda v: finish_problem(self.kit, v), "structured", True, ATTEMPTS, nobody)
+                    lambda v: finish_problem(self.kit, v), "structured", True, ATTEMPTS, nobody, squeezed=common.clip_cuts)
 
     def next(self, results):
         return None if results else self._step()

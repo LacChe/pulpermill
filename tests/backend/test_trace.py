@@ -11,10 +11,11 @@ from pulpermill.backend.engine.base import CancelFlag
 from pulpermill.backend.launch import trace_file
 from pulpermill.backend.pipelines import RunContext
 from pulpermill.prompter.mill import common
+from pulpermill.prompts import budget
 
 from test_runner import ENGLISH, GOOD, Steps, json_step, text_step
 
-FIELDS = {"t", "call", "step", "attempt", "constrained", "prompt", "reply", "used", "problem", "output_tokens", "seconds"}
+FIELDS = {"t", "call", "step", "attempt", "constrained", "prompt", "reply", "used", "problem", "output_tokens", "seconds", "budget"}
 
 
 def make(path=None, **config):
@@ -48,6 +49,56 @@ def test_a_used_first_attempt_is_one_line_with_every_field(tmp_path):
     assert set(row) == FIELDS and row["call"] == "generate" and row["step"] == "think" and row["attempt"] == 1
     assert row["used"] is True and row["problem"] is None and row["reply"] == GOOD and row["prompt"] == "Decide whether it fits."
     assert row["constrained"] is True and row["t"].endswith("Z") and row["output_tokens"] >= 1 and row["seconds"] >= 0
+
+
+def test_a_line_says_how_much_of_the_context_its_prompt_took(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    ctx, engine = make(path)
+    engine.script(GOOD)
+    run(ctx, json_step(max_output=400))
+    [row] = rows(path)
+    room = row["budget"]
+    assert room["limit"] == budget.input_limit(400) and room["tokens"] > 0 and room["tokens"] + room["headroom"] == room["limit"]
+    assert room["squeeze"] == 1.0 and "squeezed" not in room
+
+
+def test_a_squeezed_step_lists_what_its_prompter_says_the_squeeze_cut(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    ctx, engine = make(path)
+    room = budget.input_limit(400)
+    engine.script(GOOD)
+    run(ctx, json_step(text_fn=lambda f: "word " * int((room + 2000) * f), squeezed=lambda f: [f"words at {f:.0%}"]))
+    [row] = rows(path)
+    assert row["budget"]["squeeze"] == 0.85 and row["budget"]["squeezed"] == ["words at 85%"] and row["budget"]["headroom"] >= 0
+
+
+def test_a_squeezed_step_with_no_report_has_no_squeezed_key(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    ctx, engine = make(path)
+    room = budget.input_limit(400)
+    engine.script(GOOD)
+    run(ctx, json_step(text_fn=lambda f: "word " * int((room + 2000) * f)))
+    [row] = rows(path)
+    assert row["budget"]["squeeze"] == 0.85 and "squeezed" not in row["budget"]
+
+
+def test_a_report_that_fails_never_fails_the_call(tmp_path):
+    ctx, engine = make(tmp_path / "trace.jsonl")
+    room = budget.input_limit(400)
+    engine.script(GOOD)
+
+    def broken(f):
+        raise KeyError("chapter")
+    assert run(ctx, json_step(text_fn=lambda f: "word " * int((room + 2000) * f), squeezed=broken)) == [json.loads(GOOD)]
+
+
+def test_the_second_attempt_counts_the_retry_line_in_its_budget(tmp_path):
+    path = tmp_path / "trace.jsonl"
+    ctx, engine = make(path)
+    engine.script("not json", GOOD)
+    run(ctx, json_step())
+    first, second = rows(path)
+    assert second["budget"]["tokens"] > first["budget"]["tokens"]
 
 
 def test_every_attempt_is_a_line_with_the_full_prompt_each_time(tmp_path):

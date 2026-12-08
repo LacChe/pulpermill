@@ -49,6 +49,11 @@ def clip(text: str, factor: float, floor: int = 40) -> str:
     return kept.rsplit(None, 1)[0] if " " in kept.strip() else kept
 
 
+def clip_cuts(factor: float) -> list[str]:
+    """What a step whose squeeze is `clip` alone tells the trace it did."""
+    return [f"long texts clipped to {factor:.0%} of their length"]
+
+
 def stub_flow(call: str, request: dict, kit: Any):
     """The stub prompter's flow for `call`: what a call module returns until its own wording is written."""
     from ..stub.stub import StubPrompter

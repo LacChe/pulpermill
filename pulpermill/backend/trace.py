@@ -6,7 +6,13 @@ refused, with the full prompt each time:
     {t, call, step, attempt, constrained, prompt, reply, used, problem, output_tokens, seconds}
 
 `t` is the UTC time, `used` says whether the attempt's reply became the step's value, `problem` is the full problem line of a refused
-attempt (None when used). Two optional keys: `soft`, a list of the soft problems a used attempt carried (a reply accepted with a flaw,
+attempt (None when used). `budget` says how much of the context the prompt of that attempt took:
+
+    budget = {tokens, limit, headroom, squeeze, squeezed?}
+
+`tokens` and `limit` are the prompt's size and what it may take (budgets.yaml), `headroom` is what was left, `squeeze` is the call's factor, and
+`squeezed` (only below 1.0, and only for a step that reports it) is the prompter's list of what that squeeze left out or shortened.
+Two more optional keys: `soft`, a list of the soft problems a used attempt carried (a reply accepted with a flaw,
 see `Collector`), and `fallback: true` on the line of a step whose last-resort value was used (phase 2A; `Trace.record` takes it).
 
 This is the richer sibling of debuglog.py, which keeps only refused attempts and only the first refused prompt; the debug file works
@@ -94,8 +100,9 @@ class Trace:
         return _collector.capture()
 
     def record(self, *, call: str | None, step: str, attempt: int, constrained: bool, prompt: str, reply: str | None, used: bool,
-               problem: str | None, tokens: int | None, seconds: float, soft: list[str] | None = None, fallback: bool = False) -> None:
-        """Appends one line for one attempt. Never raises."""
+               problem: str | None, tokens: int | None, seconds: float, soft: list[str] | None = None, fallback: bool = False,
+               room: dict | None = None) -> None:
+        """Appends one line for one attempt; `room` is the prompt's budget (see the module doc). Never raises."""
         if self.failed:
             return
         try:
@@ -104,6 +111,8 @@ class Trace:
                 "constrained": constrained, "prompt": prompt, "reply": reply if isinstance(reply, str) else "", "used": used,
                 "problem": None if problem is None else str(problem), "output_tokens": tokens, "seconds": round(float(seconds), 3),
             }
+            if room:
+                row["budget"] = room
             if soft:
                 row["soft"] = list(soft)
             if fallback:

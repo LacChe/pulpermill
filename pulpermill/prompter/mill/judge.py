@@ -95,7 +95,8 @@ class JudgeFlow(Flow):
             if missing:
                 return pr["missing"].format(items=", ".join(missing))
             return pr["repeated"].format(items=", ".join(repeated)) if repeated else None
-        return Step("judge", lambda f: self.prompt(rule, handles, f), "json", min(900, 120 + 40 * len(handles)), g.obj({"checks": check}), once, "structured", False)
+        return Step("judge", lambda f: self.prompt(rule, handles, f), "json", min(900, 120 + 40 * len(handles)), g.obj({"checks": check}), once, "structured", False,
+                    squeezed=common.clip_cuts)
 
     def next(self, results):
         return self._step(len(results)) if len(results) < len(self.steps) else None

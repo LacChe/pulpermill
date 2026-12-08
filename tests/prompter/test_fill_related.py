@@ -98,3 +98,10 @@ def test_three_or_six_full_characters_fit_the_context_without_any_squeeze(card, 
     flow = fill.build_flow(request, Kit(request))
     made, factor, measures = budget.fit(lambda f: [budget.Sized(s.name, s.text(f), s.max_output) for s in flow.worst_case()])
     assert factor == 1.0 and all(m.ok for m in measures)
+
+
+def test_the_fill_squeeze_reports_the_related_cards_and_below_a_point_seven_the_example_chapter():
+    request = {"related": {"characters": [{}]}, "example_chapter": "a chapter"}
+    assert fill.squeeze_cuts(request, 0.85) == ["related cards at 85%"]
+    assert fill.squeeze_cuts(request, 0.55) == ["related cards at 55%", "example chapter cut to 55% of its length"]
+    assert fill.squeeze_cuts({"note": "n"}, 0.3) == []
