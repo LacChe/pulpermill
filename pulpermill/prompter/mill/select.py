@@ -108,17 +108,28 @@ def build_select_prompt(request: dict, factor: float = 1.0) -> str:
 # ---- The reply ------------------------------------------------------------------------------------------------------------------
 
 def grammar(n_ties: int, n_options: int) -> dict:
-    """Exactly three picks, `reason` first so that the model thinks before it chooses; numbers within the lists. With no options a pick has no `pressure`."""
+    """One to three picks (the first attempt's check asks for three), `reason` first so that the model thinks before it chooses; numbers within the lists. With no options a pick has no `pressure`."""
     pick: dict[str, Any] = {"reason": {"type": "string"}, "tie": {"type": "integer", "enum": list(range(1, n_ties + 1))}}
     if n_options:
         pick["pressure"] = {"type": "integer", "enum": list(range(1, n_options + 1))}
     item = {"type": "object", "properties": pick, "required": list(pick), "additionalProperties": False}
-    return {"type": "object", "properties": {"picks": {"type": "array", "items": item, "minItems": PICKS, "maxItems": PICKS}},
+    return {"type": "object", "properties": {"picks": {"type": "array", "items": item, "minItems": 1, "maxItems": PICKS}},
             "required": ["picks"], "additionalProperties": False}
 
 
 def _whole(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _in_range(pick: dict, n_ties: int, n_options: int) -> bool:
+    tie, rule = pick.get("tie"), pick.get("pressure")
+    return _whole(tie) and 1 <= tie <= n_ties and ((_whole(rule) and 1 <= rule <= n_options) if n_options else rule in (None, 0))
+
+
+def usable(value: Any, n_ties: int, n_options: int) -> list[dict]:
+    """The picks whose numbers are in their lists, whatever their count, reasons or repeats: what the last attempt is accepted on."""
+    picks = value.get("picks") if isinstance(value, dict) else None
+    return [x for x in picks if isinstance(x, dict) and _in_range(x, n_ties, n_options)][:PICKS] if isinstance(picks, list) else []
 
 
 def select_problem(value: Any, n_ties: int, n_options: int) -> str | None:
@@ -136,8 +147,7 @@ def select_problem(value: Any, n_ties: int, n_options: int) -> str | None:
         if not reason or len(reason) > REASON_MAX:
             return p["select_reason"].format(n=n)
         tie, rule = pick.get("tie"), pick.get("pressure")
-        in_range = _whole(tie) and 1 <= tie <= n_ties and ((_whole(rule) and 1 <= rule <= n_options) if n_options else rule in (None, 0))
-        if not in_range:
+        if not _in_range(pick, n_ties, n_options):
             rules = p["select_range_rules"].format(n_pressures=n_options) if n_options else ""
             return p["select_range"].format(n=n, n_ties=n_ties, rules=rules)
         key = (tie, rule if n_options else None)
@@ -159,28 +169,32 @@ def step(request: dict, on_fallback) -> Step:
     def none():
         on_fallback()
         return {}
+    def last_check(value):
+        return None if usable(value, len(ties), len(options)) else select_problem(value, len(ties), len(options))
     return Step("select", lambda f: build_select_prompt(request, f), "json", MAX_OUTPUT, grammar(len(ties), len(options)),
-                lambda value: select_problem(value, len(ties), len(options)), "thinking", False, attempts=ATTEMPTS, fallback=none,
+                lambda value: select_problem(value, len(ties), len(options)), "thinking", False, attempts=ATTEMPTS, fallback=none, last_check=last_check,
                 squeezed=lambda f: plan.squeeze_cuts(without_pair(request), f))
 
 
 # ---- Combinations ---------------------------------------------------------------------------------------------------------------
 
 def combos(request: dict, value: Any) -> list[dict] | None:
-    """The three combinations of a good result, in the order picked, or None (a fallback `{}`, or a result that does not pass its own check).
+    """The three combinations of a result, in the order picked, or None when it has no usable pick (a fallback `{}`). Fewer than three picks are
+    repeated in turn to make three, and a reason that is too long is cut.
     Each is {tie_id, tie_words, pressure_id, pressure, pressure_words, reason}: ids from the request for the reply, words for prompts.
     `pressure` is the element as the contract's `pressure` has it (no id), or None."""
     from . import plan
     ties, options = candidates(request)
-    if select_problem(value, len(ties), len(options)):
+    picks = usable(value, len(ties), len(options))
+    if not picks:
         return None
     names, w = plan.names_of(request), common.load_text("plan")
     out = []
-    for pick in value["picks"]:
+    for pick in (picks * PICKS)[:PICKS]:
         tie = ties[pick["tie"] - 1]
         option = options[pick["pressure"] - 1] if options else None
         out.append({"tie_id": tie["id"], "tie_words": _tie_text(tie, names, w), "pressure_id": option["id"] if option else None,
-                    "pressure": _words_of(option) if option else None, "pressure_words": _element(option) if option else "", "reason": r.s(pick.get("reason"))})
+                    "pressure": _words_of(option) if option else None, "pressure_words": _element(option) if option else "", "reason": r.s(pick.get("reason"))[:REASON_MAX]})
     return out
 
 

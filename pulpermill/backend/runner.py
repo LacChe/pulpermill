@@ -11,7 +11,7 @@
 - The flow's reply, in the model's handles, is turned into the contract's reply by assemble.py."""
 import logging
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from pulpermill.prompter.base import Flow, Step
@@ -154,6 +154,8 @@ def run_step(ctx: RunContext, step: Step, factor: float, language: str | None, p
         result.attempts.append(attempt)
         entry["attempts"].append({"constrained": constrained, "seconds": round(attempt.seconds, 2), "run": attempt.run})
         soft: list[str] = []
+        if number == step.attempts and step.last_check:
+            parse = _parser(replace(step, check=step.last_check), language)
         try:
             if trace is None:
                 result.value = parse(text)
