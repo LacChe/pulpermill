@@ -14,10 +14,10 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class Sampling:
-    temperature: float = 1.0        # mlabonne's recommended value for this abliterated model
+    temperature: float = 0.9
     top_p: float = 0.95
     top_k: int = 64
-    min_p: float = 0.0
+    min_p: float = 0.05
     repeat_penalty: float = 1.05    # kept gentle: Gemma's space-in-token vocabulary fuses words under a stronger one
     frequency_penalty: float = 0.05
     seed: int | None = None
@@ -75,7 +75,7 @@ class Config:
     # has to repeat, and a hot sampler picks look-alike characters (the old setup produced 张期 for 张强). The previous version's
     # values for prose; a starting point, tune by looking at a chapter. Used for `language == "zh"` only.
     prose_zh: Sampling = field(default_factory=lambda: Sampling(temperature=0.8, top_p=0.9, top_k=40, repeat_penalty=1.0, frequency_penalty=0.0))
-    structured: Sampling = field(default_factory=lambda: Sampling(temperature=0.2, repeat_penalty=1.0, frequency_penalty=0.0))   # constrained JSON
+    structured: Sampling = field(default_factory=lambda: Sampling(temperature=0.2, min_p=0.0, repeat_penalty=1.0, frequency_penalty=0.0))   # constrained JSON
 
     def sampling(self, name: str, language: str | None = None) -> Sampling:
         """The sampling set a step names ("prose", "thinking" or "structured"). "prose" is the story language's own set."""

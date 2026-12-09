@@ -11,7 +11,7 @@
 #    gives no list of items to cover, no word list and no bans.
 #  * The plan's Act labels are planning scaffolding: the writer is told to move through the four points without printing them.
 #  * Context blocks are headed with short plain titles, so the model can find the plan, the voice and the ending again at a glance.
-#  * Sampling is the Config's `prose` set (temperature 1.0): invention comes from the sampler and the craft paragraph, not from extra rules.
+#  * Sampling is the Config's `prose` set (temperature 0.9): invention comes from the sampler and the craft paragraph, not from extra rules.
 
 languages: {en: English, zh: Simplified Chinese, ja: Japanese, ko: Korean, fr: French, de: German, es: Spanish}
 
