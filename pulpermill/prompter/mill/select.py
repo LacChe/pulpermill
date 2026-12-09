@@ -35,11 +35,14 @@ def offered_ids(all_ids: list[str], used: list[str]) -> list[str]:
 
 
 def candidates(request: dict) -> tuple[list[dict], list[dict]]:
-    """(the ties, the pressure options). The ties are those whose two ends are both people of the cast (a tie to a group is no candidate); the
+    """(the ties, the pressure options). The ties are those with at least one person of the cast at an end and a person of the cast or a group at
+    the other; the
     options are the rules and objects the page sent, in words with ids, less those the last chapters used (`offered_ids`). Both keep the request's
     order, which the numbers in the prompt follow, so every number is read back through this same filtered list."""
     people = {c.get("id") for c in request.get("cast") or [] if isinstance(c, dict) and c.get("id")}
-    ties = [t for t in request.get("ties") or [] if t.get("tie_from") in people and t.get("tie_to") in people]
+    ends = people | {g.get("id") for g in (request.get("world") or {}).get("powers") or [] if g.get("id")}
+    ties = [t for t in request.get("ties") or []
+            if {t.get("tie_from"), t.get("tie_to")} <= ends and {t.get("tie_from"), t.get("tie_to")} & people]
     options = [o for o in request.get("pressure_options") or [] if isinstance(o, dict) and o.get("id")]
     keep = set(offered_ids([o["id"] for o in options], [u for u in request.get("pressure_used") or [] if isinstance(u, str)] if options else []))
     return ties, [o for o in options if o["id"] in keep]

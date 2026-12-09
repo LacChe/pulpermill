@@ -522,7 +522,7 @@ class PlanFlow(Flow):
         if self._select_on:
             self.notes["pressure_on"] = bool(pressure_of(request) or request.get("pressure_options"))
         elif request.get("choose"):
-            self.notes["select"] = "few"        # choose was asked but there is no tie between two people of the cast: the flow is the single-pair one on the page's own pair
+            self.notes["select"] = "few"        # choose was asked but there is no tie with a person of the cast: the flow is the single-pair one on the page's own pair
 
     def _count_names(self, value: Any) -> list[str]:
         """Records the walk-on counts of the plan that stands (interface M1) in the notes, and returns the new names."""

@@ -34,6 +34,7 @@ def base() -> dict:
     """The contract's plan request with no earlier events, so the flow has no label step (Plan 7); `with_events` gives it back its events."""
     request = copy.deepcopy(next(v["data"] for v in VECTORS if v["valid"] and v["name"] == "a plan request"))
     request["earlier_events"] = []
+    request["ties"] = [t for t in request["ties"] if not t["tie_to"].startswith("g")]      # the group tie is tested on its own below
     return request
 
 
@@ -50,7 +51,7 @@ def options_of(world: dict) -> list[dict]:
 
 
 def choose_request(options: bool = True) -> dict:
-    """A chapter-2 plan request that asks to choose: three people, four ties among them (and one to a group), two rules and objects."""
+    """A chapter-2 plan request that asks to choose: three people, ties among them and to a group, two rules and objects."""
     request = base()
     request["choose"] = True
     first, second = request["cast"][0]["id"], request["cast"][1]["id"]
@@ -94,9 +95,18 @@ def names_of_steps(ctx):
 def test_the_candidates_are_the_ties_among_the_cast_and_the_options_the_page_sent():
     request = choose_request()
     ties, options = select.candidates(request)
-    assert [t["id"] for t in ties] == ["t1000001", "t3000001", "t3000002"], "the tie to a group is no candidate"
+    assert [t["id"] for t in ties] == ["t1000001", "t3000001", "t3000002"]
     assert [o["id"] for o in options] == ["r0000001", "o0000001"]
     assert select.is_on(request) is True
+
+
+def test_a_tie_from_the_cast_to_a_group_is_a_candidate_but_not_two_groups_or_a_person_off_the_cast():
+    request = choose_request()
+    person, group = request["cast"][0]["id"], request["world"]["powers"][0]["id"]
+    request["ties"] = [{"id": "t4000001", "tie_from": person, "tie_to": group, "bond": "clerk of"},
+                       {"id": "t4000002", "tie_from": group, "tie_to": group, "bond": "allies"},
+                       {"id": "t4000003", "tie_from": "c9999999", "tie_to": group, "bond": "member"}]
+    assert [t["id"] for t in select.candidates(request)[0]] == ["t4000001"]
 
 
 def test_choose_runs_the_select_step_with_one_pair_and_only_no_tie_or_no_choose_leaves_todays_flow():

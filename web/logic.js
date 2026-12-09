@@ -403,10 +403,12 @@ export function tieWords(project, tie, unnamed = msg("common.unnamed")) {
   return { ...out, text: msg(out.edge ? "plan.tieWords" : "plan.tieWordsNoEdge", out) };
 }
 
-// A tie between two characters (neither end is a group). Only these may be a chapter's spotlight.
-export function isCharacterTie(project, tie) {
+// A tie that may be a chapter's spotlight: at least one end is a character, and the other is a character or a group.
+export function isSpotlightTie(project, tie) {
   const people = new Set((project.characters ?? []).map((c) => c.id));
-  return people.has(tie?.tie_from) && people.has(tie?.tie_to);
+  const groups = new Set((project.world?.powers ?? []).map((g) => g.id));
+  const ends = [tie?.tie_from, tie?.tie_to];
+  return ends.some((id) => people.has(id)) && ends.every((id) => people.has(id) || groups.has(id));
 }
 
 function entryLabel(item, unnamed) {
@@ -419,15 +421,15 @@ function entryLabel(item, unnamed) {
 // Every entry of the given sources as {value: id, label, source}. `unnamed` is shown for entries with no name yet.
 // `options.where` ({key: [values]}) keeps only entries whose key holds one of the values (ref_where).
 // `options.keep` lists ids that stay in the list even when the filters would drop them, so a saved choice is not lost.
-// `options.characterTiesOnly` drops ties that have a group at an end (the spotlight picker); a tie is always listed in words.
+// `options.spotlightOnly` drops ties that cannot be a spotlight (the spotlight picker); a tie is always listed in words.
 export function refOptions(project, sources, unnamed = msg("common.unnamed"), options = {}) {
-  const { where, keep = [], characterTiesOnly = false } = options;
+  const { where, keep = [], spotlightOnly = false } = options;
   const out = [];
   for (const source of sources) {
     for (const item of sourceList(project, source)) {
       if (!keep.includes(item.id) && where && !Object.entries(where).every(([key, allowed]) => allowed.includes(item[key]))) continue;
       const isTie = source === "entanglements.ties";
-      if (isTie && characterTiesOnly && !keep.includes(item.id) && !isCharacterTie(project, item)) continue;
+      if (isTie && spotlightOnly && !keep.includes(item.id) && !isSpotlightTie(project, item)) continue;
       out.push({ value: item.id, label: isTie ? tieWords(project, item, unnamed).text : entryLabel(item, unnamed), source });
     }
   }

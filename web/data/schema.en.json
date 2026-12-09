@@ -2188,7 +2188,7 @@
       {
        "key": "spotlight",
        "label": "Spotlight",
-       "help": "The tie this chapter is about: its two characters and their relationship. The system picks one at random, or the planner chooses it, and you can change it. Both characters must be in the cast.",
+       "help": "The tie this chapter is about: its two ends (two characters, or a character and a group) and their relationship. The system picks one at random, or the planner chooses it, and you can change it. Every character in it must be in the cast.",
        "input": "select",
        "kind": "note",
        "required": true,

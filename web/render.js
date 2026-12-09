@@ -223,7 +223,7 @@ export function pickerOptions(field, values, scope, ctx) {
   // A spotlight tie shows the edge it had going into the beat's own chapter, not the base one.
   const chapter = values.chapter;
   const project = field.key === "spotlight" && typeof chapter === "number" && Number.isFinite(chapter) ? effectiveProject(ctx.project, chapter) : ctx.project;
-  return { sources, entries: refOptions(project, sources, STRINGS.unnamed, { where: field.ref_where, keep, characterTiesOnly: field.key === "spotlight" }) };
+  return { sources, entries: refOptions(project, sources, STRINGS.unnamed, { where: field.ref_where, keep, spotlightOnly: field.key === "spotlight" }) };
 }
 
 // A dropdown over entries of other cards. Rebuilds itself when a sibling changes.
