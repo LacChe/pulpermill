@@ -28,7 +28,7 @@ from pulpermill.schema.project import SCHEMA_VERSION
 from pulpermill.prompter import load_prompter
 
 from . import pipelines as default_pipelines
-from . import runlog
+from . import flowlog, runlog
 from .config import Config
 from .engine.base import CancelFlag, Engine
 from .errors import BackendError, Cancelled
@@ -166,6 +166,7 @@ def create_app(config: Config, engine: Engine, run: Callable[[Any, RunContext], 
                 result = outcome[0] if outcome[0] == "ok" else outcome[1][0]
                 log.info("call=%s done secs=%.2f result=%s retries=%s", model.call, seconds, result,
                          sum(max(len(p.get("attempts", [])) - 1, 0) for p in ctx.notes.get("passes", [])))
+                flowlog.write(config.flow_path, model.call, result, ctx.notes)
                 if result == "bad_output":
                     log.warning("%s", _bad_output_line(model.call, ctx.notes, config))
                 runs.add(runlog.build(model.call, started_at, seconds, result, stages.done, ctx.notes))     # before the lock is released: idle means the record is written

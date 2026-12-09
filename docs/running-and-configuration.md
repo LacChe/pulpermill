@@ -228,6 +228,26 @@ Each line also carries a `budget`: the prompt's `tokens`, its `limit`, the `head
 
 Use it only when detailed prompt-level diagnosis is required, and keep it outside version control.
 
+### Flow log
+
+Off by default; the `FLOW` setting in the Kaggle notebook. It writes one line per call to `pulpermill-flow.jsonl`:
+
+- `chapter`, `call`, `result` and the call's `squeeze` factor.
+- `choices` (plan calls): `picks`, the combinations of tie and pressure chosen; `used`, the one the plan was built on; `how` it was settled; and `random`, whether chance settled it.
+- `prompts`: for every attempt, the step, its `tokens`, `limit` and `percent` used, and what was `squeezed` out.
+
+| `how` | Meaning | `random` |
+|---|---|---|
+| `decider` | The decider scored one idea highest | no |
+| `tie_break` | Several ideas shared the top score | yes |
+| `decider_failed` | The decider's reply was unusable | yes |
+| `only_idea_left` | The other ideas repeated earlier chapters | no |
+| `plan_model` | No decider ran, so the plan step chose | no |
+| `page_default` | Nothing was picked, so the page's own pair stands (random unless you set it) | yes |
+| `given` | The request did not ask to choose (for example a plan retry) | no |
+
+It holds story text: do not share or commit it.
+
 ## Connection and startup flow
 
 ```mermaid
@@ -334,6 +354,7 @@ The first code cell is the only one meant to be edited.
 | `PROMPTER` | `mill` | The wording module. `stub` answers with placeholders and is only for trying the page |
 | `DEBUG` | `False` | Turns on debug capture (see Logs and diagnostics) |
 | `TRACE` | `False` | Turns on trace capture (see Logs and diagnostics) |
+| `FLOW` | `False` | Turns on the flow log (see Logs and diagnostics) |
 
 ### What the steps do
 

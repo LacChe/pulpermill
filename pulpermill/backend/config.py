@@ -65,6 +65,8 @@ class Config:
     debug_prompts: bool = False             # with debug_path: the first refused attempt of each step also keeps its prompt text (prompts are large)
     trace_path: str | None = None           # opt-in (trace.py): a file that gets one JSON line per ATTEMPT of every step, used or refused, with the full
                                             # prompt and reply. It holds story text: never share or commit it, and it is never sent to the page. None = off.
+    flow_path: str | None = None            # opt-in (flowlog.py): one JSON line per call with the planner's choices and each prompt's size. It holds
+                                            # story text: never share or commit it. None = off.
     max_body_bytes: int = 4_000_000         # a request larger than this is bad_request; the biggest real project is far below it
     model: ModelSettings = field(default_factory=ModelSettings)
     prose: Sampling = field(default_factory=Sampling)          # free prose (the step names it "prose")
