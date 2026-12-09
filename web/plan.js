@@ -7,7 +7,7 @@
 // the protagonist and the two characters of that tie (a group is never cast). The beat remembers a hash of what its plan was
 // made from, so a later change to those inputs marks the plan stale (it is never replanned by itself).
 
-import { envelope, blankItem, wordsToId, validate, isFilled, settledProject, findInstance, tieWords, isCharacterTie } from "./logic.js";
+import { envelope, blankItem, wordsToId, validate, isFilled, settledProject, findInstance, tieWords, isSpotlightTie } from "./logic.js";
 import { effectiveProject } from "./effective.js";
 import { pickMany, rng, projectSeed, PICK_MAX } from "./pick.js";
 import { storyStarted, cardLocked } from "./gate.js";
@@ -58,12 +58,12 @@ const groupIds = (project) => new Set((project.world?.powers ?? []).map((g) => g
 
 // ---- The spotlight and the cast ------------------------------------------------
 
-// The ties a spotlight may be: between two characters (a group is not in the cast, so a tie to one never is the spotlight).
+// The ties a spotlight may be (isSpotlightTie).
 export function spotlightTies(project) {
-  return (project.entanglements?.ties ?? []).filter((t) => isCharacterTie(project, t));
+  return (project.entanglements?.ties ?? []).filter((t) => isSpotlightTie(project, t));
 }
 
-// The tie the chapter is about: one of the character-to-character ties as they stand going into the chapter (shifts included),
+// The tie the chapter is about: one of the spotlight ties as they stand going into the chapter (shifts included),
 // picked at random from the project and the chapter, so asking again gives the same tie. Null when there is none.
 export function pickSpotlight(project, chapter) {
   const eff = effectiveProject(project, chapter);
@@ -426,7 +426,8 @@ export function landBeat(schema, project, existing, reply) {
   if (picked) {
     const ties = spotlightTies(eff);
     const cast = asList(existing.cast);
-    const tie = ties.find((t) => t.id === picked.spotlight && cast.includes(t.tie_from) && cast.includes(t.tie_to));
+    const groups = groupIds(eff);
+    const tie = ties.find((t) => t.id === picked.spotlight && [t.tie_from, t.tie_to].every((id) => cast.includes(id) || groups.has(id)));
     const element = picked.pressure ? pressureElements(eff).some((e) => e.id === picked.pressure) : true;
     if (tie && element) {
       beat.spotlight = tie.id;

@@ -25,12 +25,12 @@ test("where the story stands: chapters written, the next one, and whether it is 
 test("the spotlight is a tie of the project, the same one every time, and null with no ties", () => {
   const p = story();
   p.entanglements.ties.push({ id: "t1000003", tie_from: "c0000001", tie_to: "c0000002", bond: "friend", edge: "to stay close" });   // a second tie between two people; the one to the Board is a group tie
-  const ids = new Set(p.entanglements.ties.filter((t) => t.id !== "t1000002").map((t) => t.id));
+  const ids = new Set(p.entanglements.ties.map((t) => t.id));
   assert.ok(ids.has(pickSpotlight(p, 2).id));
   assert.equal(pickSpotlight(p, 2).id, pickSpotlight(copy(p), 2).id);
   const seen = new Set();
   for (let chapter = 1; chapter < 40; chapter++) seen.add(pickSpotlight(p, chapter).id);
-  assert.equal(seen.size, 2, "every tie gets its turn");
+  assert.equal(seen.size, 3, "every tie gets its turn");
   p.entanglements.ties = [];
   assert.equal(pickSpotlight(p, 2), null);
 });
@@ -384,7 +384,7 @@ test("a valid pick sets the beat's tie and pressure before the plan's hash is ta
 test("a pick that is not in the story is ignored with one warning", () => {
   const p = twoTieStory();
   const beat = { ...p.outline.beats[1], pressure: "o0000001" };
-  for (const picked of [{ spotlight: "t1000002", pressure: null }, { spotlight: "nope", pressure: null }, { spotlight: "t1000003", pressure: "nope" }]) {
+  for (const picked of [{ spotlight: "nope", pressure: null }, { spotlight: "t1000003", pressure: "nope" }]) {
     const landed = landBeat(schema, p, beat, { ok: true, beat: planned, picked });
     assert.deepEqual([landed.beat.spotlight, landed.beat.pressure], [beat.spotlight, "o0000001"], JSON.stringify(picked));
     assert.equal(landed.warnings.length, 1);
@@ -392,6 +392,8 @@ test("a pick that is not in the story is ignored with one warning", () => {
   }
   const outside = landBeat(schema, p, { ...beat, cast: ["c0000001"] }, { ok: true, beat: planned, picked: { spotlight: "t1000003", pressure: null } });
   assert.equal(outside.warnings.length, 1, "a tie with an end outside the cast is not taken");
+  const group = landBeat(schema, p, beat, { ok: true, beat: planned, picked: { spotlight: "t1000002", pressure: null } });
+  assert.deepEqual([group.beat.spotlight, group.warnings.length], ["t1000002", 0], "a tie from the cast to a group is taken");
 });
 
 // ---- The planner sees what earlier chapters used (combination-select, stage 3) ----

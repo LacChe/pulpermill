@@ -2,7 +2,7 @@ import "./text-setup.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { schema } from "./helpers.mjs";
-import { refOptions, lookupLabel, tieWords, isCharacterTie } from "../../web/logic.js";
+import { refOptions, lookupLabel, tieWords, isSpotlightTie } from "../../web/logic.js";
 import { pickSpotlight, newBeat, spotlightTies, tieInWords, planGate } from "../../web/plan.js";
 import { lockStaticCards } from "../../web/gate.js";
 
@@ -54,44 +54,37 @@ test("other link sources label exactly as before", () => {
   assert.equal(refOptions(p, ["characters"])[0].label, "Unnamed");
 });
 
-test("the spotlight picker offers only character-to-character ties, and keeps a saved group tie", () => {
+test("the spotlight picker offers ties with a character at an end, and drops a group-to-group tie", () => {
   const p = project();
-  assert.deepEqual(refOptions(p, tieSources, "x", { characterTiesOnly: true }).map((o) => o.value), ["t1", "t2"]);
-  assert.deepEqual(refOptions(p, tieSources, "x", { characterTiesOnly: true, keep: ["t3"] }).map((o) => o.value), ["t1", "t2", "t3"]);
-  assert.deepEqual(spotlightTies(p).map((t) => t.id), ["t1", "t2"]);
-  assert.equal(isCharacterTie(p, p.entanglements.ties[2]), false);
+  p.entanglements.ties.push({ id: "t5", tie_from: "g1", tie_to: "g2", bond: "allies", edge: "" });
+  assert.deepEqual(refOptions(p, tieSources, "x", { spotlightOnly: true }).map((o) => o.value), ["t1", "t2", "t3", "t4"]);
+  assert.deepEqual(spotlightTies(p).map((t) => t.id), ["t1", "t2", "t3", "t4"]);
+  assert.equal(isSpotlightTie(p, p.entanglements.ties[4]), false);
 });
 
-test("the random pick never returns a group tie, over many chapters and projects", () => {
+test("a beat made from a pick has the tie's characters in the cast, group ties included", () => {
   const seen = new Set();
-  for (let n = 0; n < 12; n++) {
-    const p = project();
-    p.id = `pr00000${n}x`;
-    for (let chapter = 1; chapter <= 20; chapter++) seen.add(pickSpotlight(p, chapter).id);
-  }
-  assert.deepEqual([...seen].sort(), ["t1", "t2"]);
-});
-
-test("a beat made from the pick has a character tie and its two characters in the cast", () => {
   const p = lockStaticCards(project());
-  for (let chapter = 1; chapter <= 10; chapter++) {
+  for (let chapter = 1; chapter <= 40; chapter++) {
     const beat = newBeat(schema, p, chapter);
-    assert.ok(["t1", "t2"].includes(beat.spotlight));
+    seen.add(beat.spotlight);
+    assert.equal(planGate(p, beat).ok, true);
   }
+  assert.ok(seen.has("t3") || seen.has("t4"));
 });
 
 test("a saved group-tie spotlight is left alone", () => {
   const p = project();
   p.outline.beats = [{ id: "b1", chapter: 1, spotlight: "t3", cast: ["c1"], where: "p1" }];
   const before = JSON.stringify(p.outline);
-  assert.ok(refOptions(p, tieSources, "x", { characterTiesOnly: true, keep: ["t3"] }).some((o) => o.value === "t3"));
+  assert.ok(refOptions(p, tieSources, "x", { spotlightOnly: true, keep: ["t3"] }).some((o) => o.value === "t3"));
   pickSpotlight(p, 2);
   assert.equal(JSON.stringify(p.outline), before);
 });
 
-test("with no character tie the beat has no spotlight, without an error", () => {
+test("with only a group-to-group tie the beat has no spotlight, without an error", () => {
   const p = lockStaticCards(project());
-  p.entanglements.ties = p.entanglements.ties.filter((t) => t.id === "t3" || t.id === "t4");
+  p.entanglements.ties = [{ id: "t5", tie_from: "g1", tie_to: "g2", bond: "allies", edge: "" }];
   assert.equal(pickSpotlight(p, 1), null);
   const beat = newBeat(schema, p, 1);
   assert.equal(beat.spotlight, "");
