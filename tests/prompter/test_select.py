@@ -129,7 +129,7 @@ def test_the_check_accepts_repeats_when_pairs_are_scarce_and_refuses_them_when_t
     assert "at least 2 different" in select.select_problem(picks((1, 1), (1, 1), (1, 1)), 1, 2)
     assert select.select_problem(picks((1, 1), (2, 2), (1, 1)), 3, 2), "six pairs exist: three different are needed"
     assert select.select_problem(picks((1, 1), (2, 2), (3, 1)), 3, 2) is None
-    assert select.grammar(1, 0)["properties"]["picks"]["minItems"] == 3 == select.grammar(1, 0)["properties"]["picks"]["maxItems"]
+    assert (select.grammar(1, 0)["properties"]["picks"]["minItems"], select.grammar(1, 0)["properties"]["picks"]["maxItems"]) == (1, 3)
 
 
 def test_a_cast_of_two_with_one_tie_and_one_rule_runs_select_and_the_brainstorm_writes_three_ideas():
@@ -163,7 +163,7 @@ def test_the_select_prompt_numbers_ties_and_rules_in_words_with_no_ids_and_no_si
 def test_the_grammar_has_exactly_three_picks_and_the_right_integer_ranges_and_the_check_refuses_what_it_should():
     grammar = select.grammar(3, 2)
     picks = grammar["properties"]["picks"]
-    assert picks["minItems"] == picks["maxItems"] == 3 and list(picks["items"]["properties"]) == ["reason", "tie", "pressure"]
+    assert (picks["minItems"], picks["maxItems"]) == (1, 3) and list(picks["items"]["properties"]) == ["reason", "tie", "pressure"]
     assert picks["items"]["properties"]["tie"]["enum"] == [1, 2, 3] and picks["items"]["properties"]["pressure"]["enum"] == [1, 2]
     assert "pressure" not in select.grammar(3, 0)["properties"]["picks"]["items"]["properties"]
     good = {"picks": [{"reason": "a", "tie": 1, "pressure": 1}, {"reason": "b", "tie": 2, "pressure": 1}, {"reason": "c", "tie": 1, "pressure": 2}]}
@@ -379,3 +379,18 @@ def test_a_request_without_a_history_is_offered_everything():
     request = request_with(3, [])
     request.pop("pressure_used")
     assert [o["id"] for o in select.candidates(request)[1]] == ["x1", "x2", "x3"]
+
+
+def test_the_last_attempt_takes_a_short_list_repeats_and_a_long_reason_and_makes_three_combinations():
+    request = choose_request()
+    one = json.dumps({"picks": [{"reason": "x" * 900, "tie": 2, "pressure": 1}]})
+    step = select.step(request, lambda: None)
+    ctx = RunContext(FakeEngine(), CancelFlag(), [].append, Config())
+    ctx.engine.script("not json", one)          # the first reply is unreadable, so the short one is the last attempt
+    result = runner.run_step(ctx, step, 1.0, "en")
+    assert not result.fallback and len(result.attempts) == 2
+    combos = select.combos(request, result.value)
+    assert [c["tie_id"] for c in combos] == ["t3000001"] * 3 and len(combos[0]["reason"]) == select.REASON_MAX
+
+    ctx.engine.script(one, one)                 # as a first attempt it is refused
+    assert len(runner.run_step(ctx, step, 1.0, "en").attempts) == 2
