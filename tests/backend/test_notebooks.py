@@ -65,12 +65,12 @@ def test_the_launcher_starts_the_server_once_after_the_checks_and_the_cuda_setup
     steps = [next(i for i, s in enumerate(cells) if marker in s) for marker in ("check_session()", "ensure_cuda_llama()", "launch(")]
     assert steps == sorted(steps) and sum("launch(" in s for s in cells) == 1
     launch = cells[steps[2]]
-    assert "secrets[" in launch and "port=PORT" in launch and "prompter=PROMPTER" in launch and "trace=TRACE" in launch
+    assert "secrets[" in launch and "port=PORT" in launch and "prompter=PROMPTER" in launch and "trace=TRACE" in launch and "flow=FLOW" in launch
 
 
 def test_the_launcher_defaults_are_the_safe_ones():
     settings = next(s for s in code_cells("pulpermill_backend") if "BRANCH =" in s)
-    for line in ("PROMPTER = \"mill\"", "DEBUG = False", "TRACE = False", "PORT = 8000"):
+    for line in ("PROMPTER = \"mill\"", "DEBUG = False", "TRACE = False", "FLOW = False", "PORT = 8000"):
         assert line in settings
     assert "do not share or commit" in settings
 

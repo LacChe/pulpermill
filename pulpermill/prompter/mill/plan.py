@@ -493,6 +493,10 @@ def _tidy_brainstorm(text: Any) -> str:
     return text[:cut + 1] if cut >= len(text) // 2 else text
 
 
+def _logged(combo: dict) -> dict:
+    return {"tie_id": combo["tie_id"], "tie": combo["tie_words"], "pressure_id": combo["pressure_id"], "pressure": combo["pressure_words"]}
+
+
 class PlanFlow(Flow):
     """(In choose mode, `select` first: three combinations of a tie and a rule or object, and the brainstorm then writes one idea for each.)
     label steps (from the second chapter), brainstorm, (decide), plan; nothing runs after the plan. The brainstorm is free text that the plan prompt carries; if it cannot be had, the
@@ -523,6 +527,24 @@ class PlanFlow(Flow):
             self.notes["pressure_on"] = bool(pressure_of(request) or request.get("pressure_options"))
         elif request.get("choose"):
             self.notes["select"] = "few"        # choose was asked but there is no tie between two people of the cast: the flow is the single-pair one on the page's own pair
+
+    def choices(self) -> dict[str, Any]:
+        """For the flow log: the combinations picked, the one used, how it was settled (`how`) and whether chance settled it (`random`)."""
+        decision = self.decision
+        if self.combos is None:         # nothing was picked: the request's own pair stands
+            tie = next((t for t in self.request.get("ties") or [] if t.get("id") == self.request.get("spotlight")), None)
+            pressure = pressure_of(self.request)
+            used = {"tie_id": self.request.get("spotlight"), "tie": select._tie_text(tie, names_of(self.request), common.load_text("plan")) if tie else "",
+                    "pressure": r.pressure_element(pressure) if pressure else ""}
+            how = "page_default" if self.request.get("choose") else "given"
+        elif decision is None:          # no decider: the plan model chose, if it got that far
+            idea = self.notes.get("idea")
+            used, how = _logged(self.combos[idea - 1]) if idea else None, "plan_model"
+        else:
+            used = _logged(self._shown[0])
+            how = "decider_failed" if decision.fell_back else "only_idea_left" if decision.single else "tie_break" if decision.tied > 1 else "decider"
+        return {"picks": [_logged(c) for c in self.combos or []], "used": used, "how": how,
+                "random": how in ("page_default", "decider_failed", "tie_break")}
 
     def _count_names(self, value: Any) -> list[str]:
         """Records the walk-on counts of the plan that stands (interface M1) in the notes, and returns the new names."""

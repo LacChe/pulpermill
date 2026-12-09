@@ -17,7 +17,7 @@ from typing import Any
 from pulpermill.prompter.base import Flow, Step
 from pulpermill.prompts import budget, tokens
 
-from . import assemble, debuglog, language as lang, shape, trace as tracelog
+from . import assemble, debuglog, flowlog, language as lang, shape, trace as tracelog
 from .errors import BackendError
 from .handles import Unresolved
 from .kit import Kit
@@ -145,6 +145,7 @@ def run_step(ctx: RunContext, step: Step, factor: float, language: str | None, p
             if with_note.ok:                                                         # a note that does not fit is left out
                 current, sent = noted, with_note
         constrained = step.kind == "json" and (constrain_first or number > 1)
+        flowlog.note_prompt(ctx, step, number, sent, factor)
         if progress:
             ctx.set_stage(progress)
         started = time.monotonic()
@@ -233,10 +234,14 @@ def run_flow(ctx: RunContext, flow: Flow, language: str | None) -> list[Any]:
     ctx.notes["squeeze"] = factor
     results: list[Any] = []
     index = 1
-    while (step := flow.next(results)) is not None:
-        progress = {"name": step.name, "index": index, "of": planned if index <= planned else None}
-        results.append(run_step(ctx, step, factor, language, progress).value)
-        index += 1
+    try:
+        while (step := flow.next(results)) is not None:
+            progress = {"name": step.name, "index": index, "of": planned if index <= planned else None}
+            results.append(run_step(ctx, step, factor, language, progress).value)
+            index += 1
+    finally:                                                # for the flow log, a failed call's too
+        if ctx.config.flow_path and hasattr(flow, "choices"):
+            ctx.notes["choices"] = flow.choices()
     if getattr(flow, "notes", None):
         ctx.notes["flow"] = dict(flow.notes)
     return results
@@ -248,6 +253,7 @@ def run_call(request, ctx: RunContext) -> dict:
     kit = Kit(req)
     ctx.notes["prompter"] = {"name": ctx.prompter.name, "version": ctx.prompter.version}
     ctx.notes["call"] = request.call            # kept for the debug capture; the run log's record builder does not read it
+    ctx.notes["chapter"] = req.get("chapter")
     flow = ctx.prompter.flow(request.call, req, kit)
     results = run_flow(ctx, flow, request.language)
     try:
