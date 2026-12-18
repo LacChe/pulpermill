@@ -538,7 +538,8 @@
       "shifts": "Recording: what changed",
       "fill": "Filling: the {card} card",
       "judge": "Checking: the card's rules",
-      "finish": "Wrapping up: how people changed"
+      "finish": "Wrapping up: how people changed",
+      "route": "Routing: the story's shape"
     }
   },
   "mock": {
@@ -570,5 +571,25 @@
     "failed": "The backend could not finish {what} ({error}). Nothing was changed.",
     "otherRunning": "The backend is working on {what} for a different project: {name}. Open that project to follow it.",
     "otherDone": "The backend has a finished {what} for a different project: {name}. Open that project to collect it."
+  },
+  "route": {
+    "button": "Route the story, chapters {from} to {to}",
+    "buttonRun": "Route, then plan and write chapters {from} to {to}",
+    "working": "The model is routing the story…",
+    "help": "Picks, for every chapter that is not planned yet, the tie it is about, the rule or object it puts to work and its part in the story's arc, so that threads return and grow. Beats that are already planned are left alone. The cards and the summaries of earlier chapters are sent to {where}.",
+    "routed": "Chapters {from} to {to} have a route. The skeleton beats are in the Outline below: edit anything you like, then plan.",
+    "keptPlanned": "{k} chapter(s) were already planned and were left as they are.",
+    "confirmAgain": "Route again? The skeleton beats from the earlier route will be replaced. You can undo it afterwards.",
+    "undo": "Undo",
+    "undone": "Put the Outline back as it was.",
+    "undoBlocked": "Undo would throw away what you changed in the Outline since, so nothing was put back.",
+    "reasons": {
+      "not_started": "Start the story first.",
+      "done": "Every chapter is written.",
+      "outline_locked": "The Outline card is locked. Unlock it first, since the route writes into it.",
+      "no_tie": "Entanglements has no tie to spotlight. Add one first.",
+      "nothing_to_route": "Every chapter that is left is planned already, so there is nothing to route.",
+      "bad_picks": "The route named a tie, a rule or object or a chapter that is not in the story, so nothing was changed."
+    }
   }
 }

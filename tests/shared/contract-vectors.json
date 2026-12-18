@@ -452,9 +452,9 @@
       "valid": true,
       "data": {
         "call": "route",
-        "chapter": 2,
         "schema_version": 4,
         "language": "en",
+        "chapter": 2,
         "chapter_count": 8,
         "style": {
           "person": "first",
@@ -558,6 +558,13 @@
             }
           ]
         },
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
         "ties": [
           {
             "id": "t1000001",
@@ -574,31 +581,6 @@
             "edge": "to keep the board from finding the ledger gone"
           }
         ],
-        "holdings": [
-          {
-            "id": "h1000001",
-            "holdee": "o0000001",
-            "held_by": "g0000001"
-          }
-        ],
-        "earlier_beats": [
-          {
-            "chapter": 1,
-            "where": "The Quay",
-            "when": "Morning",
-            "aim": "Suvi wants to learn who took the ledger.",
-            "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
-          }
-        ],
-        "earlier_events": [
-          {
-            "chapter": 1,
-            "happened": "Suvi learned the board has the ledger.",
-            "changed": "Suvi now knows the board is hunting her."
-          }
-        ],
         "pressure_options": [
           {
             "id": "r0000001",
@@ -613,6 +595,23 @@
             "name": "The ledger",
             "description": "Green cloth cover.",
             "significance": "Names who owes the board."
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and The Board"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
           }
         ]
       }
@@ -623,9 +622,9 @@
       "valid": true,
       "data": {
         "call": "route",
-        "chapter": 2,
         "schema_version": 4,
         "language": "en",
+        "chapter": 2,
         "chapter_count": 8,
         "style": {
           "person": "first",
@@ -729,6 +728,13 @@
             }
           ]
         },
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
         "ties": [
           {
             "id": "t1000001",
@@ -745,13 +751,7 @@
             "edge": "to keep the board from finding the ledger gone"
           }
         ],
-        "holdings": [
-          {
-            "id": "h1000001",
-            "holdee": "o0000001",
-            "held_by": "g0000001"
-          }
-        ],
+        "pressure_options": [],
         "earlier_beats": [
           {
             "chapter": 1,
@@ -759,8 +759,7 @@
             "when": "Morning",
             "aim": "Suvi wants to learn who took the ledger.",
             "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
+            "tie": "Suvi and The Board"
           }
         ],
         "earlier_events": [
@@ -769,8 +768,7 @@
             "happened": "Suvi learned the board has the ledger.",
             "changed": "Suvi now knows the board is hunting her."
           }
-        ],
-        "pressure_options": []
+        ]
       }
     },
     {
@@ -778,9 +776,9 @@
       "valid": false,
       "data": {
         "call": "route",
-        "chapter": 9,
         "schema_version": 4,
         "language": "en",
+        "chapter": 9,
         "chapter_count": 8,
         "style": {
           "person": "first",
@@ -884,6 +882,13 @@
             }
           ]
         },
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
         "ties": [
           {
             "id": "t1000001",
@@ -898,31 +903,6 @@
             "tie_to": "g0000001",
             "bond": "clerk of",
             "edge": "to keep the board from finding the ledger gone"
-          }
-        ],
-        "holdings": [
-          {
-            "id": "h1000001",
-            "holdee": "o0000001",
-            "held_by": "g0000001"
-          }
-        ],
-        "earlier_beats": [
-          {
-            "chapter": 1,
-            "where": "The Quay",
-            "when": "Morning",
-            "aim": "Suvi wants to learn who took the ledger.",
-            "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
-          }
-        ],
-        "earlier_events": [
-          {
-            "chapter": 1,
-            "happened": "Suvi learned the board has the ledger.",
-            "changed": "Suvi now knows the board is hunting her."
           }
         ],
         "pressure_options": [
@@ -939,6 +919,23 @@
             "name": "The ledger",
             "description": "Green cloth cover.",
             "significance": "Names who owes the board."
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and The Board"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
           }
         ]
       }
@@ -948,9 +945,9 @@
       "valid": false,
       "data": {
         "call": "route",
-        "chapter": 0,
         "schema_version": 4,
         "language": "en",
+        "chapter": 0,
         "chapter_count": 8,
         "style": {
           "person": "first",
@@ -1054,6 +1051,13 @@
             }
           ]
         },
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
         "ties": [
           {
             "id": "t1000001",
@@ -1070,31 +1074,6 @@
             "edge": "to keep the board from finding the ledger gone"
           }
         ],
-        "holdings": [
-          {
-            "id": "h1000001",
-            "holdee": "o0000001",
-            "held_by": "g0000001"
-          }
-        ],
-        "earlier_beats": [
-          {
-            "chapter": 1,
-            "where": "The Quay",
-            "when": "Morning",
-            "aim": "Suvi wants to learn who took the ledger.",
-            "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
-          }
-        ],
-        "earlier_events": [
-          {
-            "chapter": 1,
-            "happened": "Suvi learned the board has the ledger.",
-            "changed": "Suvi now knows the board is hunting her."
-          }
-        ],
         "pressure_options": [
           {
             "id": "r0000001",
@@ -1109,6 +1088,23 @@
             "name": "The ledger",
             "description": "Green cloth cover.",
             "significance": "Names who owes the board."
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and The Board"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
           }
         ]
       }
@@ -1118,9 +1114,9 @@
       "valid": false,
       "data": {
         "call": "route",
-        "chapter": 2,
         "schema_version": 4,
         "language": "en",
+        "chapter": 2,
         "chapter_count": 8,
         "style": {
           "person": "first",
@@ -1224,7 +1220,6 @@
             }
           ]
         },
-        "ties": [],
         "holdings": [
           {
             "id": "h1000001",
@@ -1232,24 +1227,7 @@
             "held_by": "g0000001"
           }
         ],
-        "earlier_beats": [
-          {
-            "chapter": 1,
-            "where": "The Quay",
-            "when": "Morning",
-            "aim": "Suvi wants to learn who took the ledger.",
-            "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
-          }
-        ],
-        "earlier_events": [
-          {
-            "chapter": 1,
-            "happened": "Suvi learned the board has the ledger.",
-            "changed": "Suvi now knows the board is hunting her."
-          }
-        ],
+        "ties": [],
         "pressure_options": [
           {
             "id": "r0000001",
@@ -1264,6 +1242,23 @@
             "name": "The ledger",
             "description": "Green cloth cover.",
             "significance": "Names who owes the board."
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and The Board"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
           }
         ]
       }
@@ -1273,9 +1268,9 @@
       "valid": false,
       "data": {
         "call": "route",
-        "chapter": 2,
         "schema_version": 4,
         "language": "en",
+        "chapter": 2,
         "chapter_count": 8,
         "style": {
           "person": "first",
@@ -1379,6 +1374,13 @@
             }
           ]
         },
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
         "ties": [
           {
             "id": "t1000001",
@@ -1395,31 +1397,6 @@
             "edge": "to keep the board from finding the ledger gone"
           }
         ],
-        "holdings": [
-          {
-            "id": "h1000001",
-            "holdee": "o0000001",
-            "held_by": "g0000001"
-          }
-        ],
-        "earlier_beats": [
-          {
-            "chapter": 1,
-            "where": "The Quay",
-            "when": "Morning",
-            "aim": "Suvi wants to learn who took the ledger.",
-            "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
-          }
-        ],
-        "earlier_events": [
-          {
-            "chapter": 1,
-            "happened": "Suvi learned the board has the ledger.",
-            "changed": "Suvi now knows the board is hunting her."
-          }
-        ],
         "pressure_options": [
           {
             "id": "r0000001",
@@ -1434,6 +1411,23 @@
             "statement": "Debts are written, never spoken.",
             "cost": "A spoken debt is void.",
             "when_broken": "The board is shamed."
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and The Board"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
           }
         ]
       }
@@ -1443,9 +1437,9 @@
       "valid": false,
       "data": {
         "call": "route",
-        "chapter": 2,
         "schema_version": 4,
         "language": "en",
+        "chapter": 2,
         "style": {
           "person": "first",
           "tense": "past"
@@ -1548,6 +1542,13 @@
             }
           ]
         },
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
         "ties": [
           {
             "id": "t1000001",
@@ -1562,31 +1563,6 @@
             "tie_to": "g0000001",
             "bond": "clerk of",
             "edge": "to keep the board from finding the ledger gone"
-          }
-        ],
-        "holdings": [
-          {
-            "id": "h1000001",
-            "holdee": "o0000001",
-            "held_by": "g0000001"
-          }
-        ],
-        "earlier_beats": [
-          {
-            "chapter": 1,
-            "where": "The Quay",
-            "when": "Morning",
-            "aim": "Suvi wants to learn who took the ledger.",
-            "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
-          }
-        ],
-        "earlier_events": [
-          {
-            "chapter": 1,
-            "happened": "Suvi learned the board has the ledger.",
-            "changed": "Suvi now knows the board is hunting her."
           }
         ],
         "pressure_options": [
@@ -1604,6 +1580,23 @@
             "description": "Green cloth cover.",
             "significance": "Names who owes the board."
           }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and The Board"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
         ]
       }
     },
@@ -1612,9 +1605,9 @@
       "valid": false,
       "data": {
         "call": "route",
-        "chapter": 2,
         "schema_version": 4,
         "language": "en",
+        "chapter": 2,
         "chapter_count": 8,
         "style": {
           "person": "first",
@@ -1718,6 +1711,13 @@
             }
           ]
         },
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
         "ties": [
           {
             "id": "t1000001",
@@ -1734,31 +1734,6 @@
             "edge": "to keep the board from finding the ledger gone"
           }
         ],
-        "holdings": [
-          {
-            "id": "h1000001",
-            "holdee": "o0000001",
-            "held_by": "g0000001"
-          }
-        ],
-        "earlier_beats": [
-          {
-            "chapter": 1,
-            "where": "The Quay",
-            "when": "Morning",
-            "aim": "Suvi wants to learn who took the ledger.",
-            "plan": "She asks around the quay.",
-            "tie": "Suvi and Marit",
-            "pressure": "Debts are written, never spoken."
-          }
-        ],
-        "earlier_events": [
-          {
-            "chapter": 1,
-            "happened": "Suvi learned the board has the ledger.",
-            "changed": "Suvi now knows the board is hunting her."
-          }
-        ],
         "pressure_options": [
           {
             "id": "r0000001",
@@ -1773,6 +1748,23 @@
             "name": "The ledger",
             "description": "Green cloth cover.",
             "significance": "Names who owes the board."
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and The Board"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
           }
         ],
         "spotlight": "t1000001"

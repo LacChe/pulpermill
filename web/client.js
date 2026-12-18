@@ -11,7 +11,7 @@
 // by itself is ask the backend whether it is idle.
 
 import {
-  readPlanReply, readGenerateReply, readStage,
+  readPlanReply, readRouteReply, readGenerateReply, readStage,
   failure, STORY_CALLS, readStatus, fillRequest, readFillReply, planFill, judgeRequest, readJudgeReply, styleFitRequest,
   readStyleFitReply,
 } from "./logic.js";
@@ -19,6 +19,7 @@ import { jobOf } from "./progress.js";
 import { generateGate, generateRequest, applyGenerated, inputsKey, regenerateGate, regenerateKey, applyRegenerated } from "./generate.js";
 import { msg } from "./text.js";
 import { planGate, planRequest, landBeat, beatBlockers } from "./plan.js";
+import { routeGate, routeRequest, landRoute } from "./route.js";
 
 // ---- The backend setting ----------------------------------------------------
 // "mock" (the default, so the page works with nothing running) or the address of a backend.
@@ -458,6 +459,24 @@ export function planChapter(client, schema, project, beat, { choose = true, orig
     return { ok: true, beat: landed.beat, unresolved: landed.unresolved, dropped: landed.dropped, warnings: landed.warnings, blockers, retried };
   })();
   return { done, stop() { stopped = true; current?.stop(); } };
+}
+
+// Route the story: one call that picks the tie, the rule or object and the role of every chapter that is not planned yet. Nothing is changed: it
+// resolves to {ok: true, beats, kept, chapter} (landRoute's skeleton beats and the chapters left alone) and the page places the beats with
+// commitRoute, or {ok: false, reason} when the page cannot make the request (see routeGate) or the picks are not usable, or the call's failure.
+export function routeStory(client, schema, project) {
+  const gate = routeGate(project);
+  if (!gate.ok) return refused(gate.reason);
+  const call = client.start(routeRequest(schema, project, gate.chapter), { tag: `route:${gate.chapter}` });
+  return {
+    stop: call.stop,
+    done: call.done.then((reply) => {
+      const read = readRouteReply(reply);
+      if (!read.ok) return read;
+      const landed = landRoute(schema, project, read, gate.chapter);
+      return landed.ok ? { ok: true, beats: landed.beats, kept: landed.kept, chapter: gate.chapter } : landed;
+    }),
+  };
 }
 
 // Write the next chapter: one call that writes it and reads it. Nothing is changed: it resolves to

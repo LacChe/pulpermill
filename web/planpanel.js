@@ -4,11 +4,12 @@
 // ties that will be sent in the write panel once there is a plan. One button asks the model to plan the chapter; the beat lands in the Outline below, where it can be edited like any other. Nothing here calls the
 // model except that one button. The rules and the picks are worked out in plan.js; this file only draws them.
 import { storyStarted, cardLocked } from "./gate.js";
-import { planChapter } from "./client.js";
+import { planChapter, routeStory } from "./client.js";
 import {
   CAST_MAX, castKey, chapterInfo, beatForChapter, newBeat, castProblem,
   planIsStale, commitPlan,
 } from "./plan.js";
+import { commitRoute, firstToRoute } from "./route.js";
 import { effectiveProject } from "./effective.js";
 import { section, fill, msg, joinList } from "./text.js";
 import { ask } from "./dialog.js";
@@ -17,6 +18,7 @@ import { STRINGS as RUN } from "./runall.js";
 import { callsModel } from "./busy.js";
 
 export const STRINGS = section("plan");
+const ROUTE = section("route");
 
 // The Outline rule whose wording explains each way a cast can be wrong (P1 wrote them; the panel does not word them again).
 const CAST_RULES = { no_protagonist: "cast_has_protagonist", spotlight_pair: "spotlight_pair_in_cast" };
@@ -33,6 +35,8 @@ export function createPlanPanel(hooks) {
   let button = null;
   let mine = false;                     // this panel pressed the button and is waiting
   let tag = null;                       // the seconds beside the button
+  let routeButton = null;               // the route buttons: Route, and Route then run all
+  let routeRunButton = null;
   let runButton = null;                 // the run-all button, its Stop and its progress line
   let runStop = null;
   let runLine = null;
@@ -65,6 +69,7 @@ export function createPlanPanel(hooks) {
   function refresh() {
     const running = Boolean(hooks.runAll?.running);
     if (button) button.disabled = button.dataset.blocked === "true";
+    for (const b of [routeButton, routeRunButton]) if (b) b.disabled = false;
     if (runButton) runButton.disabled = runButton.dataset.blocked === "true";
     if (runStop) runStop.hidden = !running;
     if (runLine) runLine.textContent = running ? hooks.runAll.progressText() : "";
@@ -82,6 +87,49 @@ export function createPlanPanel(hooks) {
     mine = false;
     refresh();
     land(project, result);
+  }
+
+  // Route the story, and with `thenRun` run all from the next chapter once the route is in the Outline. A route made before (skeleton beats with
+  // a role and no plan) is replaced after a question.
+  async function pressRoute(project, thenRun) {
+    const first = firstToRoute(project);
+    const skeleton = (project.outline?.beats ?? []).some((b) => b.role && !b.plan && Number(b.chapter) >= (first ?? Infinity));
+    if (skeleton && !(await ask(ROUTE.confirmAgain))) return;
+    hooks.notice(ROUTE.working);
+    const call = routeStory(hooks.client, hooks.schema, project);
+    mine = true;
+    refresh();
+    const result = await call.done;
+    mine = false;
+    refresh();
+    if (!landRoute(project, result) || !thenRun) return;
+    hooks.runAll.start(project, beatForChapter(project, chapterInfo(project).next));
+  }
+
+  // What a route call's result does to the page: the failure said in words, or the skeleton beats placed, with a notice that can undo it.
+  // True when the beats were placed.
+  function landRoute(project, result) {
+    if (hooks.getProject() !== project) return false;          // another project was opened while the model worked
+    if (result.reason) { hooks.notice(ROUTE.reasons[result.reason] ?? result.reason, "notice-bad"); return false; }
+    if (!result.ok) { hooks.notice(hooks.errorText(result.error), result.error.kind === "stopped" ? "" : "notice-bad"); return false; }
+    const placed = commitRoute(project, result.beats);
+    const last = Math.max(...result.beats.map((b) => Number(b.chapter)));
+    const parts = [fill(ROUTE.routed, { from: result.chapter, to: last })];
+    if (result.kept.length) parts.push(fill(ROUTE.keptPlanned, { k: result.kept.length }));
+    hooks.notice(joinList(parts, "sentence"), "", {
+      label: ROUTE.undo,
+      run: () => {
+        if (hooks.getProject() !== project) return;
+        if (!placed.undo()) { hooks.notice(ROUTE.undoBlocked, "notice-bad"); return; }   // the Outline was changed since
+        hooks.changed();
+        hooks.redraw();
+        hooks.notice(ROUTE.undone);
+      },
+    });
+    draft = null;
+    hooks.changed();
+    hooks.redraw();
+    return true;
   }
 
   // What a plan call's result does to the page: the failure said in words, or the beat placed with its notice. Also how a plan collected
@@ -123,6 +171,8 @@ export function createPlanPanel(hooks) {
     const project = hooks.getProject();
     button = null;
     runButton = null;
+    routeButton = null;
+    routeRunButton = null;
     runStop = null;
     runLine = null;
     tag = null;
@@ -156,6 +206,16 @@ export function createPlanPanel(hooks) {
     }
     panel.append(status);
 
+    if (hooks.runAll && info.count && chapter < info.count) {          // the route is for a story with more than the one chapter left
+      const first = firstToRoute(project) ?? chapter;
+      routeButton = callsModel(node("button", { type: "button", className: "validate", textContent: fill(ROUTE.button, { from: first, to: info.count }) }));
+      routeButton.addEventListener("click", () => pressRoute(project, false));
+      routeRunButton = callsModel(node("button", { type: "button", className: "validate", textContent: fill(ROUTE.buttonRun, { from: chapter, to: info.count }) }));
+      routeRunButton.addEventListener("click", () => pressRoute(project, true));
+      panel.append(node("div", { className: "plan-actions" }, routeButton, routeRunButton),
+        node("p", { className: "note", textContent: fill(ROUTE.help, { where: hooks.backendWhere() }) }));
+    }
+
     button = callsModel(node("button", { type: "button", className: "validate", textContent: fill(existing?.plan ? STRINGS.again : STRINGS.button, { n: chapter }) }));
     button.dataset.blocked = String(Boolean(problem));
     button.addEventListener("click", () => press(project, chapter));
@@ -175,5 +235,5 @@ export function createPlanPanel(hooks) {
     refresh();
   }
 
-  return { draw, refresh, sync, land, reset() { draft = null; button = null; runButton = null; runStop = null; runLine = null; tag = null; mine = false; shownIn = null; shownKey = null; } };
+  return { draw, refresh, sync, land, reset() { draft = null; button = null; runButton = null; runStop = null; runLine = null; routeButton = null; routeRunButton = null; tag = null; mine = false; shownIn = null; shownKey = null; } };
 }

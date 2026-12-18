@@ -1261,6 +1261,7 @@ const contractVectors = JSON.parse(readFileSync(new URL("../shared/contract-vect
 const vectorsApi = await import("../../web/logic.js");
 const planApi = await import("../../web/plan.js");
 const generateApi = await import("../../web/generate.js");
+const routeApi = await import("../../web/route.js");
 
 test("the golden requests are exactly what the page builds", () => {
   const project = {
@@ -1285,6 +1286,7 @@ test("the golden requests are exactly what the page builds", () => {
     fill_character: vectorsApi.fillRequest(schema, project, "characters", "c0000001").request,
     judge_world: vectorsApi.judgeRequest(schema, project, "world", { name: "The Salt Coast", everyday_life: "Ordinary." }, ["everyday_has_friction"]),
     style_fit: vectorsApi.styleFitRequest(schema, project).request,
+    route: routeApi.routeRequest(schema, twoStories, 2),
     plan: planApi.planRequest(schema, twoStories, twoStories.outline.beats[1]),
     plan_retry: planApi.planRequest(schema, twoStories, twoStories.outline.beats[1], {
       retry: { beat: { where: "The Archive", when_time: "Dusk", aim: "Suvi wants the ledger.", plan: "Nothing changes." }, problems: ["The aim is too like chapter 1's aim."] },
