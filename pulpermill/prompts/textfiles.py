@@ -103,8 +103,12 @@ def squeeze(factor: float):
         _scale = before
 
 
-def field(card: str, key: str) -> dict:
-    return schema_text(card)["fields"][key]
+def field(card: str, key: str, scope: str | None = None) -> dict:
+    """A field's schema text. With a `scope`, the wording that scope reads instead (frames.yaml, `field_text`) is laid over it: the schema's
+    lead-ins and item templates teach the model that fills a card how to design a value, and the writer needs only a label."""
+    spec = schema_text(card)["fields"][key]
+    over = prompt_text("frames").get("field_text", {}).get(scope or "", {}).get(card, {}).get(key)
+    return {**spec, **over} if over else spec
 
 
 def option_expand(card: str, key: str, value: str, item_field: str | None = None) -> str:

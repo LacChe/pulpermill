@@ -3,14 +3,44 @@
 
 # ---- People ----
 portraits_note: "These are the people on stage. Use their wants, fears, flaws and values to decide what they choose, and show the choice. Let a flaw cost someone something. Let competence show in how a person handles a task. Let each person's way of speaking show in what they say. Dispositions are tendencies: draw on the one the moment calls for, and let the others rest. People outside the spotlight tie are supporting: they can pull on the tie or react to it, and the scene stays about the tie."
-sketch: "Who {name} is: {value}"
 offstage_marker: "[offstage]"
 offstage_note: "People and groups marked [offstage] are somewhere else. They may be mentioned or thought of; only the people on stage appear in the scene."
-# Three lines of the Characters wording rewritten so that they agree with the person's sex (she, he or they). The schema's
-# own lead-ins say "themselves" and "they" for everyone, which reads wrongly beside a named woman or man.
-portrait_fear: "{name} avoids and protects {themselves} from: {value}"
-portrait_flaw: "{name} holds a false belief or blind spot that sabotages {their} own aims: {value}"
-portrait_behavior: "when {state}, the tendency is to {tendency}"
+
+# ---- Field wording by scope ----
+# Laid over a field's schema text (`tx.field(card, key, scope)`). The schema's lead-ins and item templates were written to teach the model that
+# fills a card how to design each value. The writer reads a short label for what each value is, and never how to write it. The planner and the
+# style-fit check keep the full wording, with the pronoun forms that read right beside a named person ({themselves}, {their}).
+field_text:
+  writer:
+    characters:
+      appearance: {lead_in: "Looks: {value}"}
+      sketch: {lead_in: "Who: {value}"}
+      wants: {lead_in: "Wants that cannot all be met: {items}."}
+      fear: {lead_in: "Fears: {value}"}
+      flaw: {lead_in: "Flaw (a false belief or blind spot): {value}"}
+      values: {lead_in: "Holds dear: {items}."}
+      behaviors: {lead_in: "Tendencies: {items}.", item_template: "when {state}: {tendency}"}
+      competence: {lead_in: "Good at: {value}"}
+      vulnerability: {lead_in: "Vulnerable to: {value}"}
+      speech: {lead_in: "Speaks: {value}"}
+      history: {lead_in: "Background: {value}"}
+    world:
+      name: {lead_in: "Setting: {value}"}
+      era_and_technology: {lead_in: "Era and technology: {value}"}
+      everyday_life: {lead_in: "Daily life: {value}"}
+      history: {lead_in: "History still felt today: {value}"}
+      places: {lead_in: "Places, each with its effect on people:\n{items}", item_template: "{name}: {description} Effect on people: {effect}"}
+      objects: {lead_in: "Things, each with why it matters:\n{items}", item_template: "{name}: {description} Matters because: {significance}"}
+      powers: {lead_in: "Powers, each with how it holds power and how it is felt:\n{items}", item_template: "{name}: {nature} Holds power by: {hold} Felt as: {felt}"}
+      rules: {lead_in: "Rules, each with its cost and what follows when broken:\n{items}", item_template: "{statement} Cost: {cost} If broken: {when_broken}"}
+      terms: {lead_in: "Terms used in the setting: {items}"}
+  planner: &full_wording
+    characters:
+      sketch: {lead_in: "Who {name} is: {value}"}
+      fear: {lead_in: "{name} avoids and protects {themselves} from: {value}"}
+      flaw: {lead_in: "{name} holds a false belief or blind spot that sabotages {their} own aims: {value}"}
+      behaviors: {item_template: "when {state}, the tendency is to {tendency}"}
+  fit: *full_wording
 
 # ---- World ----
 places_other: "Other places in {name}: {items}."

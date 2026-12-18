@@ -12,9 +12,9 @@ from . import textfiles as tx
 
 PLANNER_STYLE = ["genre", "lens", "humor", "attitude", "pacing"]
 PRONOUNS = {
-    "female": {"they": "she", "them": "her", "their": "her", "themselves": "herself"},
-    "male": {"they": "he", "them": "him", "their": "his", "themselves": "himself"},
-    "other": {"they": "they", "them": "them", "their": "their", "themselves": "themselves"},
+    "female": {"they": "she", "them": "her", "their": "her", "themselves": "herself", "tag": "she/her"},
+    "male": {"they": "he", "them": "him", "their": "his", "themselves": "himself", "tag": "he/him"},
+    "other": {"they": "they", "them": "them", "their": "their", "themselves": "themselves", "tag": "they/them"},
 }
 # What ends a sentence, with any closing quote or bracket after it. English and Chinese stops both count, so a Chinese value that ends
 # in 。 never gets an English full stop after it.
@@ -106,16 +106,16 @@ def fill(template: str, tokens: dict[str, Any], *, drop_first: bool = False) -> 
     return tidy(" ".join(kept)).strip()
 
 
-def lead(card: str, key: str, **tokens) -> str:
-    return fill(tx.field(card, key)["lead_in"], tokens)
+def lead(card: str, key: str, scope: str | None = None, **tokens) -> str:
+    return fill(tx.field(card, key, scope)["lead_in"], tokens)
 
 
-def _items_block(card: str, key: str, items: list[str], one: bool = False, **tokens) -> str:
+def _items_block(card: str, key: str, items: list[str], one: bool = False, scope: str | None = None, **tokens) -> str:
     """`one`: the list was cut to a single item, so the singular lead-in (`lead_in_one`) is used when the field has one."""
     items = [i for i in items if i]
     if not items:
         return ""
-    field = tx.field(card, key)
+    field = tx.field(card, key, scope)
     lead_in = field.get("lead_in_one") if one and field.get("lead_in_one") else field["lead_in"]
     join = field.get("item_join") or "\n"
     if join.strip():                                     # a list in one line: each item is a phrase, and the list ends with a stop
@@ -194,56 +194,55 @@ def render_person(person: dict, *, scope: str = "writer", report: Report | None 
     name = s(person.get("name"))
     writer = scope == "writer"
     speaks = scope in ("writer", "fit")                      # the style-fit check also needs how the person speaks
-    frames = tx.prompt_text("frames")
     chars = tx.schema_text("characters")["fields"]
+    sex = s(person.get("sex"))
+    pro = PRONOUNS.get(sex, PRONOUNS["other"])
     lines: list[str] = []
 
     def put(para: list[str]):
         para = [sentence(p) for p in para if p]
         if para:
-            lines.append(" ".join(para))
+            lines.append(("\n" if writer else " ").join(para))          # the writer reads one labelled line a field
 
     # who they are
-    first = [lead("characters", "name", value=name)]
-    if writer and s(person.get("age")):
-        first.append(lead("characters", "age", name=name, value=s(person.get("age"))))
-    sex = s(person.get("sex"))
-    if sex in chars["sex"]["options"]:
-        first.append(fill(chars["sex"]["options"][sex]["expand"], {"name": name}))
+    if writer:
+        first = [", ".join(x for x in (name, s(person.get("age")), pro["tag"] if sex in chars["sex"]["options"] else "") if x)]
+    else:
+        first = [lead("characters", "name", value=name)]
+        if sex in chars["sex"]["options"]:
+            first.append(fill(chars["sex"]["options"][sex]["expand"], {"name": name}))
     if writer and s(person.get("appearance")):
-        first.append(lead("characters", "appearance", name=name, value=s(person.get("appearance"))))   # fixed: sent in full
+        first.append(lead("characters", "appearance", scope, name=name, value=s(person.get("appearance"))))   # fixed: sent in full
     if s(person.get("sketch")):
-        first.append(fill(frames["sketch"], {"name": name, "value": clip(person["sketch"], c["sketch"], f"{name}.sketch", report)}))
+        first.append(lead("characters", "sketch", scope, name=name, value=clip(person["sketch"], c["sketch"], f"{name}.sketch", report)))
     put(first)
-
-    pro = PRONOUNS.get(sex, PRONOUNS["other"])
 
     # what drives them
     drive = []
     wants, one_want = _picked(_list_items(person, "wants", "text", c["want_item"], report), pick, scope, name, "wants")
     if wants:
-        drive.append(_items_block("characters", "wants", wants, one_want, name=name))
+        drive.append(_items_block("characters", "wants", wants, one_want, scope, name=name))
     if s(person.get("fear")):
-        drive.append(fill(frames["portrait_fear"], {"name": name, "themselves": pro["themselves"], "value": clip(person["fear"], c["fear"], f"{name}.fear", report)}))
+        drive.append(lead("characters", "fear", scope, name=name, themselves=pro["themselves"], value=clip(person["fear"], c["fear"], f"{name}.fear", report)))
     if s(person.get("flaw")):
-        drive.append(fill(frames["portrait_flaw"], {"name": name, "their": pro["their"], "value": clip(person["flaw"], c["flaw"], f"{name}.flaw", report)}))
+        drive.append(lead("characters", "flaw", scope, name=name, their=pro["their"], value=clip(person["flaw"], c["flaw"], f"{name}.flaw", report)))
     values, one_value = _picked(_list_items(person, "values", "text", c["value_item"], report), pick, scope, name, "values")
     if values:
-        drive.append(_items_block("characters", "values", values, one_value, name=name))
+        drive.append(_items_block("characters", "values", values, one_value, scope, name=name))
     if writer:
-        behaviors = [fill(frames["portrait_behavior"],
-                          {"state": state_clause(clip(b.get("state"), c["behavior_state"], f"{name}.behavior", report)),
-                           "tendency": bare(clip(b.get("tendency"), c["behavior_tendency"], f"{name}.behavior", report))})
+        template = tx.field("characters", "behaviors", scope)["item_template"]
+        behaviors = [fill(template, {"state": state_clause(clip(b.get("state"), c["behavior_state"], f"{name}.behavior", report)),
+                                     "tendency": bare(clip(b.get("tendency"), c["behavior_tendency"], f"{name}.behavior", report))})
                      for b in (person.get("behaviors") or [])[: c["max_behaviors"]]]
         if behaviors:
-            drive.append(_items_block("characters", "behaviors", behaviors, name=name))
+            drive.append(_items_block("characters", "behaviors", behaviors, scope=scope, name=name))
     put(drive)
 
     # texture and past
     texture = []
     for key in ("competence", "vulnerability") + (("speech",) if speaks else ()) + ("history",):
         if s(person.get(key)):
-            texture.append(lead("characters", key, name=name, value=clip(person[key], c[key], f"{name}.{key}", report)))
+            texture.append(lead("characters", key, scope, name=name, value=clip(person[key], c[key], f"{name}.{key}", report)))
     put(texture)
     return "\n".join(lines)
 
@@ -280,19 +279,19 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
     skip_rule, skip_object = _pressure_key(without, "rule"), _pressure_key(without, "object")
     c = tx.limits()["world"]
     fr = tx.prompt_text("frames")
-    spec = tx.schema_text("world")["fields"]
+    spec = {key: tx.field("world", key, scope) for key in ("places", "objects", "powers", "rules", "terms")}
     name = clip(world.get("name"), c["name"], "world.name", report)
     writer = scope == "writer"
     paras: list[str] = []
 
     head = []
     if name:
-        head.append(lead("world", "name", value=name))
+        head.append(lead("world", "name", scope, value=name))
     for key in ("era_and_technology", "everyday_life") + (("history",) if writer else ()):
         if s(world.get(key)):
-            head.append(lead("world", key, name=name or "this world", value=clip(world[key], c[key], f"world.{key}", report)))
+            head.append(lead("world", key, scope, name=name or "this world", value=clip(world[key], c[key], f"world.{key}", report)))
     if head:
-        paras.append(" ".join(sentence(h) for h in head))
+        paras.append(("\n" if writer else " ").join(sentence(h) for h in head))
 
     # places
     places = world.get("places") or []
@@ -307,7 +306,7 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
             "effect": clip(p.get("effect"), c["place_effect"], "place", report)})
         line = sentence(line)
         shown.append(f"{line} {_uses(p)}".strip() if not writer else line)
-    block = _items_block("world", "places", shown, name=name or "this world")
+    block = _items_block("world", "places", shown, scope=scope, name=name or "this world")
     if writer and others:
         block = (block + "\n" if block else "") + fill(fr["places_other"], {"name": name or "this world", "items": join_names(others)})
     if block:
@@ -327,7 +326,7 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
         if not writer:
             extras.append(_uses(o))
         things.append(" ".join(x for x in [line, *extras] if x))
-    block = _items_block("world", "objects", things, name=name or "this world")
+    block = _items_block("world", "objects", things, scope=scope, name=name or "this world")
     if block:
         paras.append(block)
 
@@ -342,7 +341,7 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
             powers.append(fill(fr["power_felt_only"], tokens))       # the felt line always; the rest only when in play
         else:
             powers.append(fill(spec["powers"]["item_template"], tokens))
-    block = _items_block("world", "powers", powers, name=name or "this world")
+    block = _items_block("world", "powers", powers, scope=scope, name=name or "this world")
     if block:
         paras.append(block)
 
@@ -356,14 +355,14 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
             "statement": clip(r.get("statement"), c["rule_statement"], "rule", report),
             "cost": clip(r.get("cost"), c["rule_cost"], "rule", report),
             "when_broken": clip(r.get("when_broken"), c["rule_when_broken"], "rule", report)}))
-    block = _items_block("world", "rules", rules, name=name or "this world")
+    block = _items_block("world", "rules", rules, scope=scope, name=name or "this world")
     if block:
         paras.append(block)
 
     if writer:
         terms = [fill(spec["terms"]["item_template"], {"term": s(t.get("term")), "meaning": clip(t.get("meaning"), c["term_meaning"], "term", report)})
                  for t in world.get("terms") or []]
-        block = _items_block("world", "terms", terms, name=name or "this world")
+        block = _items_block("world", "terms", terms, scope=scope, name=name or "this world")
         if block:
             paras.append(block)
     return "\n\n".join(paras)
@@ -515,20 +514,19 @@ def _check_scope(scope: str) -> None:
 def _brief(person: dict, *, with_sketch: bool, report: Report | None, pick: str | None = None, scope: str = "writer") -> str:
     """Who a person is and what drives them, in a few sentences of prose."""
     c = tx.limits()["characters"]
-    fr = tx.prompt_text("frames")
-    chars = tx.schema_text("characters")["fields"]
     name = s(person.get("name"))
     pro = PRONOUNS.get(s(person.get("sex")), PRONOUNS["other"])
     parts = []
     if with_sketch and s(person.get("sketch")):
-        parts.append(fill(fr["sketch"], {"name": name, "value": clip(person["sketch"], c["sketch"], f"{name}.sketch", report)}))
+        parts.append(lead("characters", "sketch", scope, name=name, value=clip(person["sketch"], c["sketch"], f"{name}.sketch", report)))
     wants, one = _picked(_list_items(person, "wants", "text", c["want_item"], report), pick, scope, name, "wants")      # the same pick as the cast block shows
     if wants:
-        parts.append(fill_lead(chars["wants"]["lead_in_one"] if one and chars["wants"].get("lead_in_one") else chars["wants"]["lead_in"], "; ".join(wants), {"name": name}))
+        spec = tx.field("characters", "wants", scope)
+        parts.append(fill_lead(spec["lead_in_one"] if one and spec.get("lead_in_one") else spec["lead_in"], "; ".join(wants), {"name": name}))
     if s(person.get("fear")):
-        parts.append(fill(fr["portrait_fear"], {"name": name, "themselves": pro["themselves"], "value": clip(person["fear"], c["fear"], f"{name}.fear", report)}))
+        parts.append(lead("characters", "fear", scope, name=name, themselves=pro["themselves"], value=clip(person["fear"], c["fear"], f"{name}.fear", report)))
     if s(person.get("flaw")):
-        parts.append(fill(fr["portrait_flaw"], {"name": name, "their": pro["their"], "value": clip(person["flaw"], c["flaw"], f"{name}.flaw", report)}))
+        parts.append(lead("characters", "flaw", scope, name=name, their=pro["their"], value=clip(person["flaw"], c["flaw"], f"{name}.flaw", report)))
     return tidy(" ".join(sentence(p) for p in parts))
 
 
@@ -701,7 +699,7 @@ def render_person_brief(person: dict, *, report: Report | None = None) -> str:
     """One short paragraph: who, and what drives them."""
     c = tx.limits()["characters"]
     name = s(person.get("name"))
-    she = {"female": "she/her", "male": "he/him"}.get(s(person.get("sex")), "they/them")
+    she = PRONOUNS.get(s(person.get("sex")), PRONOUNS["other"])["tag"]
     wants = [clip(w.get("text"), c["want_item"], f"{name}.wants", report) for w in person.get("wants") or []]
     parts = [f"{name} ({she})."]
     if wants:

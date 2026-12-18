@@ -114,11 +114,11 @@ def test_writer_portrait_has_everything_and_planner_portrait_does_not():
     cast = generate_request()["cast"]
     writer = render_cast(cast, scope="writer")
     planner = render_cast(cast, scope="planner")
-    for must in ("is 34 years old", "salt-cracked hands", "Short, flat sentences", "recount the till", "Reads a ledger", "Grew up behind the counter"):
+    for must in ("Suvi, 34, she/her.", "Looks: Short and broad-shouldered", "salt-cracked hands", "Short, flat sentences", "recount the till", "Reads a ledger", "Grew up behind the counter"):
         assert must in writer
     for must in ("Counts everything twice", "Being the one who lets the shop fall", "Reads a ledger", "Grew up behind the counter"):
         assert must in planner
-    for gone in ("34 years old", "salt-cracked", "Short, flat sentences", "recount the till"):
+    for gone in ("34", "salt-cracked", "Short, flat sentences", "recount the till"):
         assert gone not in planner
     assert "show the choice" in writer and "show the choice" not in planner
 
@@ -149,7 +149,7 @@ def test_writer_world_has_the_beats_place_in_full_and_the_other_places_by_name()
 def test_a_group_out_of_play_shows_only_how_it_is_felt():
     req = generate_request()
     text = render_world(req["world"], scope="writer", place="The Docks", in_play=groups_in_play(named(req)))
-    assert "How it holds power: Licensing every boat" in text
+    assert "Holds power by: Licensing every boat" in text
     assert "The Dockhands' Brotherhood, as ordinary people feel it: A hush" in text
     assert "Slowing the work down" not in text
 
@@ -179,12 +179,16 @@ def test_planner_entanglements_have_no_offstage_marks():
 def test_pronouns_agree_with_the_person_in_the_portrait():
     cast = generate_request()["cast"]
     text = render_cast(cast, scope="writer")
-    assert "Suvi avoids and protects herself from" in text and "Aino avoids and protects himself from" in text
-    assert "sabotages her own aims" in text and "sabotages his own aims" in text
-    assert "themselves" not in text
-    assert "when she is calm and the shop is quiet, the tendency is to recount the till" in text
+    assert "Suvi, 34, she/her." in text and "Aino, 29, he/him." in text
+    assert "Fears: Being the one who lets the shop fall" in text and "Flaw (a false belief or blind spot): Believes that anyone" in text
+    assert "themselves" not in text and "sabotages" not in text          # the writer's labels carry no pronoun at all
+    assert "Tendencies: when she is calm and the shop is quiet: recount the till" in text
     other = [dict(cast[0], sex="other")]
-    assert "protects themselves from" in render_cast(other, scope="writer") and "sabotages their own aims" in render_cast(other, scope="writer")
+    assert "Suvi, 34, they/them." in render_cast(other, scope="writer")
+    planner = render_cast(cast, scope="planner")                         # the planner keeps the full wording, with the person's own pronouns
+    assert "Suvi avoids and protects herself from" in planner and "Aino avoids and protects himself from" in planner
+    assert "sabotages her own aims" in planner and "sabotages his own aims" in planner
+    assert "protects themselves from" in render_cast(other, scope="planner") and "sabotages their own aims" in render_cast(other, scope="planner")
 
 
 def test_a_tie_edge_follows_a_colon_so_a_phrase_or_a_sentence_reads_alike():
@@ -403,7 +407,7 @@ def test_the_spotlight_says_who_stands_toward_whom_and_what_drives_them():
     assert "Suvi toward Aino: She tolerates him and half-trusts him." in text
     assert "What drives Suvi in this tie: She wants to know whom he reports to." in text
     assert "The two people at its ends, in brief:" in text
-    assert "Suvi avoids and protects herself from" in text and "Aino avoids and protects himself from" in text
+    assert "Fears: " in text and "Flaw (a false belief or blind spot): " in text
     assert "Pekka" not in text and not leaked(text) and "themselves" not in text
 
 
@@ -590,8 +594,8 @@ def test_the_three_lines_that_ran_together_now_read_properly():
     world = {"name": "Coast", "rules": [{"statement": "Debts are written, never spoken", "cost": "A spoken debt is void.", "when_broken": "The board is shamed."}],
              "powers": [{"name": "The Board", "nature": "Seven men.", "hold": "It sets the tolls", "felt": "A fee"}]}
     out = render_world(world, scope="writer")
-    assert "Debts are written, never spoken. Cost: A spoken debt is void. When broken: The board is shamed." in out
-    assert "The Board: Seven men. How it holds power: It sets the tolls. How ordinary people feel it: A fee." in out
+    assert "Debts are written, never spoken. Cost: A spoken debt is void. If broken: The board is shamed." in out
+    assert "The Board: Seven men. Holds power by: It sets the tolls. Felt as: A fee." in out
 
 
 def test_a_value_that_already_ends_a_sentence_is_not_given_another_stop():

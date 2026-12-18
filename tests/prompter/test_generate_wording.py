@@ -77,10 +77,29 @@ def sections(prompt: str) -> dict[str, str]:
 
 # ---- the writer prompt ----------------------------------------------------------------------------------------------------
 
+def test_the_writer_prompt_holds_no_schema_lead_in_text_for_a_field_that_has_a_writer_label():
+    """The schema's lead-ins and item templates teach the model that fills a card how to design a value. A field with a writer label shows the
+    label alone: no literal run of its schema wording (at least 12 characters between the {tokens}) reaches the write prompt."""
+    from pulpermill.prompts import textfiles as tx
+    prompt = gen.write_prompt(base())
+    labelled = tx.prompt_text("frames")["field_text"]["writer"]
+    checked = 0
+    for card, fields in labelled.items():
+        for key in fields:
+            schema = tx.schema_text(card)["fields"][key]
+            for wording in (schema.get("lead_in"), schema.get("lead_in_one"), schema.get("item_template")):
+                for run in re.split(r"\{\w+\}", wording or ""):
+                    run = run.strip(" \n.:;,")
+                    if len(run) >= 12:
+                        checked += 1
+                        assert run not in prompt, f"{card}.{key}: schema wording {run!r} reaches the writer prompt"
+    assert checked > 10
+
+
 def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_story_so_far():
     prompt = gen.write_prompt(base())
     for needed in ("Suvi hides the ledger in the quay stores", "Dusk, the second day", "The people on stage are Suvi and Marit", "Narrate in the first person",
-                   "Person and tense are rules", "The character's name is Marit", "She closed the door on the quay and did not look back.",
+                   "Person and tense are rules", "Marit, ", "She closed the door on the quay and did not look back.",
                    "Chapter 1 ended with the passage below", "Suvi learned the board has the ledger", "chapter 2 of 8", "in English",
                    "The Board [offstage]", "wants of their own", "did not see coming", "no labels, no headings"):
         assert needed in prompt, needed
