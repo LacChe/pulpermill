@@ -16,7 +16,7 @@ from pulpermill.prompter.base import Flow, Step
 
 from . import advance, common, decide, driver, repeat, select
 
-VERSION = "plan-29"
+VERSION = "plan-30"
 IDEA = "idea"            # in choose mode: the number (1 to 3) of the idea the plan builds on, which is also the number of its combination; the reply turns it into `picked`
 IDEA_USE = "idea_use"      # the plan step's own account of which brainstorm idea it built on: for the run's trace only, never in the reply
 MAX_OUTPUT = 1000          # where + when + aim + about 150 words of plan, with room to spare; the context keeps this much free
@@ -48,6 +48,46 @@ def pressure_of(request: dict, factor: float = 1.0) -> dict | None:
     return pressure if isinstance(pressure, dict) and pressure and factor >= 1.0 else None
 
 
+ROUTE_KEPT_FROM = 0.85      # the route block goes after the pressure sentence and the "already used" table, and before the oldest history is cut hard
+
+
+def route_of(request: dict, factor: float = 1.0) -> list[dict]:
+    """The route entries a prompt carries: this chapter and the next three, in chapter order. Empty with no route, and under a squeeze below
+    `ROUTE_KEPT_FROM`; the prompt is then byte for byte what it was before the route existed."""
+    if factor < ROUTE_KEPT_FROM:
+        return []
+    chapter = int(request["chapter"])
+    entries = [e for e in request.get("route") or [] if isinstance(e, dict) and chapter <= int(e.get("chapter", 0)) <= chapter + 3]
+    return sorted(entries, key=lambda e: int(e["chapter"]))
+
+
+def route_text(request: dict, w: dict, factor: float = 1.0) -> str:
+    """The "where the story is going" section body: one line for each routed chapter, this one first."""
+    chapter = int(request["chapter"])
+    lines = []
+    for e in route_of(request, factor):
+        n = int(e["chapter"])
+        line = w["route_item"].format(chapter=n, now=w["route_now"] if n == chapter else "", role=w["route_roles"].get(e.get("role"), e.get("role")), tie=e.get("tie", ""))
+        if e.get("pressure"):
+            line += w["route_pressure"].format(pressure=str(e["pressure"]).strip().rstrip("."))
+        line += "."
+        if r.s(e.get("note")):
+            line += " " + r.sentence(r.s(e["note"]))
+        lines.append(line)
+    return (w["route_lead"] + "\n" + "\n".join(lines)) if lines else ""
+
+
+def route_returns(request: dict, names: dict[str, str]) -> bool:
+    """Whether this chapter's tie is one an earlier chapter was already built on (only with a route; the page words both the same way)."""
+    tie = next((t for t in request.get("ties") or [] if t["id"] == request.get("spotlight")), None)
+    if not tie or not route_of(request):
+        return False
+    ends = [_norm(names.get(tie.get("tie_from"), "")), _norm(names.get(tie.get("tie_to"), ""))]
+    if not all(ends):
+        return False
+    return any(all(e in _norm(b.get("tie")) for e in ends) for b in request.get("earlier_beats") or [] if b.get("tie"))
+
+
 def squeeze_cuts(request: dict, factor: float, table: bool = False) -> list[str]:
     """What a squeeze at `factor` takes out of a prompt built on `tiers`, in short words, for the trace. `table`: the prompt carries the "already
     used" table, which goes with the driver lines and the pressure sentence before any history, world or cast text."""
@@ -60,6 +100,8 @@ def squeeze_cuts(request: dict, factor: float, table: bool = False) -> list[str]
         cuts.append("pressure sentence")
     if table:
         cuts.append("already-used table and driver lines")
+    if request.get("route") and factor < ROUTE_KEPT_FROM:
+        cuts.append("where the story is going")
     if kept < earlier:
         cuts.append(f"history: newest {kept} of {earlier} chapters")
     if world_f < 1.0:
@@ -289,6 +331,7 @@ def _context(request: dict, factor: float, combos: list[dict] | None = None, use
     setup = r.render_setup(request.get("setup") or {}, chapter, total or None, protagonist_name=protagonist_name(request, names), origin=origin)
     setup_block = _section(heads["setup"], setup)
     history_block = _section(heads["history"], "\n\n".join(x for x in (history, timeline, chain, table) if x))
+    route_block = _section(heads["route"], route_text(request, w, factor))
     blocks = [
         _section(heads["tone"], "\n".join(x for x in (r.render_style(request.get("style") or {}, scope="planner"),
                                                       r.render_baseline(request.get("style") or {}, scope="planner")) if x)),       # the baseline only for a story that has one (explicitness `shown`)
@@ -298,6 +341,7 @@ def _context(request: dict, factor: float, combos: list[dict] | None = None, use
         _section(heads["entanglements"], r.render_entanglements({"ties": ties, "holdings": holdings}, scope="planner")),
         _section(spotlight_head, spotlight_text),
         history_block,
+        route_block,
     ]
     return {"w": w, "names": names, "chain": chain, "table": table, "chapter": chapter, "total": total, "heads": heads, "tie": tie, "blocks": blocks,
             "setup_block": setup_block, "history_block": history_block}       # the decider reads only these two, not the cards
@@ -331,7 +375,7 @@ def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dic
     if chapter > 1:
         task.append(w["brainstorm_variety"])
         if c["table"]:
-            task.append(w["brainstorm_used"])
+            task.append(w["brainstorm_used_returning" if route_returns(request, names) else "brainstorm_used"])
         task.append(w["brainstorm_continue"])
         if request.get("origin_history", True) and r.s((request.get("setup") or {}).get("disruption")):       # only when the prompt carries the disruption
             task.append(w["brainstorm_disruption"])
@@ -393,6 +437,12 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
         w["people_rule"],
         _chapter_note(w, chapter, total),
     ]
+    routed = {int(e["chapter"]): e for e in route_of(request, factor)}
+    if chapter in routed:
+        task.append(w["route_role_line"].format(role=w["route_roles"].get(routed[chapter].get("role"), routed[chapter].get("role"))))
+    if chapter + 1 in routed:
+        nxt = routed[chapter + 1]
+        task.append(w["route_next"].format(tie=nxt.get("tie", ""), pressure=w["route_next_pressure"].format(pressure=str(nxt["pressure"]).strip().rstrip(".")) if nxt.get("pressure") else ""))
     retry = request.get("retry")
     if retry:
         beat = retry.get("beat") or {}

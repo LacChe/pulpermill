@@ -275,6 +275,20 @@ export function earlierBeats(project, chapter) {
     });
 }
 
+// Where the story is going, for the planner and the writer: the beats from `chapter` through `chapter + ahead` that carry a route role, in
+// words (no ids): {chapter, tie, pressure, role, note}. Empty when none does, and the request then leaves `route` out. A beat with no
+// tie left (the tie or an end is gone) is skipped.
+export function routeEntries(project, chapter, ahead = 3) {
+  return beatsOf(project).filter((b) => b.role && Number(b.chapter) >= chapter && Number(b.chapter) <= chapter + ahead)
+    .sort((a, b) => a.chapter - b.chapter)
+    .flatMap((b) => {
+      const tie = tieEnds(project, b);
+      if (!tie) return [];
+      const pressure = pressureShort(project, b);
+      return [{ chapter: Number(b.chapter), tie, pressure: pressure ?? null, role: b.role, note: b.note ?? "" }];
+    });
+}
+
 // Earlier Events entries in words: chapter, what happened and what changed.
 export function eventsInWords(project, upTo = Infinity) {
   return eventsOf(project)
@@ -400,6 +414,8 @@ export function planRequest(schema, project, beat, { retry = null, choose = fals
   const pressure = pressureInWords(eff, beat);
   if (pressure) request.pressure = pressure;
   if (retry) request.retry = { beat: copyOf(retry.beat), problems: [...retry.problems] };
+  const route = routeEntries(eff, chapter);
+  if (route.length) request.route = route;
   if (choose) { request.choose = true; request.pressure_options = pressureOptions(eff); request.pressure_used = pressureUsed(eff, chapter); }
   if (!originHistory) request.origin_history = false;
   return request;

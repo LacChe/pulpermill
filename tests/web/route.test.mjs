@@ -179,3 +179,16 @@ test("a reply the page cannot read is refused as a bad reply", async () => {
   assert.equal(result.ok, false);
   assert.equal(result.error.kind, "bad_output");
 });
+
+test("the plan request carries this chapter and the next three from the route, in words, and nothing without a role", async () => {
+  const { planRequest } = await import("../../web/plan.js");
+  const p = started();
+  const beat = (n, role) => ({ id: `b000000${n}`, chapter: n, cast: ["c0000001"], spotlight: "t1000001", pressure: "r0000001", aim: "", plan: "", role, note: `Note ${n}.` });
+  p.outline.beats.push(beat(3, "turn"), beat(4, "escalate"), beat(5, ""), beat(7, "payoff"));
+  const request = planRequest(schema, p, p.outline.beats.find((b) => b.chapter === 3));
+  assert.deepEqual(request.route.map((e) => [e.chapter, e.role]), [[3, "turn"], [4, "escalate"]], "no role, or past the next three: not shown");
+  assert.equal(typeof request.route[0].tie, "string");
+  assert.equal(JSON.stringify(request.route).includes("t1000001"), false, "words, never ids");
+  const plain = planRequest(schema, started(), started().outline.beats[1]);
+  assert.equal("route" in plain, false, "no route, no field");
+});
