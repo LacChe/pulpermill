@@ -202,3 +202,25 @@ test("the generate request names the next chapter's route, and the last chapter 
   assert.deepEqual([request.next_route.chapter, request.next_route.role], [3, "turn"]);
   assert.equal("next_route" in generateRequest(schema, p, p.outline.beats.find((b) => b.chapter === 1)), false, "chapter 2 has no role");
 });
+
+test("a routed run completes against the mock: routed chapters are planned without choosing, and the route stays on the beats", async () => {
+  const { createRunAll } = await import("../../web/runall.js");
+  const { errorText } = await import("../../web/render.js");
+  const p = lockStaticCards(await readyProject());
+  p.setup.chapter_count = 4;
+  const mock = createMock(schema, { delay: 0 });
+  const seen = [];
+  const send = mock.send.bind(mock);
+  mock.send = async (request) => { seen.push(request); return send(request); };
+  const client = createClient({ setting: { kind: "mock" }, mock, pollEvery: 5, sleep: () => Promise.resolve() });
+  const routed = await routeStory(client, schema, p).done;
+  assert.equal(routed.ok, true);
+  commitRoute(p, routed.beats);
+  seen.length = 0;
+  const runAll = createRunAll({ schema, client, getProject: () => p, errorText, changed() {}, redraw() {}, notice() {} });
+  const result = await runAll.start(p);
+  assert.deepEqual([result.ok, result.written], [true, 4]);
+  const plans = seen.filter((r) => r.call === "plan");
+  assert.ok(plans.length >= 4 && plans.every((r) => !r.choose), "every chapter had a route role");
+  assert.ok(p.outline.beats.every((b) => b.role && b.plan));
+});
