@@ -495,7 +495,7 @@ def test_the_chapter_is_the_writers_text_and_nothing_else():
 
 
 def test_the_version_follows_the_wording():
-    assert "+generate:generate-18:" in load_prompter("mill").version
+    assert "+generate:generate-19:" in load_prompter("mill").version
 
 
 # ---- A5: the spotlight tie is named by id -------------------------------------------------------------------------------
@@ -801,3 +801,15 @@ def test_the_new_edge_names_what_is_wanted_or_feared_and_stops_there_and_events_
     assert "names the thing the person wants from the other person, or fears from them, and stops there, without saying what the want is for or what it will show" in w["shifts_form"]
     assert w["events_format"].rstrip().endswith("at the end of the chapter.") and "what drives the tie now" not in w["events_format"]
     assert "what drives the tie now" not in gen.events_prompt(one_tie(), CHAPTER)
+
+
+def test_the_writer_is_told_the_next_chapters_tie_only_with_a_next_route():
+    request = base()
+    plain = gen.write_prompt(request)
+    assert "The next chapter is about" not in plain
+    assert gen.write_prompt({**request, "next_route": None}) == plain
+    nxt = {"chapter": request["chapter"] + 1, "tie": "Suvi and Marit", "pressure": "Debts are written, never spoken.", "role": "turn", "note": ""}
+    text = gen.write_prompt({**request, "next_route": nxt})
+    assert "The next chapter is about Suvi and Marit, and it puts this to work: Debts are written, never spoken." in text
+    last = {**request, "chapter": request["chapter_count"], "next_route": nxt}
+    assert "The next chapter is about" not in gen.write_prompt(last)

@@ -192,3 +192,13 @@ test("the plan request carries this chapter and the next three from the route, i
   const plain = planRequest(schema, started(), started().outline.beats[1]);
   assert.equal("route" in plain, false, "no route, no field");
 });
+
+test("the generate request names the next chapter's route, and the last chapter has none", async () => {
+  const { generateRequest } = await import("../../web/generate.js");
+  const p = started();
+  p.outline.beats.push({ id: "b0000003", chapter: 3, cast: ["c0000001"], spotlight: "t1000001", pressure: "r0000001", aim: "", plan: "", role: "turn", note: "N." });
+  const two = p.outline.beats.find((b) => b.chapter === 2);
+  const request = generateRequest(schema, p, two);
+  assert.deepEqual([request.next_route.chapter, request.next_route.role], [3, "turn"]);
+  assert.equal("next_route" in generateRequest(schema, p, p.outline.beats.find((b) => b.chapter === 1)), false, "chapter 2 has no role");
+});

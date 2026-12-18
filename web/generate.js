@@ -12,7 +12,7 @@ import { watch } from "./undo.js";
 import { msg, joinList } from "./text.js";
 import {
   chapterInfo, beatForChapter, beatBlockers, castProblem, planIsStale, planInputsHash, scene, beatInWords, eventsInWords, chapterOfBeat, spotlightEdges,
-  pressureOf, pressureInWords,
+  pressureOf, pressureInWords, routeEntries,
 } from "./plan.js";
 
 export const PREVIOUS_ENDING_CHARS = 1500;   // how much of the last chapter's end the model is shown
@@ -76,6 +76,8 @@ export function generateRequest(schema, project, beat) {
   };
   const pressure = pressureInWords(eff, beat);
   if (pressure) request.pressure = pressure;
+  const next = routeEntries(eff, chapter + 1, 0)[0];          // what the next chapter is built on, when the route says; absent for the last chapter
+  if (next) request.next_route = next;
   return request;
 }
 

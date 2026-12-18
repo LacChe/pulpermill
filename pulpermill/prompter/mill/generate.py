@@ -19,7 +19,7 @@ from pulpermill.schema.setup import WORDS_DEFAULT
 from . import common
 from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, squeeze_cuts, tiers, _norm
 
-VERSION = "generate-18"
+VERSION = "generate-19"
 
 # The chapter's length: at most the Setup's `chapter_words` (WORDS_DEFAULT when it is blank, decided 3 Nov), or twice that many Han characters for
 # Chinese (as in tools/trial_checks.mjs). WRITE_TOKENS is the safety net for the default cap, so a chapter is never cut mid-sentence, not a target;
@@ -89,6 +89,10 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     ending = r.s(request.get("previous_ending"))
     last = bool(total) and chapter >= total
     craft = [w["craft_interest"], w["craft_dialogue"], w["craft_turn"], w["craft_change_last" if last else "craft_change"]]
+    nxt = request.get("next_route")
+    if isinstance(nxt, dict) and r.s(nxt.get("tie")) and not last:       # the story's route: the next chapter's tie, so this one leaves something for it
+        pressure_text = str(nxt["pressure"]).strip().rstrip(".") if nxt.get("pressure") else ""
+        craft.append(w["craft_next"].format(tie=nxt["tie"], pressure=w["craft_next_pressure"].format(pressure=pressure_text) if pressure_text else ""))
     style = r.render_style(request.get("style") or {}, scope="writer")
     baseline = r.render_baseline(request.get("style") or {}, scope="writer")       # a standing stance (explicitness `shown`), after the voice rule; none for an ordinary story
     voice_rule = w["voice_rule"] + (" " + baseline if baseline else "")
