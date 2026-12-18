@@ -2275,6 +2275,52 @@
        ]
       },
       {
+       "key": "role",
+       "label": "Role in the story",
+       "help": "What the route made this chapter for in the story's arc. Set by the system when the route is made; a chapter with a role is planned on the tie and the rule or object the route picked.",
+       "input": "select",
+       "kind": "note",
+       "required": false,
+       "filled_by": "code",
+       "options": [
+        {
+         "value": "setup",
+         "label": "Setup",
+         "description": "Lays down something that later chapters use."
+        },
+        {
+         "value": "escalate",
+         "label": "Escalate",
+         "description": "Makes an earlier thread cost more."
+        },
+        {
+         "value": "turn",
+         "label": "Turn",
+         "description": "Changes the situation or the direction of a thread."
+        },
+        {
+         "value": "payoff",
+         "label": "Payoff",
+         "description": "Collects on earlier setups."
+        },
+        {
+         "value": "climax",
+         "label": "Climax",
+         "description": "The decisive chapter of the story."
+        }
+       ]
+      },
+      {
+       "key": "note",
+       "label": "Route note",
+       "help": "How the route says this chapter carries its thread. Set by the system; the plan reads it as a hint, because the chapters before it may have changed things.",
+       "input": "textarea",
+       "kind": "note",
+       "required": false,
+       "filled_by": "code",
+       "placeholder": "Set when the route is made"
+      },
+      {
        "key": "planned_from",
        "label": "Planned from",
        "help": "A fingerprint of what this beat was planned from. Set by the system. If that changes afterward, the beat is flagged as planned from older state.",

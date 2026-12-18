@@ -2275,6 +2275,52 @@
        ]
       },
       {
+       "key": "role",
+       "label": "故事中的作用",
+       "help": "路线为本章在故事走向中安排的作用。路线生成时由系统设置；有作用的章节会按路线选定的关系和规则或物件来规划。",
+       "input": "select",
+       "kind": "note",
+       "required": false,
+       "filled_by": "code",
+       "options": [
+        {
+         "value": "setup",
+         "label": "铺垫",
+         "description": "埋下后面章节要用的东西。"
+        },
+        {
+         "value": "escalate",
+         "label": "升级",
+         "description": "抬高更早那条线索的赌注。"
+        },
+        {
+         "value": "turn",
+         "label": "转折",
+         "description": "改变局面或某条线索的方向。"
+        },
+        {
+         "value": "payoff",
+         "label": "兑现",
+         "description": "收回更早的铺垫。"
+        },
+        {
+         "value": "climax",
+         "label": "高潮",
+         "description": "全篇决定性的一章。"
+        }
+       ]
+      },
+      {
+       "key": "note",
+       "label": "路线备注",
+       "help": "路线对本章如何推进它那条线索的说明。由系统设置；规划只把它当作提示，因为之前的章节可能已经改变了局面。",
+       "input": "textarea",
+       "kind": "note",
+       "required": false,
+       "filled_by": "code",
+       "placeholder": "生成路线时设置"
+      },
+      {
        "key": "planned_from",
        "label": "规划依据",
        "help": "这条细纲所依据内容的指纹。由系统设置。如果之后这些内容变了，这条细纲就会被标为依据旧状态规划。",
