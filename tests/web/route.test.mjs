@@ -1,6 +1,7 @@
 import "./text-setup.mjs";
 // The route on the page: the gate, the request, picks landing as skeleton beats, the undo, and the whole call against the mock.
 import test from "node:test";
+import { chapterInfo } from "../../web/plan.js";
 import assert from "node:assert/strict";
 import { schema, readyProject } from "./helpers.mjs";
 import { story } from "./fixture.mjs";
@@ -223,4 +224,20 @@ test("a routed run completes against the mock: routed chapters are planned witho
   const plans = seen.filter((r) => r.call === "plan");
   assert.ok(plans.length >= 4 && plans.every((r) => !r.choose), "every chapter had a route role");
   assert.ok(p.outline.beats.every((b) => b.role && b.plan));
+});
+
+test("a skeleton beat cannot be written, and writing an earlier chapter again marks only planned later beats stale", async () => {
+  const { generateGate, commitRegenerated } = await import("../../web/generate.js");
+  const p = started();
+  p.outline.beats.push({ id: "b0000003", chapter: 3, cast: ["c0000001"], spotlight: "t1000001", pressure: "r0000001", aim: "", plan: "", role: "setup", note: "N." });
+  p.outline.beats.push({ id: "b0000004", chapter: 4, cast: ["c0000001"], spotlight: "t1000001", aim: "A.", plan: "P.", role: "turn", note: "N." });
+  const next = chapterInfo(p).next;
+  p.outline.beats.find((b) => b.chapter === next).plan = "";
+  assert.deepEqual(generateGate(schema, p), { ok: false, reason: "no_plan" });
+  const beat = p.outline.beats.find((b) => b.chapter === 1);
+  const chapter = p.chapters[0];
+  commitRegenerated(p, { chapter, events: p.summary_events.entries[0], shifts: [] });
+  assert.equal(p.outline.beats.find((b) => b.chapter === 3).stale, undefined, "a skeleton beat has no plan to go stale");
+  assert.equal(p.outline.beats.find((b) => b.chapter === 4).stale, true);
+  assert.ok(beat);
 });

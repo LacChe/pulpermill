@@ -189,6 +189,8 @@ The card describing what exists and what is true: overview, places, objects, pow
 
 | Term | Meaning |
 |---|---|
+| `route` call | The public operation that picks, for every remaining chapter, its tie, its rule or object, its role and a short note |
+| Route role | A chapter's part in the arc: setup, escalate, turn, payoff or climax |
 | `plan` call | The public operation that asks the model to propose the next beat |
 | Beat `plan` field | The scene-plan text returned as part of that beat |
 

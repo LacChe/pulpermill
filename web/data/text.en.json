@@ -343,7 +343,8 @@
       "beat_blocked": "The beat has problems that stop generation. Fix them first:",
       "changed": "The beat was removed while the model was writing, so there was nowhere to put the chapter. Plan it again and press the button again.",
       "cast_spotlight_pair": "Both characters of the spotlight tie have to be in the beat's cast.",
-      "other_chapter": "That result is for a different chapter than the one the project is on now, so it was not applied."
+      "other_chapter": "That result is for a different chapter than the one the project is on now, so it was not applied.",
+      "no_plan": "Plan the chapter first (the panel above)."
     },
     "stale": "This plan was made from older cards. Write the chapter anyway? (Cancel, then plan it again, to use the new state.)",
     "done": "Chapter {n} is written and saved.",
