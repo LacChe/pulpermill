@@ -1308,6 +1308,7 @@ test("every valid reply is read and every invalid one refused", () => {
       case "style_fit": return vectorsApi.readStyleFitReply(v.data);
       case "job": return vectorsApi.readJobReply(v.data);
       case "cancel": return vectorsApi.readCancelReply(v.data);
+      case "route": return vectorsApi.readRouteReply(v.data);
       case "plan": return vectorsApi.readPlanReply(v.data);
       case "generate": return vectorsApi.readGenerateReply(v.data);
       default: throw new Error(`no reader for ${v.call}`);
@@ -1315,7 +1316,7 @@ test("every valid reply is read and every invalid one refused", () => {
   };
   // The finish call (the end of the story) is the backend's so far: the page reads its reply from step 4 of plan 5.
   const replies = contractVectors.replies.filter((v) => v.call !== "finish");
-  assert.deepEqual([...new Set(replies.map((v) => v.call))].sort(), ["cancel", "fill", "generate", "job", "judge", "plan", "status", "style_fit"]);
+  assert.deepEqual([...new Set(replies.map((v) => v.call))].sort(), ["cancel", "fill", "generate", "job", "judge", "plan", "route", "status", "style_fit"]);
   for (const v of replies) {
     const result = read(v);
     // A failure the backend may send is read as a failure with its kind; any other reply is read when it is valid.
@@ -1332,7 +1333,7 @@ test("a busy status may name its stage as {name, index, of}; an idle one never h
   assert.deepEqual(vectorsApi.readStatus({ ok: true, state: "busy", stage: { name: "dreaming", index: 1 } }), { ok: true, state: "busy", stage: { name: "dreaming", index: 1, of: null } });
   assert.deepEqual(vectorsApi.readStatus({ ok: true, state: "idle", stage }), { ok: true, state: "idle" });
   assert.equal(vectorsApi.readStatus({ ok: true, state: "busy", stage: "write" }).error.kind, "bad_output");
-  assert.deepEqual(vectorsApi.STORY_CALLS, ["plan", "generate"]);
+  assert.deepEqual(vectorsApi.STORY_CALLS, ["route", "plan", "generate"]);
 });
 
 test("a chapter reply is tidied: text kept, events trimmed, the shifts read as they are", () => {

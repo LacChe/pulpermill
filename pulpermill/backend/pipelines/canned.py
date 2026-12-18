@@ -25,6 +25,15 @@ def style_fit(request, ctx):
     return {"ok": True, "fits": True, "message": ""}
 
 
+def route(request, ctx):
+    _think(ctx, ["route"])
+    tie = request.ties[0]["id"]
+    pressure = request.pressure_options[0].id if request.pressure_options else None
+    last = request.chapter_count
+    return {"ok": True, "picks": [{"chapter": n, "spotlight": tie, "pressure": pressure, "role": "payoff" if n == last else "setup",
+                                   "note": f"Canned note for chapter {n}."} for n in range(request.chapter, last + 1)]}
+
+
 def plan(request, ctx):
     _think(ctx, ["plan"])
     places = (request.world or {}).get("places") or []

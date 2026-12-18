@@ -553,7 +553,8 @@
     "events_happened": "Mock events of chapter {n}.",
     "events_changed": "Mock change.",
     "edge": "Mock edge after chapter {n}",
-    "style_fit": "This is a mock answer: the protagonist's personality is flagged, so the chosen voice may not suit them."
+    "style_fit": "This is a mock answer: the protagonist's personality is flagged, so the chosen voice may not suit them.",
+    "route_note": "Mock route note for chapter {n}."
   },
   "resume": {
     "collect": "Collect",

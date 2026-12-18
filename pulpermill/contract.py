@@ -178,6 +178,50 @@ class _StoryRequest(Envelope):
     pressure: PressureRule | PressureObject | None = None
 
 
+RouteRole = Literal["setup", "escalate", "turn", "payoff", "climax"]
+ROUTE_ROLES = ("setup", "escalate", "turn", "payoff", "climax")       # a chapter's part in the story's arc, in the order the route prompt lists them
+
+
+class RouteEntry(Strict):
+    """One chapter of the route as `plan` and `generate` are told it (a later addition, 2026-12-18): in words, never an id. `tie` is the two people
+    at its ends ("Orla Fennick and Pim Tallowby"), `pressure` the rule's statement or the object's name, or null for none."""
+    chapter: int = Field(ge=1)
+    tie: str
+    pressure: str | None = None
+    role: RouteRole
+    note: str = ""
+
+
+class RouteRequest(Envelope):
+    """Pick, for every chapter from `chapter` to `chapter_count`, the tie it is about, the rule or object it puts to work and its role in the arc
+    (a later addition, 2026-12-18). The story fields are those of `plan`, with every tie that may be a spotlight and every rule and object."""
+    call: Literal["route"]
+    chapter: int                            # the first chapter to route; the range is `chapter` to `chapter_count`
+    chapter_count: int
+    style: dict[str, Any]
+    setup: dict[str, Any]
+    protagonist: str                        # the protagonist's character id
+    cast: list[dict[str, Any]]              # every character, with ids: the beat's own cast is worked out afterwards, in code
+    world: dict[str, Any]
+    ties: list[dict[str, Any]]              # only the ties that can be a spotlight, with ids
+    holdings: list[dict[str, Any]]
+    earlier_beats: list[dict[str, Any]]     # chapters already written, in words, as in `plan`
+    earlier_events: list[dict[str, Any]]
+    pressure_options: list[PressureChoice] = Field(default_factory=list)       # every rule and object in words with ids; none when the world has neither
+    origin_history: bool = True
+
+    @model_validator(mode="after")
+    def _a_range_of_chapters_and_something_to_pick_from(self):
+        if not 1 <= self.chapter <= self.chapter_count:
+            raise ValueError("chapter must be from 1 to chapter_count")
+        if not self.ties:
+            raise ValueError("a route needs at least one tie to pick from")
+        ids = [o.id for o in self.pressure_options]
+        if len(ids) != len(set(ids)):
+            raise ValueError("pressure_options ids must be unique")
+        return self
+
+
 class PlanRequest(_StoryRequest):
     """Fill the beat's planner fields: where, when_time, aim and plan."""
     call: Literal["plan"]
@@ -196,6 +240,9 @@ class PlanRequest(_StoryRequest):
     # Pass the Setup's disruption to the planning prompts (select, brainstorm, plan) of chapters 2 and later, as origin history that the story
     # so far extends from (a later addition, 2026-11-07). On by default; `false` leaves the prompts as they were before it.
     origin_history: bool = True
+    # Where the story is going (a later addition, 2026-12-18): this chapter and the next few, from the route the page stored on the beats, in
+    # words. Empty or absent means no route, and the prompts are as they were before it.
+    route: list[RouteEntry] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _pressure_option_ids_are_unique(self):
@@ -217,6 +264,7 @@ class GenerateRequest(_StoryRequest):
     earlier_events: list[dict[str, Any]]
     previous_ending: str | None = None      # the end of the last chapter, or null for chapter 1
     beat: dict[str, Any]                    # the beat in words, not ids, including its aim and plan
+    next_route: RouteEntry | None = None    # what the next chapter is built on, from the route; null or absent for the last chapter and for a story with no route (2026-12-18)
 
 
 class FinishRequest(Envelope):
@@ -235,7 +283,7 @@ class FinishRequest(Envelope):
         return self
 
 
-Request = Annotated[Union[StatusRequest, JobRequest, CancelRequest, FillRequest, JudgeRequest, StyleFitRequest, PlanRequest,
+Request = Annotated[Union[StatusRequest, JobRequest, CancelRequest, FillRequest, JudgeRequest, StyleFitRequest, RouteRequest, PlanRequest,
                           GenerateRequest, FinishRequest], Field(discriminator="call")]
 _request = TypeAdapter(Request)
 
@@ -331,6 +379,21 @@ class StyleFitReply(Strict):
     ok: Literal[True]
     fits: bool
     message: str = ""                       # when it does not fit: what to look at, in the writer's language
+
+
+class RoutePick(Strict):
+    """One chapter's pick: ids from the request, never from the model (2026-12-18)."""
+    chapter: int = Field(ge=1)
+    spotlight: str = Field(min_length=1)    # a tie id of the request
+    pressure: str | None = None             # the id of one of the request's `pressure_options`, or null when the world has none
+    role: RouteRole
+    note: str = ""                          # about 200 characters on how the chapter carries its thread
+
+
+class RouteReply(Strict):
+    """One pick for each chapter from the request's `chapter` to its `chapter_count`, in order."""
+    ok: Literal[True]
+    picks: list[RoutePick] = Field(min_length=1)
 
 
 class Picked(Strict):
@@ -432,7 +495,7 @@ class FinishReply(Strict):
 
 REPLIES: dict[str, type[Strict]] = {
     "status": StatusReply, "job": JobReply, "cancel": CancelReply, "fill": FillReply, "judge": JudgeReply, "style_fit": StyleFitReply,
-    "plan": PlanReply, "generate": GenerateReply, "finish": FinishReply,
+    "route": RouteReply, "plan": PlanReply, "generate": GenerateReply, "finish": FinishReply,
 }
 _error = TypeAdapter(ErrorReply)
 

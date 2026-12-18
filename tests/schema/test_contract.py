@@ -10,7 +10,7 @@ from helpers import REPO, CARDS, card
 from pulpermill import contract
 from pulpermill.contract import (
     BackendErrorKind, FillableCard, UserCard, HTTP_STATUS, PAGE_ERROR_KINDS, parse_request, parse_reply, error_reply,
-    FillRequest, JobRequest, CancelRequest, JudgeRequest, StatusRequest, StyleFitRequest, ErrorReply, PlanRequest, GenerateRequest, FinishRequest, FinishReply,
+    FillRequest, JobRequest, CancelRequest, JudgeRequest, StatusRequest, StyleFitRequest, ErrorReply, PlanRequest, GenerateRequest, FinishRequest, FinishReply, RouteRequest, RouteReply, RoutePick, RouteEntry,
     ListOp, ShiftOut, Progress, StatusReply, JobReply, PlanReply, GenerateReply, EventsOut,
 )
 from pulpermill.schema.project import UserCard as ProjectUserCard, SCHEMA_VERSION
@@ -18,7 +18,8 @@ from pulpermill.schema.shifts import validate_patch, SHIFT_CARDS
 from pulpermill.schema.outline import Beat
 from pulpermill.schema.entanglements import Entanglements
 
-STORY_CALLS = ("plan", "generate")
+STORY_CALLS = ("route", "plan", "generate")
+PRESSURE_CALLS = ("plan", "generate")         # the story calls that carry a spotlight pressure: a route picks its own
 REMOVED_NAMES = ["goal", "story_goal", "goal_plan", "earlier_goals", "legal_shifts", "open_plants", "available_reveals", "use_counts", "standing",
                  "offstage", "latest_shifts", "Shift", "GoalChange", "Change", "NewKnowledge", "shown", "thinking", "STAGES", "end_story"]
 
@@ -43,7 +44,7 @@ def test_every_request_example_is_accepted_or_refused_as_marked():
 
 def test_requests_parse_into_the_model_of_their_call():
     wanted = {"status": StatusRequest, "job": JobRequest, "cancel": CancelRequest, "fill": FillRequest, "judge": JudgeRequest, "style_fit": StyleFitRequest,
-              "plan": PlanRequest, "generate": GenerateRequest, "finish": FinishRequest}
+              "route": RouteRequest, "plan": PlanRequest, "generate": GenerateRequest, "finish": FinishRequest}
     seen = set()
     for case in VECTORS["requests"]:
         if case["valid"]:
@@ -163,6 +164,9 @@ HAND_WRITTEN = {
     "a plan request that lets the planner choose, with no options",
     "a generate request carries the spotlight tie's earlier edges, oldest first",
     "a generate request from a page that does not send the edge trail is still valid",
+    "a route request with no options is for a world with no rule or object",
+    "a plan request carries where the story is going: this chapter and the next few, in words",
+    "a generate request carries what the next chapter is built on",
 }
 
 
@@ -179,9 +183,12 @@ def test_the_story_requests_the_page_builds_are_golden_and_the_others_keep_their
 
 def test_the_story_requests_carry_the_fields_the_spec_lists():
     plan = {"call", "schema_version", "language", "job_id", "project", "tag", "chapter", "chapter_count", "style", "setup", "protagonist", "cast", "world", "ties",
-            "holdings", "spotlight", "spotlight_edges", "pressure", "earlier_beats", "earlier_events", "retry", "choose", "pressure_options", "pressure_used", "origin_history"}
+            "holdings", "spotlight", "spotlight_edges", "pressure", "earlier_beats", "earlier_events", "retry", "choose", "pressure_options", "pressure_used", "origin_history", "route"}
     generate = {"call", "schema_version", "language", "job_id", "project", "tag", "chapter", "chapter_count", "style", "setup", "protagonist", "cast", "world", "ties",
-                "holdings", "earlier_events", "previous_ending", "beat", "spotlight_edges", "pressure"}
+                "holdings", "earlier_events", "previous_ending", "beat", "spotlight_edges", "pressure", "next_route"}
+    route = {"call", "schema_version", "language", "job_id", "project", "tag", "chapter", "chapter_count", "style", "setup", "protagonist", "cast", "world",
+             "ties", "holdings", "earlier_beats", "earlier_events", "pressure_options", "origin_history"}
+    assert set(RouteRequest.model_fields) == route
     assert set(PlanRequest.model_fields) == plan
     assert set(GenerateRequest.model_fields) == generate
     assert set(contract.PlanRetry.model_fields) == {"beat", "problems"}
@@ -189,6 +196,9 @@ def test_the_story_requests_carry_the_fields_the_spec_lists():
 
 def test_the_story_replies_carry_the_fields_the_spec_lists():
     assert set(PlanReply.model_fields) == {"ok", "beat", "picked", "outcome"}
+    assert set(RouteReply.model_fields) == {"ok", "picks"}
+    assert set(RoutePick.model_fields) == {"chapter", "spotlight", "pressure", "role", "note"}
+    assert set(RouteEntry.model_fields) == {"chapter", "tie", "pressure", "role", "note"}
     assert set(GenerateReply.model_fields) == {"ok", "chapter_text", "events", "shifts"}
     assert set(EventsOut.model_fields) == {"happened", "changed"}
     assert set(ShiftOut.model_fields) == {"card", "target", "patch"}
@@ -335,7 +345,7 @@ def a_valid_story_request(call):
     return copy.deepcopy(case["data"])
 
 
-@pytest.mark.parametrize("call", STORY_CALLS)
+@pytest.mark.parametrize("call", PRESSURE_CALLS)
 def test_a_story_request_without_a_pressure_is_valid_and_has_none(call):
     data = a_valid_story_request(call)
     data.pop("pressure", None)
@@ -344,7 +354,7 @@ def test_a_story_request_without_a_pressure_is_valid_and_has_none(call):
     assert parse_request(data).pressure is None
 
 
-@pytest.mark.parametrize("call", STORY_CALLS)
+@pytest.mark.parametrize("call", PRESSURE_CALLS)
 @pytest.mark.parametrize("pressure", [PRESSURE_RULE, PRESSURE_OBJECT])
 def test_a_story_request_may_carry_one_rule_or_object_in_words(call, pressure):
     data = a_valid_story_request(call)
@@ -352,7 +362,7 @@ def test_a_story_request_may_carry_one_rule_or_object_in_words(call, pressure):
     assert parse_request(data).pressure.model_dump() == pressure
 
 
-@pytest.mark.parametrize("call", STORY_CALLS)
+@pytest.mark.parametrize("call", PRESSURE_CALLS)
 @pytest.mark.parametrize("bad", [
     {**PRESSURE_RULE, "id": "r0000001"},                                   # an extra key, such as an id
     {**PRESSURE_OBJECT, "extra": "x"},

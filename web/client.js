@@ -73,7 +73,7 @@ export function blockedByPage(setting, pageProtocol) {
 // tests/schema/test_contract.py reads this table and wants a number after each call's name.
 export const DEFAULT_TIMEOUTS = {
   status: 5000, fill: 1200000, judge: 1200000, style_fit: 1200000,
-  plan: 1200000, generate: 1200000,
+  route: 1200000, plan: 1200000, generate: 1200000,
 };
 
 // The fallback when the body is not an answer. It agrees with HTTP_STATUS in pulpermill/contract.py.

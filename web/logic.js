@@ -750,6 +750,10 @@ export function flagsUsed(card) {
 //   style_fit  Does the protagonist's personality allow the chosen person, tense and voice? Request {style,
 //              protagonist}. Reply {ok, fits, message}.
 //
+//   route      Pick, for every chapter from `chapter` to `chapter_count`, the tie it is about, the rule or object it puts to work and its role
+//              in the story's arc. Request {chapter, chapter_count, style, setup, protagonist, cast, world, ties, holdings, earlier_beats,
+//              earlier_events, pressure_options, origin_history?}. Reply {ok, picks: [{chapter, spotlight, pressure, role, note}]}, ids as sent.
+//
 //   plan       Fill the beat's planner fields (where, when_time, aim, plan) for the spotlight tie. Request {chapter,
 //              chapter_count, style, setup, protagonist, cast, world, ties, holdings, spotlight, earlier_beats,
 //              earlier_events, retry?, choose?, pressure_options?}. Reply {ok, beat, picked?}. The beat is by field key, links
@@ -805,7 +809,7 @@ export function limitInWords(limit) {
 export const ERROR_KINDS = ["busy", "bad_request", "bad_output", "too_long", "stopped", "server", "unauthorized", "unreachable", "timeout"];
 
 // The calls that take long enough to show progress for. A busy backend may name the stage it is in (see readStage).
-export const STORY_CALLS = ["plan", "generate"];
+export const STORY_CALLS = ["route", "plan", "generate"];
 
 export function envelope(schema, project, call) {
   return { call, schema_version: schema.schema_version, language: project.output_language || schema.lang };
@@ -1168,6 +1172,29 @@ export function readPlanReply(reply) {
   if (!isText(picked.spotlight) || !picked.spotlight) return bad("the plan's choice names no tie.");
   if (picked.pressure !== undefined && picked.pressure !== null && (!isText(picked.pressure) || !picked.pressure)) return bad("the plan's pressure is not an id.");
   return { ok: true, beat: checked.beat, picked: { spotlight: picked.spotlight, pressure: picked.pressure ?? null }, ...ending };
+}
+
+// What a chapter may be for in the story's arc, in the order the route lists them (the contract's ROUTE_ROLES).
+export const ROUTE_ROLES = ["setup", "escalate", "turn", "payoff", "climax"];
+
+// The route's reply: one pick for each chapter, {chapter, spotlight, pressure, role, note}, the ids as the request sent them.
+// landRoute (route.js) checks them against the project and the range.
+export function readRouteReply(reply) {
+  const checked = readReply(reply);
+  if (!checked.ok) return checked;
+  if (!onlyKeys(checked, ["ok", "picks"])) return bad("the route has a field nobody knows.");
+  if (!Array.isArray(checked.picks) || !checked.picks.length) return bad("the route has no picks.");
+  const picks = [];
+  for (const pick of checked.picks) {
+    if (!isObject(pick) || !onlyKeys(pick, ["chapter", "spotlight", "pressure", "role", "note"])) return bad("a pick of the route is not an object of chapter, spotlight, pressure, role and note.");
+    if (!Number.isInteger(pick.chapter) || pick.chapter < 1) return bad("a pick of the route names no chapter.");
+    if (!isText(pick.spotlight) || !pick.spotlight) return bad("a pick of the route names no tie.");
+    if (pick.pressure !== undefined && pick.pressure !== null && (!isText(pick.pressure) || !pick.pressure)) return bad("a pick's pressure is not an id.");
+    if (!ROUTE_ROLES.includes(pick.role)) return bad("a pick of the route has a role nobody knows.");
+    if (pick.note !== undefined && !isText(pick.note)) return bad("a pick's note is not text.");
+    picks.push({ chapter: pick.chapter, spotlight: pick.spotlight, pressure: pick.pressure ?? null, role: pick.role, note: (pick.note ?? "").trim() });
+  }
+  return { ok: true, picks };
 }
 
 // One operation on a list field, as the contract's ListOp says: add names no id and has values, replace names an id and has

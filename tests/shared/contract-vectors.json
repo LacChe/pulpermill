@@ -447,6 +447,1338 @@
       }
     },
     {
+      "name": "a route request picks the tie, the pressure and the role of each chapter from this one to the last",
+      "golden": "route",
+      "valid": true,
+      "data": {
+        "call": "route",
+        "chapter": 2,
+        "schema_version": 4,
+        "language": "en",
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": [
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          },
+          {
+            "id": "o0000001",
+            "kind": "object",
+            "name": "The ledger",
+            "description": "Green cloth cover.",
+            "significance": "Names who owes the board."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route request with no options is for a world with no rule or object",
+      "golden": false,
+      "valid": true,
+      "data": {
+        "call": "route",
+        "chapter": 2,
+        "schema_version": 4,
+        "language": "en",
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": []
+      }
+    },
+    {
+      "name": "a route for a chapter after the last",
+      "valid": false,
+      "data": {
+        "call": "route",
+        "chapter": 9,
+        "schema_version": 4,
+        "language": "en",
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": [
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          },
+          {
+            "id": "o0000001",
+            "kind": "object",
+            "name": "The ledger",
+            "description": "Green cloth cover.",
+            "significance": "Names who owes the board."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route for chapter 0",
+      "valid": false,
+      "data": {
+        "call": "route",
+        "chapter": 0,
+        "schema_version": 4,
+        "language": "en",
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": [
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          },
+          {
+            "id": "o0000001",
+            "kind": "object",
+            "name": "The ledger",
+            "description": "Green cloth cover.",
+            "significance": "Names who owes the board."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route with no ties to pick from",
+      "valid": false,
+      "data": {
+        "call": "route",
+        "chapter": 2,
+        "schema_version": 4,
+        "language": "en",
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": [
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          },
+          {
+            "id": "o0000001",
+            "kind": "object",
+            "name": "The ledger",
+            "description": "Green cloth cover.",
+            "significance": "Names who owes the board."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route whose options share an id",
+      "valid": false,
+      "data": {
+        "call": "route",
+        "chapter": 2,
+        "schema_version": 4,
+        "language": "en",
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": [
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          },
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route with no chapter count",
+      "valid": false,
+      "data": {
+        "call": "route",
+        "chapter": 2,
+        "schema_version": 4,
+        "language": "en",
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": [
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          },
+          {
+            "id": "o0000001",
+            "kind": "object",
+            "name": "The ledger",
+            "description": "Green cloth cover.",
+            "significance": "Names who owes the board."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route that carries a spotlight (a plan field)",
+      "valid": false,
+      "data": {
+        "call": "route",
+        "chapter": 2,
+        "schema_version": 4,
+        "language": "en",
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "pressure_options": [
+          {
+            "id": "r0000001",
+            "kind": "rule",
+            "statement": "Debts are written, never spoken.",
+            "cost": "A spoken debt is void.",
+            "when_broken": "The board is shamed."
+          },
+          {
+            "id": "o0000001",
+            "kind": "object",
+            "name": "The ledger",
+            "description": "Green cloth cover.",
+            "significance": "Names who owes the board."
+          }
+        ],
+        "spotlight": "t1000001"
+      }
+    },
+    {
       "name": "a plan request",
       "golden": "plan",
       "valid": true,
@@ -1706,6 +3038,510 @@
             "name": "The ledger",
             "description": "Green cloth cover.",
             "significance": "Names who owes the board."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a plan request carries where the story is going: this chapter and the next few, in words",
+      "golden": false,
+      "valid": true,
+      "data": {
+        "call": "plan",
+        "schema_version": 4,
+        "language": "en",
+        "chapter": 2,
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "spotlight": "t1000001",
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "retry": null,
+        "route": [
+          {
+            "chapter": 2,
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken.",
+            "role": "setup",
+            "note": "The debt Marit names in chapter 2 comes due."
+          },
+          {
+            "chapter": 3,
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken.",
+            "role": "escalate",
+            "note": "The debt Marit names in chapter 2 comes due."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a plan whose route has a role nobody knows",
+      "valid": false,
+      "data": {
+        "call": "plan",
+        "schema_version": 4,
+        "language": "en",
+        "chapter": 2,
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "spotlight": "t1000001",
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "retry": null,
+        "route": [
+          {
+            "chapter": 3,
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken.",
+            "role": "finale",
+            "note": "The debt Marit names in chapter 2 comes due."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a plan whose route entry carries an id field",
+      "valid": false,
+      "data": {
+        "call": "plan",
+        "schema_version": 4,
+        "language": "en",
+        "chapter": 2,
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": "",
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "spotlight": "t1000001",
+        "earlier_beats": [
+          {
+            "chapter": 1,
+            "where": "The Quay",
+            "when": "Morning",
+            "aim": "Suvi wants to learn who took the ledger.",
+            "plan": "She asks around the quay.",
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken."
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "retry": null,
+        "route": [
+          {
+            "chapter": 3,
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken.",
+            "role": "escalate",
+            "note": "The debt Marit names in chapter 2 comes due.",
+            "id": "t1000001"
           }
         ]
       }
@@ -4589,6 +6425,321 @@
           "spotlight": "t1000001"
         },
         "spotlight_edges": []
+      }
+    },
+    {
+      "name": "a generate request carries what the next chapter is built on",
+      "golden": false,
+      "valid": true,
+      "data": {
+        "call": "generate",
+        "schema_version": 4,
+        "language": "en",
+        "chapter": 2,
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "previous_ending": "She closed the door on the quay and did not look back.",
+        "beat": {
+          "where": "The Archive",
+          "when_time": "Dusk, the second day",
+          "aim": "Suvi wants the ledger out before the board counts.",
+          "plan": "Suvi hides the ledger in the quay stores. Marit arrives and asks her to come home. Suvi must choose which to protect first.",
+          "spotlight": "t1000001"
+        },
+        "spotlight_edges": [],
+        "next_route": {
+          "chapter": 3,
+          "tie": "Suvi and Marit",
+          "pressure": "Debts are written, never spoken.",
+          "role": "escalate",
+          "note": "The debt Marit names in chapter 2 comes due."
+        }
+      }
+    },
+    {
+      "name": "a generate whose next route is a list",
+      "valid": false,
+      "data": {
+        "call": "generate",
+        "schema_version": 4,
+        "language": "en",
+        "chapter": 2,
+        "chapter_count": 8,
+        "style": {
+          "person": "first",
+          "tense": "past"
+        },
+        "setup": {
+          "chapter_count": 8
+        },
+        "protagonist": "c0000001",
+        "cast": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "world": {
+          "name": "The Salt Coast",
+          "era_and_technology": "Lamps and ledgers.",
+          "everyday_life": "Tides set the day.",
+          "history": "",
+          "places": [
+            {
+              "id": "p0000001",
+              "name": "The Archive",
+              "description": "Damp stone.",
+              "effect": "People whisper."
+            },
+            {
+              "id": "p0000002",
+              "name": "The Quay",
+              "description": "Salt and rope.",
+              "effect": "Nothing stays secret."
+            }
+          ],
+          "objects": [
+            {
+              "id": "o0000001",
+              "name": "The ledger",
+              "description": "Green cloth cover.",
+              "significance": "Names who owes the board."
+            }
+          ],
+          "powers": [
+            {
+              "id": "g0000001",
+              "name": "The Board",
+              "nature": "Harbour council.",
+              "hold": "It sets the tolls.",
+              "felt": "Everyone pays."
+            }
+          ],
+          "rules": [
+            {
+              "id": "r0000001",
+              "statement": "Debts are written, never spoken.",
+              "cost": "A spoken debt is void.",
+              "when_broken": "The board is shamed."
+            }
+          ],
+          "terms": [
+            {
+              "id": "t0000001",
+              "term": "toll",
+              "meaning": "the harbour fee"
+            }
+          ]
+        },
+        "ties": [
+          {
+            "id": "t1000001",
+            "tie_from": "c0000002",
+            "tie_to": "c0000001",
+            "bond": "mother",
+            "edge": "to bring her daughter home"
+          },
+          {
+            "id": "t1000002",
+            "tie_from": "c0000001",
+            "tie_to": "g0000001",
+            "bond": "clerk of",
+            "edge": "to keep the board from finding the ledger gone"
+          }
+        ],
+        "holdings": [
+          {
+            "id": "h1000001",
+            "holdee": "o0000001",
+            "held_by": "g0000001"
+          }
+        ],
+        "earlier_events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ],
+        "previous_ending": "She closed the door on the quay and did not look back.",
+        "beat": {
+          "where": "The Archive",
+          "when_time": "Dusk, the second day",
+          "aim": "Suvi wants the ledger out before the board counts.",
+          "plan": "Suvi hides the ledger in the quay stores. Marit arrives and asks her to come home. Suvi must choose which to protect first.",
+          "spotlight": "t1000001"
+        },
+        "spotlight_edges": [],
+        "next_route": [
+          {
+            "chapter": 3,
+            "tie": "Suvi and Marit",
+            "pressure": "Debts are written, never spoken.",
+            "role": "escalate",
+            "note": "The debt Marit names in chapter 2 comes due."
+          }
+        ]
       }
     },
     {
@@ -8112,6 +10263,89 @@
       "data": {
         "ok": true,
         "state": "stopped"
+      }
+    },
+    {
+      "name": "a route",
+      "call": "route",
+      "valid": true,
+      "data": {
+        "ok": true,
+        "picks": [
+          {
+            "chapter": 2,
+            "spotlight": "t1000001",
+            "pressure": "r0000001",
+            "role": "setup",
+            "note": "Marit names a debt aloud."
+          },
+          {
+            "chapter": 3,
+            "spotlight": "t1000001",
+            "pressure": null,
+            "role": "payoff",
+            "note": "Marit names a debt aloud."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route with no picks",
+      "call": "route",
+      "valid": false,
+      "data": {
+        "ok": true,
+        "picks": []
+      }
+    },
+    {
+      "name": "a route pick with a role nobody knows",
+      "call": "route",
+      "valid": false,
+      "data": {
+        "ok": true,
+        "picks": [
+          {
+            "chapter": 2,
+            "spotlight": "t1000001",
+            "pressure": "r0000001",
+            "role": "finale",
+            "note": "Marit names a debt aloud."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route pick with no tie",
+      "call": "route",
+      "valid": false,
+      "data": {
+        "ok": true,
+        "picks": [
+          {
+            "chapter": 2,
+            "pressure": "r0000001",
+            "role": "setup",
+            "note": "Marit names a debt aloud."
+          }
+        ]
+      }
+    },
+    {
+      "name": "a route pick with chapter 0",
+      "call": "route",
+      "valid": false,
+      "data": {
+        "ok": true,
+        "picks": [
+          {
+            "chapter": 0,
+            "spotlight": "t1000001",
+            "pressure": "r0000001",
+            "role": "setup",
+            "note": "Marit names a debt aloud."
+          }
+        ]
       }
     },
     {

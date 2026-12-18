@@ -131,6 +131,14 @@ def _style_fit(draft: dict, handles: Handles) -> dict:
     return {"fits": fits, "message": "" if fits else _s(draft.get("message"))}
 
 
+def _route(draft: dict, handles: Handles) -> dict:
+    """One pick per chapter. The ids are already the request's own (the flow turned the model's numbers into them)."""
+    picks = draft.get("picks")
+    if not isinstance(picks, list) or not picks:
+        raise Unresolved("a route has at least one pick")
+    return {"picks": [_object(p, "a pick") for p in picks]}
+
+
 def _plan(draft: dict, handles: Handles) -> dict:
     out = {"beat": _object(draft.get("beat"), "the beat")}
     if draft.get("picked"):        # only a flow that was asked to choose leaves one (the mill's plan flow, when the select step ran and its idea held)
@@ -151,7 +159,7 @@ def _finish(draft: dict, handles: Handles) -> dict:
     return {"shifts": finish_shifts(draft.get("shifts") or [], handles)}
 
 
-_CALLS = {"fill": _fill, "judge": _judge, "style_fit": _style_fit, "plan": _plan, "generate": _generate, "finish": _finish}
+_CALLS = {"fill": _fill, "judge": _judge, "style_fit": _style_fit, "route": _route, "plan": _plan, "generate": _generate, "finish": _finish}
 
 
 def reply(call: str, draft: dict, handles: Handles) -> dict:
