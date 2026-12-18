@@ -148,7 +148,8 @@ test("the welcome guide names the two phases and no longer mentions anything rem
 
 // ---- Removed ideas ------------------------------------------------------------------------------------------
 
-const REMOVED = /knowledge|offstage|reveal|plant|payoff|goal|stakes|usage/i;
+// "payoff" is back, as one of the route's roles (a chapter that collects on earlier setups): the old payoff and plant bookkeeping is still gone.
+const REMOVED = /knowledge|offstage|reveal|plant|goal|stakes|usage/i;
 
 test("no panel, style or page text refers to a removed idea (comments excepted)", () => {
   const found = [];

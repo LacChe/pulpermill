@@ -92,3 +92,6 @@ shifts_format: "Write every new edge and bond in {language}; the keys, the card 
 shifts_problems:
   edge_not_moved: "Add an entanglements entry whose ties list replaces the edge of {handle} ({tie_from} toward {tie_to}) with its new state, different from {edge}."
   edge_not_moved_any: "Add an entanglements entry whose ties list replaces the edge of the tie the chapter was about with its new state, different from its old edge."
+# Story route (2026-12-18): only when the request carries `next_route`.
+craft_next: "The next chapter is about {tie}{pressure}. Leave something it can pick up when this chapter ends; do not start that chapter here."
+craft_next_pressure: ", and it puts this to work: {pressure}"

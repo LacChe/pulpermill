@@ -36,6 +36,8 @@ class Beat(Item):
     aim: str = spec("text", None, "note", filled_by="planner")                 # what the protagonist is after in this chapter; it and the spotlight tie must collide
     plan: str = spec("textarea", None, "note", filled_by="planner")            # the planner's plan text; the writer sees it
     outcome: Literal["reached", "lost", "gave_up"] | None = spec("select", None, "note", required=False, filled_by="code")      # how the chapter is planned to end, from the idea the plan built on; the events step is told it
+    role: Literal["setup", "escalate", "turn", "payoff", "climax"] | None = spec("select", None, "note", required=False, filled_by="code")      # what the route made this chapter for in the story's arc; a beat the route did not make has none. Run all plans a beat that has one without choosing its tie and pressure again
+    note: str | None = spec("textarea", None, "note", required=False, filled_by="code")      # how the route says this chapter carries its thread, about 200 characters; a hint the plan prompt shows, never a rule
     planned_from: str | None = spec("text", None, "note", required=False, filled_by="code")   # hash of what this beat was planned from (P5a redefines what is hashed)
 
 

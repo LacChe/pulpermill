@@ -26,6 +26,7 @@ flowchart LR
 | `fill` | Turn user material into card content | Proposed card values |
 | `judge` | Evaluate content against model-dependent rules | Rule judgments and issues |
 | `style_fit` | Evaluate the protagonist/style combination | Style-fit judgment |
+| `route` | Decide, once, which tie and which rule or object each remaining chapter is built on, and its role | One pick per chapter |
 | `plan` | Propose the next chapter beat | Structured beat |
 | `generate` | Write a chapter and extract its consequences | Chapter text, event summary, and shifts |
 | `finish` | Provide the registered finishing operation | Finishing-related structured result |
@@ -104,6 +105,12 @@ The result provides the style-fit judgment used by the story-start flow.
 ### Project effect
 
 The result helps the browser decide whether the story-start gate can proceed. It does not rewrite the style or protagonist.
+
+## `route`
+
+`route` looks at the whole remaining story at once. For every chapter from the first unplanned one to the last it picks the tie (the spotlight) and the rule or object (the pressure) the chapter is built on, a role (`setup`, `escalate`, `turn`, `payoff` or `climax`) and a note of about 200 characters. The model answers by number from numbered lists; the browser maps the numbers back to ids. The reply must cover every chapter in order, and the last chapter must be a `payoff` or `climax`.
+
+The browser lands the picks as skeleton beats (tie, pressure, role, note; no aim or plan). Chapters that already have a plan are left alone. Later `plan` requests carry this chapter and the next three as `route`, and `generate` carries the next chapter as `next_route`. With no route, those prompts are unchanged.
 
 ## `plan`
 

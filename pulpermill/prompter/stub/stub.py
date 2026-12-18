@@ -30,7 +30,7 @@ class StubPrompter(Prompter):
     def flow(self, call: str, request: dict, kit: Any) -> Flow:
         if call not in CALLS:
             raise ValueError(f"the stub prompter has no flow for {call!r}")
-        return {"fill": _Fill, "judge": _Judge, "style_fit": _StyleFit, "plan": _Plan, "generate": _Generate, "finish": _Finish}[call](request, kit)
+        return {"fill": _Fill, "judge": _Judge, "style_fit": _StyleFit, "route": _Route, "plan": _Plan, "generate": _Generate, "finish": _Finish}[call](request, kit)
 
 
 class _Base(Flow):
@@ -71,6 +71,33 @@ class _StyleFit(_Base):
 
     def script(self):
         return [json.dumps({"fits": True, "message": ""})]
+
+
+class _Route(_Base):
+    """One step: a pick for each chapter, by number from the request's lists, as the real flow asks for them."""
+
+    def _range(self) -> range:
+        return range(int(self.request["chapter"]), int(self.request["chapter_count"]) + 1)
+
+    def _step(self) -> Step:
+        g = self.kit.grammar
+        pick = g.obj({"tie": {"type": "integer"}, "pressure": {"type": "integer"}, "role": {"type": "string"}, "note": g.text()})
+        return Step("route", lambda f: _prompt("route", self.request, f), "json", 1500, g.obj({"picks": {"type": "array", "items": pick}}), _is_object, "structured", False)
+
+    def next(self, results):
+        return None if results else self._step()
+
+    def reply(self, results):
+        ties, options = self.request["ties"], self.request.get("pressure_options") or []
+        out = []
+        for n, pick in zip(self._range(), results[0]["picks"]):
+            out.append({"chapter": n, "spotlight": ties[(pick["tie"] - 1) % len(ties)]["id"],
+                        "pressure": options[(pick["pressure"] - 1) % len(options)]["id"] if options else None, "role": pick["role"], "note": pick["note"]})
+        return {"picks": out}
+
+    def script(self):
+        last = int(self.request["chapter_count"])
+        return [json.dumps({"picks": [{"tie": 1, "pressure": 1, "role": "payoff" if n == last else "setup", "note": f"Stub note for chapter {n}."} for n in self._range()]})]
 
 
 class _Plan(_Base):

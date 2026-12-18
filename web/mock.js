@@ -1,5 +1,5 @@
 // A stand-in for the backend, so the page can be built, tested and shown on GitHub Pages with no model running.
-// It answers the same calls the real backend will (fill, judge, style_fit, plan, generate, status) (see "The backend contract" in logic.js) in the same shapes,
+// It answers the same calls the real backend will (fill, judge, style_fit, route, plan, generate, status) (see "The backend contract" in logic.js) in the same shapes,
 // so the page cannot tell the difference. It writes no story: its answers are plain samples that are valid for the
 // schema, which is enough to see every state the page has to handle.
 //
@@ -128,6 +128,20 @@ export function createMock(schema, options = {}) {
     return { ok: true, beat, picked };
   };
 
+  // One pick for each chapter of the range: the ties and the rules and objects in turn, the last chapter a payoff.
+  const route = (request) => {
+    const ties = request.ties ?? [], options = request.pressure_options ?? [];
+    const roles = ["setup", "escalate", "turn"];
+    const picks = [];
+    for (let chapter = request.chapter; chapter <= request.chapter_count; chapter++) {
+      picks.push({
+        chapter, spotlight: ties[(chapter - 1) % ties.length].id, pressure: options.length ? options[(chapter - 1) % options.length].id : null,
+        role: chapter === request.chapter_count ? "payoff" : roles[(chapter - 1) % roles.length], note: msg("mock.route_note", { n: chapter }),
+      });
+    }
+    return { ok: true, picks };
+  };
+
   const generate = (request) => {
     const beat = request.beat ?? {};
     const tie = (request.ties ?? []).find((t) => t.id === beat.spotlight) ?? (request.ties ?? [])[0];
@@ -168,11 +182,12 @@ export function createMock(schema, options = {}) {
   // What a bad output looks like for each call: the envelope is fine, the content is not.
   const garbled = (call) => (call === "fill" ? { ok: true, values: ["not", "a", "card"] }
     : call === "judge" ? { ok: true, results: "none" }
+    : call === "route" ? { ok: true, picks: "none" }
     : call === "plan" ? { ok: true, beat: "not a beat" }
     : call === "generate" ? { ok: true, chapter_text: "", events: {}, shifts: [] } : { ok: true, fits: "maybe" });
 
   // The stages a story call goes through, so status can say where it is: {name, index, of}. Each takes an equal share of the delay.
-  const STAGES_OF = { plan: ["brainstorm", "plan"], generate: ["write", "events", "shifts"] };
+  const STAGES_OF = { route: ["route"], plan: ["brainstorm", "plan"], generate: ["write", "events", "shifts"] };
   async function through(call, signal) {
     const list = STAGES_OF[call] ?? [];
     if (!list.length) return wait(delay, signal);
@@ -198,6 +213,7 @@ export function createMock(schema, options = {}) {
         case "fill": return fill(request, nth);
         case "judge": return judge(request);
         case "style_fit": return styleFit(request);
+        case "route": return route(request);
         case "plan": return plan(request);
         case "generate": return generate(request);
         default: return failure("bad_request", `The mock does not know the call ${request?.call}.`);

@@ -71,7 +71,7 @@ export function createRunAll(hooks) {
         run.phase = "plan";
         tell();
         const beat = n === first && firstBeat ? firstBeat : existing ?? newBeat(schema, project, n);
-        const planned = await step(planChapter(client, schema, project, beat));
+        const planned = await step(planChapter(client, schema, project, beat, { choose: !beat.role }));
         if (hooks.getProject() !== project) return gone;
         if (planned.reason || !planned.ok) return end(n, "plan", planned, PLAN.reasons);
         commitPlan(project, planned.beat);

@@ -66,7 +66,7 @@ test("index.html: only the connection fields lock as areas; Check and Stop and t
 test("every button that starts a model call is marked, and no other button is", () => {
   const marked = {
     "render.js": 2,          // Fill, and Validate (which asks the model about its rules)
-    "planpanel.js": 2,       // plan a chapter, and run all
+    "planpanel.js": 4,       // route the story, route then run all, plan a chapter, and run all
     "generatepanel.js": 1,   // write the next chapter
     "chapterpanel.js": 1,    // write a chapter again
     "story.js": 1,           // begin the story (the model checks the voice against the protagonist)

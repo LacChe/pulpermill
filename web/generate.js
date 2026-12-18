@@ -12,7 +12,7 @@ import { watch } from "./undo.js";
 import { msg, joinList } from "./text.js";
 import {
   chapterInfo, beatForChapter, beatBlockers, castProblem, planIsStale, planInputsHash, scene, beatInWords, eventsInWords, chapterOfBeat, spotlightEdges,
-  pressureOf, pressureInWords,
+  pressureOf, pressureInWords, routeEntries,
 } from "./plan.js";
 
 export const PREVIOUS_ENDING_CHARS = 1500;   // how much of the last chapter's end the model is shown
@@ -24,7 +24,7 @@ const CHAPTER_PARTS = ["chapters", "summary_events", "shifts"];
 
 // ---- Can a chapter be written? ----------------------------------------------------------
 
-// {ok, chapter, beat, stale} or {ok: false, reason, ...}. Reasons: not_started, done, no_beat, cast_<why>, beat_blocked (with
+// {ok, chapter, beat, stale} or {ok: false, reason, ...}. Reasons: not_started, done, no_beat, no_plan, cast_<why>, beat_blocked (with
 // `problems`). A plan made from inputs that have changed is `stale`: it warns, it never blocks.
 export function generateGate(schema, project) {
   if (!storyStarted(project)) return { ok: false, reason: "not_started" };
@@ -32,6 +32,7 @@ export function generateGate(schema, project) {
   if (info.done) return { ok: false, reason: "done" };
   const beat = beatForChapter(project, info.next);
   if (!beat) return { ok: false, reason: "no_beat" };
+  if (!isFilled(beat.plan)) return { ok: false, reason: "no_plan" };          // a route's skeleton beat has a tie and a role, but nothing to write from
   const eff = effectiveProject(project, info.next);
   const why = castProblem(eff, beat.cast, beat.spotlight);
   if (why) return { ok: false, reason: `cast_${why}` };
@@ -76,6 +77,8 @@ export function generateRequest(schema, project, beat) {
   };
   const pressure = pressureInWords(eff, beat);
   if (pressure) request.pressure = pressure;
+  const next = routeEntries(eff, chapter + 1, 0)[0];          // what the next chapter is built on, when the route says; absent for the last chapter
+  if (next) request.next_route = next;
   return request;
 }
 
@@ -282,7 +285,7 @@ export function commitRegenerated(project, outcome) {
   const undo = watch(project, [...CHAPTER_PARTS, "outline"]);
   const beat = outcome.chapter.beat;
   const number = chapterNumber(project, beat);
-  const stale = (project.outline.beats ?? []).map((b) => (Number(b.chapter) > number ? { ...b, stale: true } : b));
+  const stale = (project.outline.beats ?? []).map((b) => (Number(b.chapter) > number && isFilled(b.plan) ? { ...b, stale: true } : b));
   Object.assign(project, {
     chapters: project.chapters.map((c) => (c.beat === beat ? outcome.chapter : c)),
     summary_events: { ...project.summary_events, entries: project.summary_events.entries.map((e) => (e.beat === beat ? outcome.events : e)) },

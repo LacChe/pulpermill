@@ -90,6 +90,8 @@ flowchart LR
 
 ## 6. Plan the chapter
 
+Optionally, route the story first. The Route button (and "Route, then plan and write") asks the model, once, which tie and which rule or object each remaining chapter is built on, and what part it plays in the story. The picks appear in the Outline as beats with a tie, a role and a note but no plan yet, and you can undo them. Chapters that are already planned are kept. Planning and writing then follow the route, and the writer ends each chapter with something the next one can pick up.
+
 Use the Plan action to request a structured beat for the next chapter. The plan describes the immediate situation the writer should develop, including:
 
 - Chapter number

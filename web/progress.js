@@ -16,7 +16,7 @@ export const SEED_SECONDS = {
   style_fit: 6,
   select: 69, labelEarlier: 53, brainstorm: 93, labelIdeas: 53, decide: 75, plan: 116,
   write: 209, events: 69, shifts: 16,
-  fill: 60, judge: 15, finish: 60,          // not in that run: guesses until the page has seen them
+  fill: 60, judge: 15, finish: 60, route: 90,          // not in that run: guesses until the page has seen them
 };
 const UNKNOWN_SECONDS = 60;                  // a step the page has never heard of
 const EASE_MAX = 0.92;                       // the share of its segment a step's fill can reach before the backend says it is done
@@ -162,7 +162,7 @@ const STEP_TEXT = {
   style_fit: "progress.steps.style_fit", select: "progress.steps.select", labelEarlier: "progress.steps.labelEarlier",
   brainstorm: "progress.steps.brainstorm", labelIdeas: "progress.steps.labelIdeas", decide: "progress.steps.decide",
   plan: "progress.steps.plan", write: "progress.steps.write", events: "progress.steps.events", shifts: "progress.steps.shifts",
-  fill: "progress.steps.fill", judge: "progress.steps.judge", finish: "progress.steps.finish",
+  fill: "progress.steps.fill", judge: "progress.steps.judge", finish: "progress.steps.finish", route: "progress.steps.route",
 };
 
 // "Planning: brainstorming three ideas". A step the page has no words for gets the generic line.
