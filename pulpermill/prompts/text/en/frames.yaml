@@ -2,7 +2,7 @@
 # model separately). Phrased positively. Tokens in {braces} are filled by pulpermill/prompts/render.py.
 
 # ---- People ----
-portraits_note: "Let competence show in how a person handles a task. Let each person's way of speaking show in what they say. Dispositions are tendencies: draw on the one the moment calls for, and let the others rest. People outside the spotlight tie are supporting: they can pull on the tie or react to it, and the scene stays about the tie."
+portraits_note: "Dispositions are tendencies: draw on the one the moment calls for, and let the others rest. People outside the spotlight tie are supporting: they can pull on the tie or react to it, and the scene stays about the tie."
 offstage_marker: "[offstage]"
 offstage_note: "People and groups marked [offstage] are somewhere else. They may be mentioned or thought of; only the people on stage appear in the scene."
 
@@ -77,7 +77,7 @@ spotlight_brief_lead: "The two people at its ends, in brief:"
 
 # ---- The scene (a beat in prose) ----
 scene_spotlight_line: "{tie_from} toward {tie_to}: {bond}"
-scene_minor_roles: "The cast is fixed, and a name for anyone else would be a new character the reader has to keep track of. Refer to anyone else by what they do or by one telling detail, in the narration and in what people say to them, taken from this story's own world. The world is full of other people and none of them has a name; only places, events and things do."
+scene_minor_roles: "The cast is fixed. Anyone outside it stays unnamed and is referred to by what they do or by one telling detail; only places, events and things have names."
 scene_writer_note: "Begin with the scene already in motion, and tell the plan as a living scene that is free to find better moments than the plan lists."
 
 # ---- A change recorded for a card (one shift entry in prose) ----

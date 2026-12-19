@@ -94,7 +94,7 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     history = r.render_history(events, chapter, scope="writer", keep_full=keep)
     ending = r.s(request.get("previous_ending"))
     last = bool(total) and chapter >= total
-    craft = [w["craft_interest"], w["craft_turn"], w["craft_change_last" if last else "craft_change"]]
+    craft = [w["craft_interest"], w["craft_change_last" if last else "craft_change"]]
     nxt = request.get("next_route")
     if isinstance(nxt, dict) and r.s(nxt.get("tie")) and not last:       # the story's route: the next chapter's tie, so this one leaves something for it
         pressure_text = str(nxt["pressure"]).strip().rstrip(".") if nxt.get("pressure") else ""

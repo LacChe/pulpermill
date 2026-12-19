@@ -108,7 +108,7 @@ def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_
     for needed in ("Suvi hides the ledger in the quay stores", "Dusk, the second day", "The people on stage are Suvi and Marit", "Narrate in the first person",
                    "Keep every sentence in the voice above", "Marit, ", "She closed the door on the quay and did not look back.",
                    "Chapter 1 ended with the passage below", "Suvi learned the board has the ledger", "chapter 2 of 8", "in English",
-                   "The Board [offstage]", "Let their wants, fears, flaws and values decide", "did not see coming", "no labels, no headings"):
+                   "The Board [offstage]", "Let what people want, fear, hold dear and get wrong decide", "no labels, no headings"):
         assert needed in prompt, needed
     assert prompt.index("## The plan for this chapter") < prompt.index("## The people on stage")      # the plan is the spine, read first
     assert prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")            # the task is said again at the end, with the cap
@@ -116,15 +116,14 @@ def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_
     assert "1800" not in prompt
 
 
-RULE = "The cast is fixed, and a name for anyone else would be a new character the reader has to keep track of."
+RULE = "The cast is fixed. Anyone outside it stays unnamed and is referred to by what they do or by one telling detail; only places, events and things have names."
 
 
 def test_the_rule_about_people_beyond_the_cast_is_stated_once_in_the_plan_block_and_not_in_the_craft_paragraphs():
     prompt = gen.write_prompt(base())
-    assert prompt.count(RULE) == 1 and prompt.count("none of them has a name") == 1
+    assert prompt.count(RULE) == 1
     plan_block = prompt.split("## The plan for this chapter")[1].split("## ")[0]
-    assert RULE in plan_block and "by what they do or by one telling detail, in the narration and in what people say to them" in plan_block
-    assert "only places, events and things do" in plan_block               # only people are limited to the card names
+    assert RULE in plan_block                                               # only people are limited to the card names: places, events and things have names
     craft = prompt.split("## How to write it")[1]
     assert "cast is fixed" not in craft and "has a name" not in craft              # no second statement of it in the craft paragraphs
     assert prompt.index(RULE) < prompt.index("## The people on stage")           # near the top, with the plan, not in the closing paragraphs
@@ -132,12 +131,12 @@ def test_the_rule_about_people_beyond_the_cast_is_stated_once_in_the_plan_block_
         assert gone not in prompt, gone
 
 
-def test_the_writer_craft_has_three_paragraphs_and_a_change_paragraph_and_no_minor_character_paragraph():
+def test_the_writer_craft_has_an_interest_paragraph_and_a_change_paragraph_and_no_minor_character_paragraph():
     w = load_text("generate")
     assert "craft_people" not in w
     prompt = gen.write_prompt(base())
     craft = prompt.split("## How to write it")[1].split("Write only the text")[0].strip().split("\n\n")
-    assert len(craft) == 3 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("By the end of the chapter")
+    assert len(craft) == 2 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("By the end of the chapter")
 
 
 def test_the_prompt_holds_no_ids_and_no_raw_option_keys():
@@ -190,7 +189,7 @@ def test_every_chapter_is_told_to_settle_its_collision_on_the_page_with_the_same
              "setup": {"protagonist": "c0000001", "normal": "Tides and ledgers.", "disruption": "The ledger is gone.", "chapter_count": 8}}
     for request in (first, base(), {**base(), "chapter": 8}):
         prompt = gen.write_prompt(request)
-        assert SHARED_CRAFT in prompt and "cannot be taken back" in prompt and "it is where the collision of this chapter is shown decided" in prompt
+        assert SHARED_CRAFT in prompt and "it is where the collision of this chapter is shown decided" in prompt
     assert "nothing new opened" in gen.write_prompt({**base(), "chapter": 8}) and "nothing new opened" not in gen.write_prompt(base())
 
 

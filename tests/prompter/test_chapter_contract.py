@@ -66,7 +66,6 @@ def test_chapters_2_14_and_19_get_the_same_chapter_note_in_every_planner_prompt(
 def test_every_chapter_is_asked_to_show_its_collision_settled_on_the_page(chapter):
     p = write_prompts(chapter)
     assert SHARED_CRAFT_SENTENCE in p["write"]                                      # word for word the same in the middle and the last chapter
-    assert "cannot be taken back" in p["write"]
     assert ended(p["events"]) and "how the chapter answered what" in p["shifts"], (p["events"][-600:], p["shifts"][-600:])
 
 

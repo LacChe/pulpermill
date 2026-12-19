@@ -120,7 +120,7 @@ def test_writer_portrait_has_everything_and_planner_portrait_does_not():
         assert must in planner
     for gone in ("34", "salt-cracked", "Short, flat sentences", "recount the till"):
         assert gone not in planner
-    assert "Let competence show" in writer and "Let competence show" not in planner
+    assert "Dispositions are tendencies" in writer and "Dispositions are tendencies" not in planner
 
 
 def test_a_long_field_is_clipped_but_the_fixed_appearance_never_is():
@@ -372,9 +372,9 @@ def test_the_writers_scene_begins_in_motion_and_the_planners_does_not():
     writer = render_scene(beat_in_words(), scope="writer")
     planner = render_scene(beat_in_words(), scope="planner")
     assert "already in motion" in writer and "already in motion" not in planner
-    for scope_text in (writer, planner):          # the one statement about people beyond the cast: the reason, the method and the scale
+    for scope_text in (writer, planner):          # the one statement about people beyond the cast: unnamed, and told by what they do
         assert "The cast is fixed" in scope_text and "what they do or by one telling detail" in scope_text
-        assert "none of them has a name; only places, events and things do" in scope_text
+        assert "only places, events and things have names" in scope_text
         assert scope_text.count("The cast is fixed") == 1
     assert planner in writer
 
