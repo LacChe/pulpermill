@@ -795,7 +795,7 @@ def test_the_writer_gets_the_pressure_line_and_the_element_once_in_the_scene_blo
     a, b = gen.write_prompt(plain), gen.write_prompt(request)
     assert list(sections(a)) == list(sections(b)) and a.count(SENTENCE) == 0 and b.count(SENTENCE) == 1
     phrase = request["pressure"]["statement"] if kind == "rule" else request["pressure"]["description"]
-    assert a.count(phrase) == 1 and b.count(phrase) == 1
+    assert a.count(phrase) == 0 and b.count(phrase) == 1                  # the writer reads no rule, and an object by name only, unless the pressure line shows it
     scene = [body for body in sections(b).values() if SENTENCE in body][0]
     assert phrase in scene and "Suvi hides the ledger" in scene                               # next to the plan, in the same block
     assert request["beat"]["pressure"] not in b                                              # the id never reaches the prompt

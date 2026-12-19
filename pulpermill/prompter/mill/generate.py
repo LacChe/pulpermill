@@ -69,8 +69,14 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     beat = request.get("beat") or {}
     ties = in_names(request.get("ties") or [], ("tie_from", "tie_to"), names)
     holdings = in_names(request.get("holdings") or [], ("holdee", "held_by"), names)
+    if cast_names:                                    # the writer reads the ties and holdings that touch someone on stage
+        ties = [t for t in ties if {r.s(t.get("tie_from")), r.s(t.get("tie_to"))} & set(cast_names)]
+        holdings = [h for h in holdings if {r.s(h.get("holdee")), r.s(h.get("held_by"))} & set(cast_names)]
     candidates, identified = _spot(request, names)
     spot = spotlight_in_words(candidates[0], names) if identified and len(candidates) == 1 else None
+
+    world = request.get("world") or {}
+    in_hand = {r.s(h.get("holdee")) for h in holdings if r.s(h.get("held_by")) in cast_names} | {r.s(o.get("name")) for o in world.get("objects") or [] if r.s(o.get("held_by")) in cast_names}
 
     pressure = pressure_of(request, factor)
     scene_beat = {**{k: v for k, v in beat.items() if k not in ("spotlight", "pressure")}, "cast": cast_names}     # the tie's and the pressure's ids are never shown
@@ -79,10 +85,10 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     if spot:
         scene_beat["spotlight"] = spot
     with tx.squeeze(cast_f):
-        cast_text = r.render_cast(cast, scope="writer")
+        cast_text = r.render_cast(cast, scope="writer", ends={spot["tie_from"], spot["tie_to"]} if spot else None)
     with tx.squeeze(world_f):
-        world_text = r.render_world(request.get("world") or {}, scope="writer", place=r.s(beat.get("where")) or None,
-                                    in_play=r.groups_in_play({"ties": ties}), without=pressure)
+        world_text = r.render_world(world, scope="writer", place=r.s(beat.get("where")) or None,
+                                    in_play=r.groups_in_play({"ties": ties}), in_hand=in_hand, without=pressure)
     events = cut_events(request.get("earlier_events"), chapter, history_ratio)
     keep = max(1, round(tx.limits()["events"]["full_chapters_writer"] * min(1.0, history_ratio)))
     history = r.render_history(events, chapter, scope="writer", keep_full=keep)

@@ -44,6 +44,7 @@ field_text:
 
 # ---- World ----
 places_other: "Other places in {name}: {items}."
+objects_other: "Other things in {name}: {items}."
 object_held: "Held by {held_by}."
 uses_none: "Not used in any chapter yet."
 uses_some: "Used in {n} earlier chapter{s}."

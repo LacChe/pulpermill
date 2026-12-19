@@ -140,10 +140,26 @@ def test_writer_world_has_the_beats_place_in_full_and_the_other_places_by_name()
     text = render_world(req["world"], scope="writer", place="The Docks", in_play=groups_in_play(named(req)))
     assert "Wet planks, coal dust" in text and "A narrow harbour shop" not in text
     assert "Other places in The Salt Coast: The Shop and The Board House." in text
-    assert "Rent is due on the first of the week" in text and "Cost: A missed week" in text
-    assert text.index("Rent is due") < text.index("dock repairs were paid") < text.index("floods on the spring tide")      # in the order sent
+    assert "Rent is due on the first of the week" not in text and "Cost: A missed week" not in text and "Rules" not in text      # the writer reads no rule but the pressure's
+    assert text.index("Late steam age") < text.index("great fire") < text.index("Wet planks") < text.index("fat black ledger")      # in the order sent
     assert "first-day visit" in text                   # the writer sees terms
     assert "Used in" not in text and "Not used" not in text and "known only to a few" not in text
+
+
+def test_the_writer_reads_supporting_people_compactly_and_things_not_in_hand_by_name():
+    req = generate_request()
+    cast = req["cast"]
+    full = render_cast(cast, scope="writer")
+    ends = {cast[0]["name"], cast[1]["name"]}
+    text = render_cast(cast, scope="writer", ends=ends)
+    other = cast[2]
+    assert other["sketch"] in text and other["speech"] in text and other["fear"] in full and other["fear"] not in text
+    assert cast[0]["fear"] in text and cast[1]["fear"] in text                       # the ends of the spotlight tie are in full
+    assert render_cast(cast, scope="writer", ends={"Nobody"}) == full             # ends that are not in the cast change nothing
+    world = req["world"]
+    held = render_world(world, scope="writer", in_hand={world["objects"][0]["name"]})
+    assert world["objects"][0]["description"] in held and world["objects"][1]["description"] not in held
+    assert f"Other things in {world['name']}: {world['objects'][1]['name']}." in held
 
 
 def test_a_group_out_of_play_shows_only_how_it_is_felt():
@@ -585,8 +601,9 @@ def test_the_three_lines_that_ran_together_now_read_properly():
     assert "Suvi avoids and protects herself from: Being found out. Suvi holds a false belief or blind spot that sabotages her own aims: She hoards what she knows." in text
     world = {"name": "Coast", "rules": [{"statement": "Debts are written, never spoken", "cost": "A spoken debt is void.", "when_broken": "The board is shamed."}],
              "powers": [{"name": "The Board", "nature": "Seven men.", "hold": "It sets the tolls", "felt": "A fee"}]}
+    assert "Debts are written, never spoken. Cost: A spoken debt is void. When broken: The board is shamed." in render_world(world, scope="planner")
     out = render_world(world, scope="writer")
-    assert "Debts are written, never spoken. Cost: A spoken debt is void. If broken: The board is shamed." in out
+    assert "Debts are written" not in out
     assert "The Board: Seven men. Holds power by: It sets the tolls. Felt as: A fee." in out
 
 
@@ -671,17 +688,18 @@ def test_the_element_is_clipped_to_the_one_cap():
 def test_the_world_leaves_out_the_pressure_element_once_and_only_that_one():
     world = generate_request()["world"]
     rule = world["rules"][0]
-    plain = render.render_world(world, scope="writer")
+    plain = render.render_world(world, scope="planner")
     assert rule["statement"] in plain
-    cut = render.render_world(world, scope="writer", without={"kind": "rule", "statement": rule["statement"]})
+    assert rule["statement"] not in render.render_world(world, scope="writer")              # the writer reads the pressure rule on the pressure line alone
+    cut = render.render_world(world, scope="planner", without={"kind": "rule", "statement": rule["statement"]})
     assert rule["statement"] not in cut and all(r["statement"] in cut for r in world["rules"][1:])
     thing = world["objects"][0]
     cut = render.render_world(world, scope="planner", without={"kind": "object", "name": thing["name"]})
     assert thing["description"] not in cut and all(o["description"] in cut for o in world["objects"][1:])
     twice = {**world, "rules": [world["rules"][0], dict(world["rules"][0])]}                      # two items alike: only the first match goes
-    assert render.render_world(twice, scope="writer", without={"kind": "rule", "statement": rule["statement"]}).count(rule["statement"]) == 1
-    assert render.render_world(world, scope="writer", without=None) == plain
-    assert render.render_world(world, scope="writer", without={"kind": "object", "name": rule["statement"]}) == plain      # a name that is no item's leaves it be
+    assert render.render_world(twice, scope="planner", without={"kind": "rule", "statement": rule["statement"]}).count(rule["statement"]) == 1
+    assert render.render_world(world, scope="planner", without=None) == plain
+    assert render.render_world(world, scope="planner", without={"kind": "object", "name": rule["statement"]}) == plain      # a name that is no item's leaves it be
 
 
 def test_the_scene_block_shows_the_pressure_next_to_the_beat():
