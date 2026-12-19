@@ -20,7 +20,6 @@ headings:
   setup: "Where the story stands"
   plan: "The plan for this chapter"
   cast: "The people on stage"
-  spotlight: "The tie in the spotlight"
   world: "The world"
   entanglements: "Ties and holdings"
   history: "The story so far"
@@ -28,25 +27,24 @@ headings:
   craft: "How to write it"
 
 # One role, one task.
-role: "You are a novelist writing chapter {chapter} of {total} of a story. Write the whole chapter as finished prose in {language}. Everything below is what you know about the story and this chapter; the chapter itself is yours to bring to life."
-role_unknown_total: "You are a novelist writing chapter {chapter} of a story. Write the whole chapter as finished prose in {language}. Everything below is what you know about the story and this chapter; the chapter itself is yours to bring to life."
+role: "You are a novelist writing chapter {chapter} of {total} of a story{follows}. Write the whole chapter as finished prose in {language}. Everything below is what you know about the story and this chapter; the chapter itself is yours to bring to life."
+role_follows: " that follows {protagonist}"
+role_unknown_total: "You are a novelist writing chapter {chapter} of a story{follows}. Write the whole chapter as finished prose in {language}. Everything below is what you know about the story and this chapter; the chapter itself is yours to bring to life."
 
 # R3/R7. The plan as the spine; the four points are followed without labels.
-plan_note: "This plan is the spine of the chapter. It is organised in four points, Act 1 to Act 4. The labels belong to the planning: write one continuous chapter that moves through the four points in order, with no labels, no headings and no list of events. Give each of the four points a full scene of about {act}, played out in the people's words, actions and reactions, not summarised. The fourth point has its own scene: the chapter lands there, and it is where the collision of this chapter is shown decided."
+plan_note: "The plan has four points, Act 1 to Act 4. Write one continuous chapter that moves through them in order, with no labels and no headings, and give each point a scene of about {act}. The chapter lands in the fourth point, where its collision is shown decided."
 
 # R3. Voice: the Style paragraph comes from the renderer; person and tense in it are rules.
-voice_rule: "Person and tense are rules: keep every sentence in the voice above, in the narration, in thoughts and in the tags around dialogue, from the first sentence to the last."
+voice_rule: "Keep every sentence in the voice above, in the narration, in thoughts and in the tags around dialogue, from the first sentence to the last."
 
 # Continuity. {previous} is the number of the chapter before.
-ending_lead: "Chapter {previous} ended with the passage below. It is background, there so that you keep continuity: everything it established stays true. Chapter {chapter} starts with a new moment that follows from it (a little later, somewhere else, or the next thing that happens), and its first sentence is a new one."
+ending_lead: "Chapter {previous} ended with the passage below. It is background, there so that you keep continuity: everything it established stays true."
 
 # R3. Craft guidance in second person prose; four paragraphs, no checklist. (R5, minor characters, is stated once, in the plan block: frames.yaml scene_minor_roles.)
-craft_interest: "Make this a chapter someone wants to keep reading. Build scenes where something is at stake and a person could lose something before the scene ends. Prefer the specific detail and the surprising one to the generic one. Give the people wants of their own, let them make choices that cost them, and let their flaws and fears get in their way."
-craft_dialogue: "Keep the amount and manner of dialogue to the measure the voice above sets."
-craft_turn: "Prepare a turn the reader did not see coming but accepts once it lands, because it grows from what these people want and from what the chapter has already shown. Let the climax land in something a person does or decides that cannot be taken back, rather than in a thought."
+craft_interest: "Make this a chapter someone wants to keep reading: put something at stake in every scene, use specific detail, and let what people want, fear and get wrong decide what they choose and what it costs them."
 # R6. The change on the page.
-craft_change: "By the end of the chapter the collision between the protagonist's aim and the tie in the spotlight must be settled on the page: show how it ends, through what people do and say, and let it cost something that stays spent. Then leave both changed by that ending, the protagonist wanting something new and the tie standing differently, each grown out of how the collision ended, which makes the next chapter matter."
-craft_change_last: "By the end of the chapter the collision between the protagonist's aim and the tie in the spotlight must be settled on the page: show how it ends, through what people do and say, and let it cost something that stays spent. Then end the story on a moment that settles what it set in motion, with the aim and the tie in their final state and nothing new opened."
+craft_change: "Settle the collision between the protagonist's aim and the tie in the spotlight on the page, through what people do and say, at a cost that stays spent. Leave both changed by how it ended, the protagonist wanting something new and the tie standing differently, which makes the next chapter matter."
+craft_change_last: "Settle the collision between the protagonist's aim and the tie in the spotlight on the page, through what people do and say, at a cost that stays spent. Then end the story on a moment that settles what it set in motion, with the aim and the tie in their final state and nothing new opened."
 
 # Length (decided 3 Nov: at most 1,200 words, now the Setup's `chapter_words`). Stated positively as a complete chapter that fits the cap and ends on a finished beat; the closing line stays the
 # last line of the prompt. Chinese is counted in characters at twice the word figure (the trials kit's own ratio), so 2,400 characters.
@@ -93,5 +91,5 @@ shifts_problems:
   edge_not_moved: "Add an entanglements entry whose ties list replaces the edge of {handle} ({tie_from} toward {tie_to}) with its new state, different from {edge}."
   edge_not_moved_any: "Add an entanglements entry whose ties list replaces the edge of the tie the chapter was about with its new state, different from its old edge."
 # Story route (2026-12-18): only when the request carries `next_route`.
-craft_next: "The next chapter is about {tie}{pressure}. Leave something it can pick up when this chapter ends; do not start that chapter here."
+craft_next: "The next chapter is about {tie}{pressure}. Leave a hook it can pick up, and do not start it here."
 craft_next_pressure: ", and it puts this to work: {pressure}"

@@ -19,7 +19,7 @@ from pulpermill.schema.setup import WORDS_DEFAULT
 from . import common
 from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, squeeze_cuts, tiers, _norm
 
-VERSION = "generate-19"
+VERSION = "generate-20"
 
 # The chapter's length: at most the Setup's `chapter_words` (WORDS_DEFAULT when it is blank, decided 3 Nov), or twice that many Han characters for
 # Chinese (as in tools/trial_checks.mjs). WRITE_TOKENS is the safety net for the default cap, so a chapter is never cut mid-sentence, not a target;
@@ -69,8 +69,14 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     beat = request.get("beat") or {}
     ties = in_names(request.get("ties") or [], ("tie_from", "tie_to"), names)
     holdings = in_names(request.get("holdings") or [], ("holdee", "held_by"), names)
+    if cast_names:                                    # the writer reads the ties and holdings that touch someone on stage
+        ties = [t for t in ties if {r.s(t.get("tie_from")), r.s(t.get("tie_to"))} & set(cast_names)]
+        holdings = [h for h in holdings if {r.s(h.get("holdee")), r.s(h.get("held_by"))} & set(cast_names)]
     candidates, identified = _spot(request, names)
     spot = spotlight_in_words(candidates[0], names) if identified and len(candidates) == 1 else None
+
+    world = request.get("world") or {}
+    in_hand = {r.s(h.get("holdee")) for h in holdings if r.s(h.get("held_by")) in cast_names} | {r.s(o.get("name")) for o in world.get("objects") or [] if r.s(o.get("held_by")) in cast_names}
 
     pressure = pressure_of(request, factor)
     scene_beat = {**{k: v for k, v in beat.items() if k not in ("spotlight", "pressure")}, "cast": cast_names}     # the tie's and the pressure's ids are never shown
@@ -79,36 +85,36 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     if spot:
         scene_beat["spotlight"] = spot
     with tx.squeeze(cast_f):
-        cast_text = r.render_cast(cast, scope="writer")
+        cast_text = r.render_cast(cast, scope="writer", ends={spot["tie_from"], spot["tie_to"]} if spot else None)
     with tx.squeeze(world_f):
-        world_text = r.render_world(request.get("world") or {}, scope="writer", place=r.s(beat.get("where")) or None,
-                                    in_play=r.groups_in_play({"ties": ties}), without=pressure)
+        world_text = r.render_world(world, scope="writer", place=r.s(beat.get("where")) or None,
+                                    in_play=r.groups_in_play({"ties": ties}), in_hand=in_hand, without=pressure)
     events = cut_events(request.get("earlier_events"), chapter, history_ratio)
     keep = max(1, round(tx.limits()["events"]["full_chapters_writer"] * min(1.0, history_ratio)))
     history = r.render_history(events, chapter, scope="writer", keep_full=keep)
     ending = r.s(request.get("previous_ending"))
     last = bool(total) and chapter >= total
-    craft = [w["craft_interest"], w["craft_dialogue"], w["craft_turn"], w["craft_change_last" if last else "craft_change"]]
+    craft = [w["craft_interest"], w["craft_change_last" if last else "craft_change"]]
     nxt = request.get("next_route")
     if isinstance(nxt, dict) and r.s(nxt.get("tie")) and not last:       # the story's route: the next chapter's tie, so this one leaves something for it
         pressure_text = str(nxt["pressure"]).strip().rstrip(".") if nxt.get("pressure") else ""
         craft.append(w["craft_next"].format(tie=nxt["tie"], pressure=w["craft_next_pressure"].format(pressure=pressure_text) if pressure_text else ""))
     style = r.render_style(request.get("style") or {}, scope="writer")
-    baseline = r.render_baseline(request.get("style") or {}, scope="writer")       # a standing stance (explicitness `shown`), after the voice rule; none for an ordinary story
-    voice_rule = w["voice_rule"] + (" " + baseline if baseline else "")
+    voice_rule = w["voice_rule"]
 
-    role = w["role"].format(chapter=chapter, total=total, language=lang) if total else w["role_unknown_total"].format(chapter=chapter, language=lang)
+    who = protagonist_name(request, names)
+    follows = w["role_follows"].format(protagonist=who) if who else ""
+    role = w["role"].format(chapter=chapter, total=total, language=lang, follows=follows) if total else w["role_unknown_total"].format(chapter=chapter, language=lang, follows=follows)
     blocks = [
         role,
         _section(heads["plan"], w["plan_note"].format(act=length_words(request)["act"]) + "\n" + r.render_scene(scene_beat, scope="writer")),
         _section(heads["voice"], (style + "\n" + voice_rule) if style else voice_rule),
-        _section(heads["setup"], r.render_setup(request.get("setup") or {}, chapter, total or None, protagonist_name=protagonist_name(request, names))),
+        _section(heads["setup"], r.render_setup(request.get("setup") or {}, chapter, total or None, scope="writer")),
         _section(heads["cast"], cast_text),
-        _section(heads["spotlight"], r.render_spotlight(spot, cast, scope="writer", names=names) if spot else ""),
         _section(heads["world"], world_text),
         _section(heads["entanglements"], r.render_entanglements({"ties": ties, "holdings": holdings}, cast_names, scope="writer")),
         _section(heads["history"], history),
-        _section(heads["ending"], w["ending_lead"].format(previous=chapter - 1, chapter=chapter) + "\n\n" + ending if ending else ""),
+        _section(heads["ending"], w["ending_lead"].format(previous=chapter - 1) + "\n\n" + ending if ending else ""),
         _section(heads["craft"], "\n\n".join(craft)),
         w["closing"].format(language=lang, **length_words(request)),
     ]

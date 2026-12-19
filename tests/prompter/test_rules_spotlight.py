@@ -52,9 +52,8 @@ def test_the_spotlight_is_the_tie_the_beat_names_in_every_step_even_when_name_ma
     request = crowded()
     _, texts = run_steps(request)
     spot = EDGES["t1000002"]
-    assert spot.split(" to ")[0][:25] in sections(texts["write"])["The tie in the spotlight"]
+    assert "The tie in the spotlight is Suvi toward Marit" in sections(texts["write"])["The plan for this chapter"]
     for other in ("t1000001", "t1000003", "t1000004"):
-        assert EDGES[other] not in sections(texts["write"])["The tie in the spotlight"], other
         assert EDGES[other] not in texts["events"], other
     assert spot in texts["events"], "the events step names the spotlight tie's edge"
     handle = handle_of(request, "t1000002")
@@ -68,7 +67,8 @@ def test_the_choice_follows_the_key_not_the_names_two_requests_that_differ_only_
     a, b = run_steps(first)[1], run_steps(second)[1]
     assert EDGES["t1000001"] in a["events"] and EDGES["t1000002"] not in a["events"]
     assert EDGES["t1000002"] in b["events"] and EDGES["t1000001"] not in b["events"]
-    assert "Marit toward Suvi" in sections(a["write"])["The tie in the spotlight"] and "Suvi toward Marit" in sections(b["write"])["The tie in the spotlight"]
+    assert "The tie in the spotlight is Marit toward Suvi" in sections(a["write"])["The plan for this chapter"]
+    assert "The tie in the spotlight is Suvi toward Marit" in sections(b["write"])["The plan for this chapter"]
 
 
 @pytest.mark.parametrize("spotlight", [None, "t9999999", ""], ids=["no key", "key not among the ties", "empty key"])

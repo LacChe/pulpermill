@@ -67,10 +67,10 @@ def test_chapter_one_has_no_ending_and_is_never_an_echo():
     assert gen.write_problem({**request, "previous_ending": None}, ECHO) is None
 
 
-def test_the_ending_lead_asks_for_a_new_first_sentence_in_positive_words():
+def test_the_ending_lead_is_background_for_continuity_in_positive_words():
     request = generate_request(chapter=2, previous_ending=ENDING)
     prompt = gen.write_prompt(request)
-    assert "Chapter 1 ended with the passage below" in prompt and "first sentence is a new one" in prompt and "stays true" in prompt
+    assert "Chapter 1 ended with the passage below" in prompt and "stays true" in prompt
     assert "no recap" not in prompt
 
 

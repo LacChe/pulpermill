@@ -101,7 +101,7 @@ def test_rule7_the_writer_gets_the_plan_and_moves_through_its_four_points_withou
     prompt = prompts("generate", gen_with())["write"]
     plan_section = sections(prompt)["The plan for this chapter"]
     assert gen_with()["beat"]["plan"] in plan_section
-    assert "four points, Act 1 to Act 4" in plan_section and "no labels, no headings" in plan_section
+    assert "four points, Act 1 to Act 4" in plan_section and "no labels and no headings" in plan_section
 
 
 # ---- rule 4 (what a test can see of it): the aim is concrete and collides with the spotlight tie --------------------------------
@@ -201,9 +201,7 @@ def test_rule5_the_writer_prompt_lists_only_the_cast_as_people_on_stage(count):
 def test_rule5_the_writer_prompt_tells_the_model_once_to_refer_to_everyone_else_by_what_they_do_without_a_name():
     prompt = prompts("generate", gen_with())["write"]
     plan_section = sections(prompt)["The plan for this chapter"]
-    assert "The cast is fixed, and a name for anyone else would be a new character the reader has to keep track of" in plan_section
-    assert "Refer to anyone else by what they do or by one telling detail, in the narration and in what people say to them" in plan_section
-    assert "none of them has a name; only places, events and things do" in plan_section
+    assert "The cast is fixed. Anyone outside it stays unnamed and is referred to by what they do or by one telling detail; only places, events and things have names." in plan_section
     craft = sections(prompt)["How to write it"]
     assert "cast is fixed" not in craft and "by role" not in craft and "Only the people on stage act" not in craft           # said once, in the plan block
     assert "[offstage]" in sections(prompt)["Ties and holdings"]                          # people and groups outside the cast are marked as elsewhere
@@ -224,11 +222,10 @@ def test_rule7_the_writer_prompt_carries_the_plan_and_where_the_chapter_stands()
     middle, last = gen_with(chapter=10), gen_with(chapter=20)
     p_first, p_mid, p_last = (prompts("generate", r)["write"] for r in (first, middle, last))
     for prompt, chapter in ((p_first, 1), (p_mid, 10), (p_last, 20)):
-        assert f"This is chapter {chapter} of 20." in prompt and f"chapter {chapter} of 20 of a story" in prompt
+        assert f"chapter {chapter} of 20 of a story that follows" in prompt
         assert first["beat"]["plan"] in prompt and first["beat"]["aim"] in prompt
     assert "Open the story where ordinary life was: Tides and ledgers." in p_first and "What just broke it: The ledger is gone." in p_first
     assert "This is the last chapter" in p_last and "settles what it set in motion" in p_last
-    assert all("cannot be taken back" in p for p in (p_first, p_mid, p_last))
     assert "makes the next chapter matter" not in p_last and "makes the next chapter matter" in p_mid
     assert "last chapter" not in p_first.replace("How the last chapter ended", "") and "last chapter" not in p_mid.replace("How the last chapter ended", "")
     assert "Open the story" not in p_mid and "Open the story" not in p_last
@@ -240,9 +237,9 @@ def test_rule7_the_writer_prompt_carries_the_plan_and_where_the_chapter_stands()
 def test_rule3_the_writer_is_asked_for_an_interesting_story_in_prose_not_for_a_list_to_cover():
     prompt = prompts("generate", gen_with())["write"]
     craft = sections(prompt)["How to write it"]
-    assert "Make this a chapter someone wants to keep reading" in craft and "something is at stake" in craft and "specific detail and the surprising one" in craft
+    assert "Make this a chapter someone wants to keep reading" in craft and "at stake" in craft and "use specific detail" in craft and "surprising" not in craft
     assert not re.search(r"^\s*(?:[-*•]|\d+[.)])\s", prompt, flags=re.M), "the writer prompt holds a bulleted or numbered list"
-    assert "no list of events" in prompt and prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")
+    assert "one continuous chapter" in prompt and prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")
 
 
 # ---- the squeeze: what is never cut ---------------------------------------------------------------------------------------------------
@@ -270,14 +267,13 @@ def test_squeeze_the_writer_keeps_the_plan_the_scene_the_spotlight_tie_and_the_s
     full, squeezed = (sections(gen.write_prompt(request, f)) for f in (1.0, factor))
     beat = request["beat"]
     plan_section = squeezed["The plan for this chapter"]
-    assert "This is chapter 19 of 20." in gen.write_prompt(request, factor)
+    assert "chapter 19 of 20 of a story that follows" in gen.write_prompt(request, factor)
     assert plan_section == full["The plan for this chapter"]
     for scene in (beat["plan"], beat["aim"], beat["when_time"], beat["where"]):         # the plan and the scene it plays in
         assert scene in plan_section
-    assert squeezed["The tie in the spotlight"] == full["The tie in the spotlight"]
-    assert "Marit toward Suvi" in squeezed["The tie in the spotlight"] and request["ties"][0]["edge"][:40] in squeezed["The tie in the spotlight"]
+    assert "The tie in the spotlight is Marit toward Suvi" in plan_section             # the tie is in the plan line, which is never squeezed
     assert squeezed["The voice of the story"] == full["The voice of the story"]
-    assert "Narrate in the first person" in squeezed["The voice of the story"] and "Person and tense are rules" in squeezed["The voice of the story"]
+    assert "Narrate in the first person" in squeezed["The voice of the story"] and "Keep every sentence in the voice above" in squeezed["The voice of the story"]
     assert squeezed["How to write it"] == full["How to write it"] and squeezed["How the last chapter ended"] == full["How the last chapter ended"]
 
 

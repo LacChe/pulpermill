@@ -82,12 +82,14 @@ def test_style_writer_has_the_hard_rules_and_each_directive():
     style = generate_request()["style"]
     text = render_style(style, scope="writer")
     texts = tx.schema_text("style")["fields"]
-    directives = tx.prompt_text("style_directives")["directives"]
+    loaded = tx.prompt_text("style_directives")
+    directives = loaded["directives"]
     assert texts["person"]["options"]["first"]["expand"] in text
     assert texts["tense"]["options"]["past"]["expand"] in text
     for key in ("distance", "humor", "pacing", "rhythm", "diction", "attitude", "amount", "directness"):
         value = style[key]
-        assert texts[key]["options"][value]["expand"] + " " + directives[key][value] in text
+        restated = value in loaded["restated"].get(key, [])
+        assert texts[key]["options"][value]["expand"] + ("" if restated else " " + directives[key][value]) in text
     assert "About the narrator: The narrator is Suvi" in text
     assert "Pekka never finishes" in text
     assert "Let this decide what the narrator notices, in every scene." in text
@@ -114,13 +116,13 @@ def test_writer_portrait_has_everything_and_planner_portrait_does_not():
     cast = generate_request()["cast"]
     writer = render_cast(cast, scope="writer")
     planner = render_cast(cast, scope="planner")
-    for must in ("is 34 years old", "salt-cracked hands", "Short, flat sentences", "recount the till", "Reads a ledger", "Grew up behind the counter"):
+    for must in ("Suvi, 34, she/her.", "Looks: Short and broad-shouldered", "salt-cracked hands", "Short, flat sentences", "recount the till", "Reads a ledger", "Grew up behind the counter"):
         assert must in writer
     for must in ("Counts everything twice", "Being the one who lets the shop fall", "Reads a ledger", "Grew up behind the counter"):
         assert must in planner
-    for gone in ("34 years old", "salt-cracked", "Short, flat sentences", "recount the till"):
+    for gone in ("34", "salt-cracked", "Short, flat sentences", "recount the till"):
         assert gone not in planner
-    assert "show the choice" in writer and "show the choice" not in planner
+    assert "Dispositions are tendencies" in writer and "Dispositions are tendencies" not in planner
 
 
 def test_a_long_field_is_clipped_but_the_fixed_appearance_never_is():
@@ -140,16 +142,32 @@ def test_writer_world_has_the_beats_place_in_full_and_the_other_places_by_name()
     text = render_world(req["world"], scope="writer", place="The Docks", in_play=groups_in_play(named(req)))
     assert "Wet planks, coal dust" in text and "A narrow harbour shop" not in text
     assert "Other places in The Salt Coast: The Shop and The Board House." in text
-    assert "Rent is due on the first of the week" in text and "Cost: A missed week" in text
-    assert text.index("Rent is due") < text.index("dock repairs were paid") < text.index("floods on the spring tide")      # in the order sent
+    assert "Rent is due on the first of the week" not in text and "Cost: A missed week" not in text and "Rules" not in text      # the writer reads no rule but the pressure's
+    assert text.index("Late steam age") < text.index("great fire") < text.index("Wet planks") < text.index("fat black ledger")      # in the order sent
     assert "first-day visit" in text                   # the writer sees terms
     assert "Used in" not in text and "Not used" not in text and "known only to a few" not in text
+
+
+def test_the_writer_reads_supporting_people_compactly_and_things_not_in_hand_by_name():
+    req = generate_request()
+    cast = req["cast"]
+    full = render_cast(cast, scope="writer")
+    ends = {cast[0]["name"], cast[1]["name"]}
+    text = render_cast(cast, scope="writer", ends=ends)
+    other = cast[2]
+    assert other["sketch"] in text and other["speech"] in text and other["fear"] in full and other["fear"] not in text
+    assert cast[0]["fear"] in text and cast[1]["fear"] in text                       # the ends of the spotlight tie are in full
+    assert render_cast(cast, scope="writer", ends={"Nobody"}) == full             # ends that are not in the cast change nothing
+    world = req["world"]
+    held = render_world(world, scope="writer", in_hand={world["objects"][0]["name"]})
+    assert world["objects"][0]["description"] in held and world["objects"][1]["description"] not in held
+    assert f"Other things in {world['name']}: {world['objects'][1]['name']}." in held
 
 
 def test_a_group_out_of_play_shows_only_how_it_is_felt():
     req = generate_request()
     text = render_world(req["world"], scope="writer", place="The Docks", in_play=groups_in_play(named(req)))
-    assert "How it holds power: Licensing every boat" in text
+    assert "Holds power by: Licensing every boat" in text
     assert "The Dockhands' Brotherhood, as ordinary people feel it: A hush" in text
     assert "Slowing the work down" not in text
 
@@ -179,12 +197,16 @@ def test_planner_entanglements_have_no_offstage_marks():
 def test_pronouns_agree_with_the_person_in_the_portrait():
     cast = generate_request()["cast"]
     text = render_cast(cast, scope="writer")
-    assert "Suvi avoids and protects herself from" in text and "Aino avoids and protects himself from" in text
-    assert "sabotages her own aims" in text and "sabotages his own aims" in text
-    assert "themselves" not in text
-    assert "when she is calm and the shop is quiet, the tendency is to recount the till" in text
+    assert "Suvi, 34, she/her." in text and "Aino, 29, he/him." in text
+    assert "Fears: Being the one who lets the shop fall" in text and "Flaw (a false belief or blind spot): Believes that anyone" in text
+    assert "themselves" not in text and "sabotages" not in text          # the writer's labels carry no pronoun at all
+    assert "Tendencies: when she is calm and the shop is quiet: recount the till" in text
     other = [dict(cast[0], sex="other")]
-    assert "protects themselves from" in render_cast(other, scope="writer") and "sabotages their own aims" in render_cast(other, scope="writer")
+    assert "Suvi, 34, they/them." in render_cast(other, scope="writer")
+    planner = render_cast(cast, scope="planner")                         # the planner keeps the full wording, with the person's own pronouns
+    assert "Suvi avoids and protects herself from" in planner and "Aino avoids and protects himself from" in planner
+    assert "sabotages her own aims" in planner and "sabotages his own aims" in planner
+    assert "protects themselves from" in render_cast(other, scope="planner") and "sabotages their own aims" in render_cast(other, scope="planner")
 
 
 def test_a_tie_edge_follows_a_colon_so_a_phrase_or_a_sentence_reads_alike():
@@ -352,16 +374,16 @@ def test_the_writers_scene_begins_in_motion_and_the_planners_does_not():
     writer = render_scene(beat_in_words(), scope="writer")
     planner = render_scene(beat_in_words(), scope="planner")
     assert "already in motion" in writer and "already in motion" not in planner
-    for scope_text in (writer, planner):          # the one statement about people beyond the cast: the reason, the method and the scale
+    for scope_text in (writer, planner):          # the one statement about people beyond the cast: unnamed, and told by what they do
         assert "The cast is fixed" in scope_text and "what they do or by one telling detail" in scope_text
-        assert "none of them has a name; only places, events and things do" in scope_text
+        assert "only places, events and things have names" in scope_text
         assert scope_text.count("The cast is fixed") == 1
     assert planner in writer
 
 
 def test_the_writer_is_told_that_people_outside_the_spotlight_tie_are_supporting():
     cast = [{"id": "c0000001", "name": "Suvi"}, {"id": "c0000002", "name": "Aino"}]
-    note = "People outside the spotlight tie are supporting: they can pull on the tie or react to it, and the scene stays about the tie."
+    note = "People outside the spotlight tie are supporting and serve the tie."
     assert note in render_cast(cast, scope="writer")
     assert note not in render_cast(cast, scope="planner")
 
@@ -399,44 +421,36 @@ def spotlight_inputs():
 
 def test_the_spotlight_says_who_stands_toward_whom_and_what_drives_them():
     tie, cast = spotlight_inputs()
-    text = render_spotlight(tie, cast, scope="writer")
+    text = render_spotlight(tie, cast)
     assert "Suvi toward Aino: She tolerates him and half-trusts him." in text
     assert "What drives Suvi in this tie: She wants to know whom he reports to." in text
     assert "The two people at its ends, in brief:" in text
-    assert "Suvi avoids and protects herself from" in text and "Aino avoids and protects himself from" in text
-    assert "Pekka" not in text and not leaked(text) and "themselves" not in text
-
-
-def test_the_planners_briefs_add_each_ends_sketch_and_the_writers_do_not():
-    tie, cast = spotlight_inputs()
-    planner = render_spotlight(tie, cast, scope="planner")
-    writer = render_spotlight(tie, cast, scope="writer")
-    assert "Who Suvi is:" in planner and "Who Aino is:" in planner
-    assert "Who Suvi is:" not in writer and "Who Aino is:" not in writer
+    assert "Who Suvi is:" in text and "Who Aino is:" in text
+    assert "Pekka" not in text and not leaked(text)
 
 
 def test_a_spotlight_end_that_is_a_group_or_not_in_the_cast_gets_no_brief():
     req = generate_request()
     tie = {**req["ties"][2], "tie_from": "Aino", "tie_to": "The Harbour Board"}
-    text = render_spotlight(tie, req["cast"], scope="planner")
+    text = render_spotlight(tie, req["cast"])
     assert "Aino toward The Harbour Board" in text and "Who Aino is:" in text and "Harbour Board wants" not in text
-    assert render_spotlight(tie, [], scope="planner").count("\n") == 0               # nobody in the cast: the tie alone
+    assert render_spotlight(tie, []).count("\n") == 0               # nobody in the cast: the tie alone
 
 
 def test_a_spotlight_given_ids_reads_them_through_the_names():
     req = generate_request()
     names = {c["id"]: c["name"] for c in req["cast"]} | {"g1": "The Harbour Board"}
-    text = render_spotlight(req["ties"][2], req["cast"], scope="writer", names=names)
+    text = render_spotlight(req["ties"][2], req["cast"], names=names)
     assert "Aino toward The Harbour Board" in text and not leaked(text)
 
 
 def test_a_spotlight_with_empty_values_and_over_cap_values():
     tie, cast = spotlight_inputs()
-    bare = render_spotlight({**tie, "bond": "", "edge": ""}, [], scope="writer")
+    bare = render_spotlight({**tie, "bond": "", "edge": ""}, [])
     assert bare == "This chapter puts one tie in the spotlight: Suvi toward Aino." and "drives" not in bare
     report = Report()
     long = "She weighs every word she says to him. " * 20
-    text = render_spotlight({**tie, "edge": long, "bond": long}, cast, scope="planner", report=report)
+    text = render_spotlight({**tie, "edge": long, "bond": long}, cast, report=report)
     assert {c.split(":")[0] for c in report.clips} >= {"tie.bond", "tie.edge"} and len(text) < 3000
 
 
@@ -535,7 +549,7 @@ def _render_every_card(stop: str) -> list[tuple[str, str]]:
            ("setup", render_setup(setup, 1, 12)), ("history writer", render_history(events, 4, scope="writer", keep_full=1)),
            ("history planner", render_history(events, 4, scope="planner", keep_full=1)), ("story so far", render_story_so_far(events, 4, keep_full=1)),
            ("scene writer", render_scene(beat, scope="writer")), ("scene planner", render_scene(beat, scope="planner")),
-           ("spotlight", render_spotlight(tie, [person], scope="planner")), ("person brief", render_person_brief(person)),
+           ("spotlight", render_spotlight(tie, [person])), ("person brief", render_person_brief(person)),
            ("style", render_style(style, scope="writer")), ("shift", render_shift(shift, {"c1": "Suvi"}))]
     return out
 
@@ -589,9 +603,10 @@ def test_the_three_lines_that_ran_together_now_read_properly():
     assert "Suvi avoids and protects herself from: Being found out. Suvi holds a false belief or blind spot that sabotages her own aims: She hoards what she knows." in text
     world = {"name": "Coast", "rules": [{"statement": "Debts are written, never spoken", "cost": "A spoken debt is void.", "when_broken": "The board is shamed."}],
              "powers": [{"name": "The Board", "nature": "Seven men.", "hold": "It sets the tolls", "felt": "A fee"}]}
+    assert "Debts are written, never spoken. Cost: A spoken debt is void. When broken: The board is shamed." in render_world(world, scope="planner")
     out = render_world(world, scope="writer")
-    assert "Debts are written, never spoken. Cost: A spoken debt is void. When broken: The board is shamed." in out
-    assert "The Board: Seven men. How it holds power: It sets the tolls. How ordinary people feel it: A fee." in out
+    assert "Debts are written" not in out
+    assert "The Board: Seven men. Holds power by: It sets the tolls. Felt as: A fee." in out
 
 
 def test_a_value_that_already_ends_a_sentence_is_not_given_another_stop():
@@ -675,17 +690,18 @@ def test_the_element_is_clipped_to_the_one_cap():
 def test_the_world_leaves_out_the_pressure_element_once_and_only_that_one():
     world = generate_request()["world"]
     rule = world["rules"][0]
-    plain = render.render_world(world, scope="writer")
+    plain = render.render_world(world, scope="planner")
     assert rule["statement"] in plain
-    cut = render.render_world(world, scope="writer", without={"kind": "rule", "statement": rule["statement"]})
+    assert rule["statement"] not in render.render_world(world, scope="writer")              # the writer reads the pressure rule on the pressure line alone
+    cut = render.render_world(world, scope="planner", without={"kind": "rule", "statement": rule["statement"]})
     assert rule["statement"] not in cut and all(r["statement"] in cut for r in world["rules"][1:])
     thing = world["objects"][0]
     cut = render.render_world(world, scope="planner", without={"kind": "object", "name": thing["name"]})
     assert thing["description"] not in cut and all(o["description"] in cut for o in world["objects"][1:])
     twice = {**world, "rules": [world["rules"][0], dict(world["rules"][0])]}                      # two items alike: only the first match goes
-    assert render.render_world(twice, scope="writer", without={"kind": "rule", "statement": rule["statement"]}).count(rule["statement"]) == 1
-    assert render.render_world(world, scope="writer", without=None) == plain
-    assert render.render_world(world, scope="writer", without={"kind": "object", "name": rule["statement"]}) == plain      # a name that is no item's leaves it be
+    assert render.render_world(twice, scope="planner", without={"kind": "rule", "statement": rule["statement"]}).count(rule["statement"]) == 1
+    assert render.render_world(world, scope="planner", without=None) == plain
+    assert render.render_world(world, scope="planner", without={"kind": "object", "name": rule["statement"]}) == plain      # a name that is no item's leaves it be
 
 
 def test_the_scene_block_shows_the_pressure_next_to_the_beat():
@@ -748,22 +764,22 @@ def _prompts(explicitness: str, genre: str = "Harbour noir, small-town and damp"
 def test_implied_adds_no_baseline_anywhere():
     writer, planner = _prompts("implied")
     assert planner == "" and "commonplace" not in writer
-    assert render.render_baseline({"explicitness": "implied"}, scope="writer") == ""
-    assert render.render_baseline({}, scope="writer") == ""
+    assert render.render_baseline({"explicitness": "implied"}, scope="planner") == ""
+    assert render.render_baseline({}, scope="planner") == ""
 
 
-def test_shown_states_the_baseline_once_after_the_voice_rule_and_leaves_the_ends_alone():
+def test_shown_states_the_baseline_for_the_planner_and_the_writer_has_the_explicitness_directive_once():
     writer, planner = _prompts("shown")
     assert planner and "commonplace" in planner
-    baseline = render.render_baseline({"explicitness": "shown"}, scope="writer")
-    assert writer.count(baseline) == 1
+    assert render.render_baseline({"explicitness": "shown"}, scope="writer") == ""            # the writer's stance is the directive in its voice block
+    assert writer.count("commonplace") == 1
     voice = writer.split("## The voice of the story\n")[1].split("\n\n## ")[0]
-    assert voice.rstrip().endswith(baseline) and "Person and tense are rules" in voice.split(baseline)[0]
+    assert "commonplace" in voice and "Keep every sentence in the voice above" in voice
     assert writer.startswith("You are a novelist") and writer.rstrip().endswith("so that it reads whole and ends on a finished beat.")
 
 
 def test_the_baseline_is_the_same_for_every_genre_and_names_no_subject():
     texts = {_prompts("shown", g)[1] for g in ("Harbour noir", "Cozy fantasy", "Wuxia", "Island comedy")}
     assert len(texts) == 1
-    for line in (render.render_baseline({"explicitness": "shown"}, scope=s) for s in ("writer", "planner")):
+    for line in (render.render_baseline({"explicitness": "shown"}, scope="planner"),):
         assert not re.search(r"violen|sex|intima|romance|blood|war|crime|magic|fantasy|noir", line, re.I)

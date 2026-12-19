@@ -12,8 +12,8 @@ COUNT = 20
 MIDDLE = (2, 14, 19)          # 14 and 19 sat in the old "late" tier (from ceil(20 * 2 / 3)); 2 sat before it
 LAST = COUNT
 
-SHARED_CRAFT_SENTENCE = ("By the end of the chapter the collision between the protagonist's aim and the tie in the spotlight must be settled on the page: "
-                         "show how it ends, through what people do and say, and let it cost something that stays spent.")
+SHARED_CRAFT_SENTENCE = ("Settle the collision between the protagonist's aim and the tie in the spotlight on the page, "
+                         "through what people do and say, at a cost that stays spent.")
 
 
 def plan_prompts(chapter: int) -> dict[str, str]:
@@ -66,7 +66,6 @@ def test_chapters_2_14_and_19_get_the_same_chapter_note_in_every_planner_prompt(
 def test_every_chapter_is_asked_to_show_its_collision_settled_on_the_page(chapter):
     p = write_prompts(chapter)
     assert SHARED_CRAFT_SENTENCE in p["write"]                                      # word for word the same in the middle and the last chapter
-    assert "cannot be taken back" in p["write"]
     assert ended(p["events"]) and "how the chapter answered what" in p["shifts"], (p["events"][-600:], p["shifts"][-600:])
 
 

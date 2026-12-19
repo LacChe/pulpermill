@@ -77,12 +77,38 @@ def sections(prompt: str) -> dict[str, str]:
 
 # ---- the writer prompt ----------------------------------------------------------------------------------------------------
 
+def test_the_writer_prompt_holds_no_schema_lead_in_text_for_a_field_that_has_a_writer_label():
+    """The schema's lead-ins and item templates teach the model that fills a card how to design a value. A field with a writer label shows the
+    label alone: no literal run of its schema wording (at least 12 characters between the {tokens}) reaches the write prompt."""
+    from pulpermill.prompts import textfiles as tx
+    prompt = gen.write_prompt(base())
+    labelled = tx.prompt_text("frames")["field_text"]["writer"]
+    checked = 0
+    for card, fields in labelled.items():
+        for key in fields:
+            schema = tx.schema_text(card)["fields"][key]
+            for wording in (schema.get("lead_in"), schema.get("lead_in_one"), schema.get("item_template")):
+                for run in re.split(r"\{\w+\}", wording or ""):
+                    run = run.strip(" \n.:;,")
+                    if len(run) >= 12:
+                        checked += 1
+                        assert run not in prompt, f"{card}.{key}: schema wording {run!r} reaches the writer prompt"
+    assert checked > 10
+
+
+def test_the_spotlight_drive_is_in_the_writer_prompt_once_and_the_tie_has_no_section_of_its_own():
+    request = one_tie()
+    tie = next(t for t in request["ties"] if t["id"] == request["beat"]["spotlight"])
+    prompt = gen.write_prompt(request)
+    assert prompt.count(tie["edge"]) == 1 and "## The tie in the spotlight" not in prompt and "in brief" not in prompt
+
+
 def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_story_so_far():
     prompt = gen.write_prompt(base())
     for needed in ("Suvi hides the ledger in the quay stores", "Dusk, the second day", "The people on stage are Suvi and Marit", "Narrate in the first person",
-                   "Person and tense are rules", "The character's name is Marit", "She closed the door on the quay and did not look back.",
+                   "Keep every sentence in the voice above", "Marit, ", "She closed the door on the quay and did not look back.",
                    "Chapter 1 ended with the passage below", "Suvi learned the board has the ledger", "chapter 2 of 8", "in English",
-                   "The Board [offstage]", "wants of their own", "did not see coming", "no labels, no headings"):
+                   "The Board [offstage]", "let what people want, fear and get wrong decide", "no labels and no headings"):
         assert needed in prompt, needed
     assert prompt.index("## The plan for this chapter") < prompt.index("## The people on stage")      # the plan is the spine, read first
     assert prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")            # the task is said again at the end, with the cap
@@ -90,15 +116,14 @@ def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_
     assert "1800" not in prompt
 
 
-RULE = "The cast is fixed, and a name for anyone else would be a new character the reader has to keep track of."
+RULE = "The cast is fixed. Anyone outside it stays unnamed and is referred to by what they do or by one telling detail; only places, events and things have names."
 
 
 def test_the_rule_about_people_beyond_the_cast_is_stated_once_in_the_plan_block_and_not_in_the_craft_paragraphs():
     prompt = gen.write_prompt(base())
-    assert prompt.count(RULE) == 1 and prompt.count("none of them has a name") == 1
+    assert prompt.count(RULE) == 1
     plan_block = prompt.split("## The plan for this chapter")[1].split("## ")[0]
-    assert RULE in plan_block and "by what they do or by one telling detail, in the narration and in what people say to them" in plan_block
-    assert "only places, events and things do" in plan_block               # only people are limited to the card names
+    assert RULE in plan_block                                               # only people are limited to the card names: places, events and things have names
     craft = prompt.split("## How to write it")[1]
     assert "cast is fixed" not in craft and "has a name" not in craft              # no second statement of it in the craft paragraphs
     assert prompt.index(RULE) < prompt.index("## The people on stage")           # near the top, with the plan, not in the closing paragraphs
@@ -106,12 +131,12 @@ def test_the_rule_about_people_beyond_the_cast_is_stated_once_in_the_plan_block_
         assert gone not in prompt, gone
 
 
-def test_the_writer_craft_has_three_paragraphs_and_a_change_paragraph_and_no_minor_character_paragraph():
+def test_the_writer_craft_has_an_interest_paragraph_and_a_change_paragraph_and_no_minor_character_paragraph():
     w = load_text("generate")
     assert "craft_people" not in w
     prompt = gen.write_prompt(base())
     craft = prompt.split("## How to write it")[1].split("Write only the text")[0].strip().split("\n\n")
-    assert len(craft) == 4 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("By the end of the chapter")
+    assert len(craft) == 2 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("Settle the collision")
 
 
 def test_the_prompt_holds_no_ids_and_no_raw_option_keys():
@@ -127,10 +152,11 @@ def test_the_prompt_holds_no_ids_and_no_raw_option_keys():
 
 def test_the_spotlight_tie_is_shown_when_the_plan_names_it():
     prompt = gen.write_prompt(one_tie())
-    assert "## The tie in the spotlight" in prompt and "What drives Marit in this tie: to bring her daughter home" in prompt
+    assert "## The tie in the spotlight" not in prompt                       # the tie is said once in the plan line and its drive once in the ties list
+    assert "Drives Marit: to bring her daughter home" in prompt and prompt.count("to bring her daughter home") == 1
     assert "The tie in the spotlight is Marit toward Suvi" in prompt
     ambiguous = gen.write_prompt(legacy(base()))                  # an older page sent no id, and both ties are named in this plan, so none is singled out
-    assert "## The tie in the spotlight" not in ambiguous
+    assert "The tie in the spotlight is" not in ambiguous.split("## The people on stage")[0]
     assert "The tie in the spotlight is Marit toward Suvi" in gen.write_prompt(base())      # with the id the tie is known even though both are named
 
 
@@ -155,7 +181,7 @@ def test_the_first_and_the_last_chapter_are_written_differently():
     assert len({p_first, p_last, p_mid}) == 3
 
 
-SHARED_CRAFT = "must be settled on the page: show how it ends, through what people do and say, and let it cost something that stays spent."
+SHARED_CRAFT = "Settle the collision between the protagonist's aim and the tie in the spotlight on the page, through what people do and say, at a cost that stays spent."
 
 
 def test_every_chapter_is_told_to_settle_its_collision_on_the_page_with_the_same_force():
@@ -163,7 +189,7 @@ def test_every_chapter_is_told_to_settle_its_collision_on_the_page_with_the_same
              "setup": {"protagonist": "c0000001", "normal": "Tides and ledgers.", "disruption": "The ledger is gone.", "chapter_count": 8}}
     for request in (first, base(), {**base(), "chapter": 8}):
         prompt = gen.write_prompt(request)
-        assert SHARED_CRAFT in prompt and "cannot be taken back" in prompt and "it is where the collision of this chapter is shown decided" in prompt
+        assert SHARED_CRAFT in prompt and "where its collision is shown decided" in prompt
     assert "nothing new opened" in gen.write_prompt({**base(), "chapter": 8}) and "nothing new opened" not in gen.write_prompt(base())
 
 
@@ -197,7 +223,7 @@ def test_the_squeeze_cuts_oldest_history_then_world_then_cast_and_never_the_plan
     assert c[k] != b[k]
     for f in budget.SQUEEZES:
         s = sections(prompts[f])
-        for never in ("The plan for this chapter", "The voice of the story", "The tie in the spotlight", "How the last chapter ended", "How to write it"):
+        for never in ("The plan for this chapter", "The voice of the story", "How the last chapter ended", "How to write it"):
             assert s[never] == full[never], (f, never)
     assert f"Chapter {request['chapter'] - 1}" in sections(prompts[0.3])[h]       # the newest history is the last to go
 
@@ -279,11 +305,11 @@ def test_the_write_check_speaks_only_when_the_chapter_is_far_over_the_cap(n, fla
 
 def test_the_plan_section_asks_for_a_full_scene_per_point_sized_by_the_cap():
     request = base()
-    assert "a full scene of about 300 words" in gen.write_prompt(request)
+    assert "a scene of about 300 words" in gen.write_prompt(request)
     request["setup"] = {**request.get("setup", {}), "chapter_words": 600}
-    assert "a full scene of about 150 words" in gen.write_prompt(request)
+    assert "a scene of about 150 words" in gen.write_prompt(request)
     request["language"] = "zh"
-    assert "a full scene of about 300 Chinese characters" in gen.write_prompt(request)
+    assert "a scene of about 300 Chinese characters" in gen.write_prompt(request)
 
 
 def test_the_setups_chapter_words_sets_the_cap_the_aim_the_check_and_the_token_budget():
@@ -495,7 +521,7 @@ def test_the_chapter_is_the_writers_text_and_nothing_else():
 
 
 def test_the_version_follows_the_wording():
-    assert "+generate:generate-19:" in load_prompter("mill").version
+    assert "+generate:generate-20:" in load_prompter("mill").version
 
 
 # ---- A5: the spotlight tie is named by id -------------------------------------------------------------------------------
@@ -523,7 +549,7 @@ def test_the_mill_picks_the_tie_by_id_where_name_matching_would_find_two():
     assert identified and [t["id"] for t in candidates] == ["t1000003"]
     prompt = gen.write_prompt(request)
     assert "The tie in the spotlight is Suvi toward Marit: friend" in prompt
-    assert "What drives Suvi in this tie: to keep Marit from learning where the ledger is" in prompt and "What drives Marit in this tie" not in prompt
+    assert "Drives Suvi: to keep Marit from learning where the ledger is" in prompt and prompt.count("to keep Marit from learning where the ledger is") == 1
     assert "to keep Marit from learning where the ledger is" in gen.events_prompt(request, CHAPTER)
     handle = Kit(request).handles.of_card("entanglements")[0].of("ties", "t1000003")
     shifts = gen.shifts_prompt(request, Kit(request), EVENTS)
@@ -731,7 +757,7 @@ def test_the_shifts_prompt_gets_the_summary_facts_and_never_the_prose():
 
 # ---- the pressure (world-pressure-2): the writer's line, the judge, the notes -----------------------------------------------------------
 
-SENTENCE = "to work. It comes into play in one concrete moment of the collision"
+SENTENCE = "to work: in one moment of the collision it acts on the aim or the tie"
 
 
 def pressed(kind="rule") -> dict:
@@ -768,7 +794,7 @@ def test_the_writer_gets_the_pressure_line_and_the_element_once_in_the_scene_blo
     a, b = gen.write_prompt(plain), gen.write_prompt(request)
     assert list(sections(a)) == list(sections(b)) and a.count(SENTENCE) == 0 and b.count(SENTENCE) == 1
     phrase = request["pressure"]["statement"] if kind == "rule" else request["pressure"]["description"]
-    assert a.count(phrase) == 1 and b.count(phrase) == 1
+    assert a.count(phrase) == 0 and b.count(phrase) == 1                  # the writer reads no rule, and an object by name only, unless the pressure line shows it
     scene = [body for body in sections(b).values() if SENTENCE in body][0]
     assert phrase in scene and "Suvi hides the ledger" in scene                               # next to the plan, in the same block
     assert request["beat"]["pressure"] not in b                                              # the id never reaches the prompt
