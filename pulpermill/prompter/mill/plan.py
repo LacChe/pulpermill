@@ -16,7 +16,7 @@ from pulpermill.prompter.base import Flow, Step
 
 from . import advance, common, decide, driver, repeat, select
 
-VERSION = "plan-30"
+VERSION = "plan-31"
 IDEA = "idea"            # in choose mode: the number (1 to 3) of the idea the plan builds on, which is also the number of its combination; the reply turns it into `picked`
 IDEA_USE = "idea_use"      # the plan step's own account of which brainstorm idea it built on: for the run's trace only, never in the reply
 MAX_OUTPUT = 1000          # where + when + aim + about 150 words of plan, with room to spare; the context keeps this much free
@@ -75,6 +75,16 @@ def route_text(request: dict, w: dict, factor: float = 1.0) -> str:
             line += " " + r.sentence(r.s(e["note"]))
         lines.append(line)
     return (w["route_lead"] + "\n" + "\n".join(lines)) if lines else ""
+
+
+def route_here(request: dict, w: dict, factor: float = 1.0, note: bool = True) -> str:
+    """The route's line for this chapter alone: its role, and the note when it has one. "" with no route entry for this chapter, so a prompt
+    without a route is unchanged. The brainstorm and the decider add it to their task with the note; the plan has the note in its route block already, so it takes the role alone."""
+    here = next((e for e in route_of(request, factor) if int(e["chapter"]) == int(request["chapter"])), None)
+    if not here:
+        return ""
+    line = w["route_role_line"].format(role=w["route_roles"].get(here.get("role"), here.get("role")))
+    return line + (" " + w["route_note_line"].format(note=r.sentence(r.s(here["note"]))) if note and r.s(here.get("note")) else "")
 
 
 def route_returns(request: dict, names: dict[str, str]) -> bool:
@@ -365,6 +375,7 @@ def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dic
     role = w["brainstorm_role"].format(chapter=chapter, total=total) if total else w["brainstorm_role_unknown_total"].format(chapter=chapter)
     task = _task_block(c, "brainstorm_method")
     task.append(w["brainstorm_task"])
+    task.append(route_here(request, w, factor))
     task.append(w["brainstorm_outcomes"])
     if combos is not None:
         task.append(w["brainstorm_combos"])
@@ -439,7 +450,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
     ]
     routed = {int(e["chapter"]): e for e in route_of(request, factor)}
     if chapter in routed:
-        task.append(w["route_role_line"].format(role=w["route_roles"].get(routed[chapter].get("role"), routed[chapter].get("role"))))
+        task.append(route_here(request, w, factor, note=False))
     if chapter + 1 in routed:
         nxt = routed[chapter + 1]
         task.append(w["route_next"].format(tie=nxt.get("tie", ""), pressure=w["route_next_pressure"].format(pressure=str(nxt["pressure"]).strip().rstrip(".")) if nxt.get("pressure") else ""))

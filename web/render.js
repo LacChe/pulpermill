@@ -144,6 +144,12 @@ function isCodeFilled(field) {
   return field.filled_by === "code" && !field.ref && !field.options;
 }
 
+// The route's note on a beat is set by code but the writer may edit it. It shows only while it has text, so a beat the route did not
+// make looks as it always did.
+function isRouteNote(field, ctx) {
+  return field.key === "note" && field.input === "textarea" && field.filled_by === "code" && ctx.card?.id === "outline";
+}
+
 function checkControl(field, values, scope, ctx) {
   const box = el("input", { type: "checkbox", disabled: isCodeFilled(field) });
   box.checked = Boolean(values[field.key]);
@@ -334,6 +340,8 @@ function toggleBlock(group, index, values, path, ctx, scope) {
 
 // One field of one object (a card, or one item in a list). `values` is that object; it is changed in place.
 function fieldBlock(field, values, path, ctx, scope) {
+  const routeNote = isRouteNote(field, ctx);
+  if (routeNote) field = { ...field, filled_by: "planner" };          // editable like the plan text; only its visibility follows the value
   const block = el("div", { class: isCodeFilled(field) ? "field field-system" : "field", "data-path": path });
   // A plain value only the system sets (a chapter number, a fingerprint) has nothing for the writer to read or edit.
   // The "may no longer fit" flag is a checkbox and stays: it shows when it is on.
@@ -364,6 +372,11 @@ function fieldBlock(field, values, path, ctx, scope) {
   }
 
   const onInput = (next) => { values[field.key] = next; ctx.changed(); };
+  if (routeNote) {
+    const sync = () => { block.hidden = !isFilled(values[field.key]) && !block.contains(document.activeElement); };
+    scope.live.push(sync);
+    sync();
+  }
   if (field.input === "select" && field.ref) block.append(pickerControl(field, values, path, ctx, scope));
   else if (field.input === "select-multiple") block.append(multiPickerControl(field, values, path, ctx, scope));
   else if (field.input === "checkbox") {
