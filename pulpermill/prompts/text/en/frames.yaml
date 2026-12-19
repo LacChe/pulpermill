@@ -32,7 +32,6 @@ field_text:
       places: {lead_in: "Places, each with its effect on people:\n{items}", item_template: "{name}: {description} Effect on people: {effect}"}
       objects: {lead_in: "Things, each with why it matters:\n{items}", item_template: "{name}: {description} Matters because: {significance}"}
       powers: {lead_in: "Powers, each with how it holds power and how it is felt:\n{items}", item_template: "{name}: {nature} Holds power by: {hold} Felt as: {felt}"}
-      rules: {lead_in: "Rules, each with its cost and what follows when broken:\n{items}", item_template: "{statement} Cost: {cost} If broken: {when_broken}"}
       terms: {lead_in: "Terms used in the setting: {items}"}
   planner: &full_wording
     characters:

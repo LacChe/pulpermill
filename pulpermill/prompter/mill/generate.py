@@ -84,8 +84,10 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
         scene_beat["pressure"] = pressure          # in words, from the request; the pressure sentence is the first thing a squeeze drops
     if spot:
         scene_beat["spotlight"] = spot
+    who = protagonist_name(request, names)
+    full_cards = {x for x in (spot["tie_from"], spot["tie_to"], who) if x} if spot else None       # the spotlight tie's ends and the protagonist, whose aim it is
     with tx.squeeze(cast_f):
-        cast_text = r.render_cast(cast, scope="writer", ends={spot["tie_from"], spot["tie_to"]} if spot else None)
+        cast_text = r.render_cast(cast, scope="writer", ends=full_cards)
     with tx.squeeze(world_f):
         world_text = r.render_world(world, scope="writer", place=r.s(beat.get("where")) or None,
                                     in_play=r.groups_in_play({"ties": ties}), in_hand=in_hand, without=pressure)
@@ -102,7 +104,6 @@ def write_prompt(request: dict, factor: float = 1.0) -> str:
     style = r.render_style(request.get("style") or {}, scope="writer")
     voice_rule = w["voice_rule"]
 
-    who = protagonist_name(request, names)
     follows = w["role_follows"].format(protagonist=who) if who else ""
     role = w["role"].format(chapter=chapter, total=total, language=lang, follows=follows) if total else w["role_unknown_total"].format(chapter=chapter, language=lang, follows=follows)
     blocks = [
