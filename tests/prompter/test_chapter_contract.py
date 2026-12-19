@@ -12,8 +12,8 @@ COUNT = 20
 MIDDLE = (2, 14, 19)          # 14 and 19 sat in the old "late" tier (from ceil(20 * 2 / 3)); 2 sat before it
 LAST = COUNT
 
-SHARED_CRAFT_SENTENCE = ("By the end of the chapter the collision between the protagonist's aim and the tie in the spotlight must be settled on the page: "
-                         "show how it ends, through what people do and say, and let it cost something that stays spent.")
+SHARED_CRAFT_SENTENCE = ("Settle the collision between the protagonist's aim and the tie in the spotlight on the page, "
+                         "through what people do and say, at a cost that stays spent.")
 
 
 def plan_prompts(chapter: int) -> dict[str, str]:

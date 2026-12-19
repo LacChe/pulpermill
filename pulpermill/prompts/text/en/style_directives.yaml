@@ -57,6 +57,22 @@ directives:
     distinct: "Give each speaker a different sentence length, vocabulary and habit, so each line is recognisable as theirs before the tag arrives."
     uniform: "Give the cast one shared way of speaking."
 
+# The options whose directive only says again what the expansion above it says. The writer reads the expansion alone; the style-fit check
+# reads both (scope "fit"). A directive that adds a behaviour (a number, a placement, a scope) is not listed.
+restated:
+  distance: [external, close, deep]
+  humor: [dry, absurd]
+  pacing: [balanced]
+  rhythm: [varied]
+  diction: [plain, ornate]
+  formality: [casual]
+  imagery: [literal]
+  edge: [clean, coarse]
+  attitude: [earnest, wry]
+  amount: [abundant]
+  directness: [direct, subtext]
+  polish: [naturalistic, stylised]
+
 # A standing stance for the whole story, stated for the planner so the plan agrees with the prose. The writer has the explicitness directive above. Only an option that changes how the story works as a whole has an entry: `implied` is the
 # ordinary story and has none, so its prompts are exactly as they were. Worded without genre or subject, so it fits any story.
 baseline:

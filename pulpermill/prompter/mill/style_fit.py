@@ -33,7 +33,7 @@ def build_prompt(request: dict, factor: float = 1.0) -> str:
         portrait = (portrait if portrait != w["protagonist_bare"].format(name=name) else "") + "\n" + w["behaviors_lead"].format(name=name, items="; ".join(habits))
     return "\n\n".join([
         w["role"],
-        w["voice_lead"] + "\n" + r.render_style(request.get("style") or {}, scope="writer"),
+        w["voice_lead"] + "\n" + r.render_style(request.get("style") or {}, scope="fit"),
         w["person_lead"] + "\n" + common.clip(portrait, factor, floor=400),
         w["task"] + " " + w["preference"],
         w["output"].format(language=language_name(request.get("language"))),

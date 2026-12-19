@@ -101,7 +101,7 @@ def test_rule7_the_writer_gets_the_plan_and_moves_through_its_four_points_withou
     prompt = prompts("generate", gen_with())["write"]
     plan_section = sections(prompt)["The plan for this chapter"]
     assert gen_with()["beat"]["plan"] in plan_section
-    assert "four points, Act 1 to Act 4" in plan_section and "no labels, no headings" in plan_section
+    assert "four points, Act 1 to Act 4" in plan_section and "no labels and no headings" in plan_section
 
 
 # ---- rule 4 (what a test can see of it): the aim is concrete and collides with the spotlight tie --------------------------------
@@ -237,9 +237,9 @@ def test_rule7_the_writer_prompt_carries_the_plan_and_where_the_chapter_stands()
 def test_rule3_the_writer_is_asked_for_an_interesting_story_in_prose_not_for_a_list_to_cover():
     prompt = prompts("generate", gen_with())["write"]
     craft = sections(prompt)["How to write it"]
-    assert "Make this a chapter someone wants to keep reading" in craft and "something is at stake" in craft and "specific detail to the generic one" in craft and "surprising" not in craft
+    assert "Make this a chapter someone wants to keep reading" in craft and "at stake" in craft and "use specific detail" in craft and "surprising" not in craft
     assert not re.search(r"^\s*(?:[-*•]|\d+[.)])\s", prompt, flags=re.M), "the writer prompt holds a bulleted or numbered list"
-    assert "no list of events" in prompt and prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")
+    assert "one continuous chapter" in prompt and prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")
 
 
 # ---- the squeeze: what is never cut ---------------------------------------------------------------------------------------------------

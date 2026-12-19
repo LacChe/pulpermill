@@ -108,7 +108,7 @@ def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_
     for needed in ("Suvi hides the ledger in the quay stores", "Dusk, the second day", "The people on stage are Suvi and Marit", "Narrate in the first person",
                    "Keep every sentence in the voice above", "Marit, ", "She closed the door on the quay and did not look back.",
                    "Chapter 1 ended with the passage below", "Suvi learned the board has the ledger", "chapter 2 of 8", "in English",
-                   "The Board [offstage]", "Let what people want, fear, hold dear and get wrong decide", "no labels, no headings"):
+                   "The Board [offstage]", "let what people want, fear and get wrong decide", "no labels and no headings"):
         assert needed in prompt, needed
     assert prompt.index("## The plan for this chapter") < prompt.index("## The people on stage")      # the plan is the spine, read first
     assert prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")            # the task is said again at the end, with the cap
@@ -136,7 +136,7 @@ def test_the_writer_craft_has_an_interest_paragraph_and_a_change_paragraph_and_n
     assert "craft_people" not in w
     prompt = gen.write_prompt(base())
     craft = prompt.split("## How to write it")[1].split("Write only the text")[0].strip().split("\n\n")
-    assert len(craft) == 2 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("By the end of the chapter")
+    assert len(craft) == 2 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("Settle the collision")
 
 
 def test_the_prompt_holds_no_ids_and_no_raw_option_keys():
@@ -181,7 +181,7 @@ def test_the_first_and_the_last_chapter_are_written_differently():
     assert len({p_first, p_last, p_mid}) == 3
 
 
-SHARED_CRAFT = "must be settled on the page: show how it ends, through what people do and say, and let it cost something that stays spent."
+SHARED_CRAFT = "Settle the collision between the protagonist's aim and the tie in the spotlight on the page, through what people do and say, at a cost that stays spent."
 
 
 def test_every_chapter_is_told_to_settle_its_collision_on_the_page_with_the_same_force():
@@ -189,7 +189,7 @@ def test_every_chapter_is_told_to_settle_its_collision_on_the_page_with_the_same
              "setup": {"protagonist": "c0000001", "normal": "Tides and ledgers.", "disruption": "The ledger is gone.", "chapter_count": 8}}
     for request in (first, base(), {**base(), "chapter": 8}):
         prompt = gen.write_prompt(request)
-        assert SHARED_CRAFT in prompt and "it is where the collision of this chapter is shown decided" in prompt
+        assert SHARED_CRAFT in prompt and "where its collision is shown decided" in prompt
     assert "nothing new opened" in gen.write_prompt({**base(), "chapter": 8}) and "nothing new opened" not in gen.write_prompt(base())
 
 
@@ -305,11 +305,11 @@ def test_the_write_check_speaks_only_when_the_chapter_is_far_over_the_cap(n, fla
 
 def test_the_plan_section_asks_for_a_full_scene_per_point_sized_by_the_cap():
     request = base()
-    assert "a full scene of about 300 words" in gen.write_prompt(request)
+    assert "a scene of about 300 words" in gen.write_prompt(request)
     request["setup"] = {**request.get("setup", {}), "chapter_words": 600}
-    assert "a full scene of about 150 words" in gen.write_prompt(request)
+    assert "a scene of about 150 words" in gen.write_prompt(request)
     request["language"] = "zh"
-    assert "a full scene of about 300 Chinese characters" in gen.write_prompt(request)
+    assert "a scene of about 300 Chinese characters" in gen.write_prompt(request)
 
 
 def test_the_setups_chapter_words_sets_the_cap_the_aim_the_check_and_the_token_budget():
@@ -521,7 +521,7 @@ def test_the_chapter_is_the_writers_text_and_nothing_else():
 
 
 def test_the_version_follows_the_wording():
-    assert "+generate:generate-19:" in load_prompter("mill").version
+    assert "+generate:generate-20:" in load_prompter("mill").version
 
 
 # ---- A5: the spotlight tie is named by id -------------------------------------------------------------------------------
@@ -757,7 +757,7 @@ def test_the_shifts_prompt_gets_the_summary_facts_and_never_the_prose():
 
 # ---- the pressure (world-pressure-2): the writer's line, the judge, the notes -----------------------------------------------------------
 
-SENTENCE = "to work. It comes into play in one concrete moment of the collision"
+SENTENCE = "to work: in one moment of the collision it acts on the aim or the tie"
 
 
 def pressed(kind="rule") -> dict:

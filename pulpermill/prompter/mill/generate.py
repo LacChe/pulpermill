@@ -19,7 +19,7 @@ from pulpermill.schema.setup import WORDS_DEFAULT
 from . import common
 from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, squeeze_cuts, tiers, _norm
 
-VERSION = "generate-19"
+VERSION = "generate-20"
 
 # The chapter's length: at most the Setup's `chapter_words` (WORDS_DEFAULT when it is blank, decided 3 Nov), or twice that many Han characters for
 # Chinese (as in tools/trial_checks.mjs). WRITE_TOKENS is the safety net for the default cap, so a chapter is never cut mid-sentence, not a target;

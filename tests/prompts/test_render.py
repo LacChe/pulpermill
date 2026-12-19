@@ -82,12 +82,14 @@ def test_style_writer_has_the_hard_rules_and_each_directive():
     style = generate_request()["style"]
     text = render_style(style, scope="writer")
     texts = tx.schema_text("style")["fields"]
-    directives = tx.prompt_text("style_directives")["directives"]
+    loaded = tx.prompt_text("style_directives")
+    directives = loaded["directives"]
     assert texts["person"]["options"]["first"]["expand"] in text
     assert texts["tense"]["options"]["past"]["expand"] in text
     for key in ("distance", "humor", "pacing", "rhythm", "diction", "attitude", "amount", "directness"):
         value = style[key]
-        assert texts[key]["options"][value]["expand"] + " " + directives[key][value] in text
+        restated = value in loaded["restated"].get(key, [])
+        assert texts[key]["options"][value]["expand"] + ("" if restated else " " + directives[key][value]) in text
     assert "About the narrator: The narrator is Suvi" in text
     assert "Pekka never finishes" in text
     assert "Let this decide what the narrator notices, in every scene." in text
@@ -381,7 +383,7 @@ def test_the_writers_scene_begins_in_motion_and_the_planners_does_not():
 
 def test_the_writer_is_told_that_people_outside_the_spotlight_tie_are_supporting():
     cast = [{"id": "c0000001", "name": "Suvi"}, {"id": "c0000002", "name": "Aino"}]
-    note = "People outside the spotlight tie are supporting: they can pull on the tie or react to it, and the scene stays about the tie."
+    note = "People outside the spotlight tie are supporting and serve the tie."
     assert note in render_cast(cast, scope="writer")
     assert note not in render_cast(cast, scope="planner")
 

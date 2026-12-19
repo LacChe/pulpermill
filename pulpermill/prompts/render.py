@@ -154,7 +154,9 @@ def render_style(style: dict, *, scope: str = "writer", report: Report | None = 
                     continue
                 piece = spec["options"][value]["expand"]
                 extra = directives["directives"].get(key, {}).get(value)
-                pieces.append(f"{piece} {extra}" if extra and scope == "writer" else piece)
+                if scope == "writer" and value in directives["restated"].get(key, ()):
+                    extra = None                                   # the writer reads the expansion alone; the style-fit check ("fit") reads both
+                pieces.append(f"{piece} {extra}" if extra and scope != "planner" else piece)
             else:                                            # lens and genre: a lead-in, then one sentence of use
                 extra = directives["lead_in_extra"].get(key, "")
                 pieces.append(f"{fill(spec['lead_in'], {'value': value.rstrip('.')})} {extra}".strip())
@@ -626,13 +628,13 @@ def pressure_kind(pressure: dict | None) -> str:
     return tx.prompt_text("frames")[f"pressure_kind_{kind}"] if kind in ("rule", "object") else ""
 
 
-def render_pressure(pressure: dict | None, *, report: Report | None = None) -> str:
-    """The chapter's pressure: one sentence that makes the rule or object a part of the collision (by its kind), then the element once, in words.
-    Empty when there is no pressure."""
+def render_pressure(pressure: dict | None, *, report: Report | None = None, scope: str = "planner") -> str:
+    """The chapter's pressure: one sentence that makes the rule or object a part of the collision (by its kind; the writer's is a short one), then
+    the element once, in words. Empty when there is no pressure."""
     element = pressure_element(pressure, report=report)
     if not element:
         return ""
-    return tx.prompt_text("frames")[f"pressure_line_{pressure['kind']}"] + "\n" + sentence(element)
+    return tx.prompt_text("frames")[f"pressure_{'writer' if scope == 'writer' else 'line'}_{pressure['kind']}"] + "\n" + sentence(element)
 
 
 def render_scene(beat: dict, *, scope: str, report: Report | None = None) -> str:
@@ -656,7 +658,7 @@ def render_scene(beat: dict, *, scope: str, report: Report | None = None) -> str
         "aim": sentence(clip(beat.get("aim"), c["aim"], "beat.aim", report)),
         "plan": sentence(clip(beat.get("plan"), c["plan"], "beat.plan", report)),
     }
-    parts = [fill(tx.field("outline", "beats")["item_template"], tokens, drop_first=True), render_pressure(beat.get("pressure"), report=report)]
+    parts = [fill(tx.field("outline", "beats")["item_template"], tokens, drop_first=True), render_pressure(beat.get("pressure"), report=report, scope=scope)]
     if cast:
         parts.append(fr["scene_minor_roles"])
     if scope == "writer":
