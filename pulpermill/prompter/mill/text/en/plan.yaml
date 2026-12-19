@@ -226,3 +226,5 @@ route_role_line: "This chapter's part in the story is {role}; let the chapter do
 route_next: "The next chapter is about {tie}{pressure}. Let the closing consequence of this chapter leave something that chapter can pick up; do not start that chapter's story here."
 route_next_pressure: ", and it puts this to work: {pressure}"
 brainstorm_used_returning: "This chapter returns to a tie an earlier chapter was built on, so it may share who stands in the way. Every idea must still differ from every line of the kinds already used above in the kind of turning point and in the kind of consequence left standing at the end. Changing only surface details, the place, the time or an object, does not count as different."
+route_note_line: "The route's note for it: {note}"
+decide_route: "When options are close, prefer the one that does that work; it is part of how far an option moves the story."

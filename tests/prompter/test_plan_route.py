@@ -46,3 +46,23 @@ def test_a_squeeze_drops_the_route_after_the_pressure_sentence():
     assert "Where the story is going" not in plan.build_prompt(request, 0.7)
     assert "where the story is going" in plan.squeeze_cuts(request, 0.7)
     assert "where the story is going" not in plan.squeeze_cuts(request, 0.85)
+
+
+def test_the_brainstorm_and_the_decider_read_this_chapters_role_and_note():
+    from pulpermill.prompter.mill import decide
+    request = base()
+    chapter = request["chapter"]
+    routed = {**request, "route": [entry(chapter, "turn")]}
+    brainstorm = plan.build_brainstorm_prompt(routed)
+    assert "This chapter's part in the story is turn" in brainstorm and "The route's note for it: The ledger turns up." in brainstorm
+    options = [(1, "One."), (2, "Two."), (3, "Three.")]
+    order = [0, 1, 2]
+    decider = decide.build_decide_prompt(routed, options, order)
+    assert "This chapter's part in the story is turn" in decider and "The route's note for it: The ledger turns up." in decider
+    assert "prefer the one that does that work" in decider
+    # the plan itself names the role once and the note once (in the route block)
+    assert plan.build_prompt(routed).count("The ledger turns up.") == 1
+    # no route, or no entry for this chapter: nothing changes
+    for other in ({**request, "route": []}, {**request, "route": [entry(chapter + 1)]}):
+        assert plan.build_brainstorm_prompt(other).count("This chapter's part in the story") == 0
+        assert decide.build_decide_prompt(other, options, order) == decide.build_decide_prompt(request, options, order)
