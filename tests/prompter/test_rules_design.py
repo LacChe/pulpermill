@@ -224,7 +224,7 @@ def test_rule7_the_writer_prompt_carries_the_plan_and_where_the_chapter_stands()
     middle, last = gen_with(chapter=10), gen_with(chapter=20)
     p_first, p_mid, p_last = (prompts("generate", r)["write"] for r in (first, middle, last))
     for prompt, chapter in ((p_first, 1), (p_mid, 10), (p_last, 20)):
-        assert f"This is chapter {chapter} of 20." in prompt and f"chapter {chapter} of 20 of a story" in prompt
+        assert f"chapter {chapter} of 20 of a story that follows" in prompt
         assert first["beat"]["plan"] in prompt and first["beat"]["aim"] in prompt
     assert "Open the story where ordinary life was: Tides and ledgers." in p_first and "What just broke it: The ledger is gone." in p_first
     assert "This is the last chapter" in p_last and "settles what it set in motion" in p_last
@@ -270,14 +270,13 @@ def test_squeeze_the_writer_keeps_the_plan_the_scene_the_spotlight_tie_and_the_s
     full, squeezed = (sections(gen.write_prompt(request, f)) for f in (1.0, factor))
     beat = request["beat"]
     plan_section = squeezed["The plan for this chapter"]
-    assert "This is chapter 19 of 20." in gen.write_prompt(request, factor)
+    assert "chapter 19 of 20 of a story that follows" in gen.write_prompt(request, factor)
     assert plan_section == full["The plan for this chapter"]
     for scene in (beat["plan"], beat["aim"], beat["when_time"], beat["where"]):         # the plan and the scene it plays in
         assert scene in plan_section
-    assert squeezed["The tie in the spotlight"] == full["The tie in the spotlight"]
-    assert "Marit toward Suvi" in squeezed["The tie in the spotlight"] and request["ties"][0]["edge"][:40] in squeezed["The tie in the spotlight"]
+    assert "The tie in the spotlight is Marit toward Suvi" in plan_section             # the tie is in the plan line, which is never squeezed
     assert squeezed["The voice of the story"] == full["The voice of the story"]
-    assert "Narrate in the first person" in squeezed["The voice of the story"] and "Person and tense are rules" in squeezed["The voice of the story"]
+    assert "Narrate in the first person" in squeezed["The voice of the story"] and "Keep every sentence in the voice above" in squeezed["The voice of the story"]
     assert squeezed["How to write it"] == full["How to write it"] and squeezed["How the last chapter ended"] == full["How the last chapter ended"]
 
 

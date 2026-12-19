@@ -96,12 +96,19 @@ def test_the_writer_prompt_holds_no_schema_lead_in_text_for_a_field_that_has_a_w
     assert checked > 10
 
 
+def test_the_spotlight_drive_is_in_the_writer_prompt_once_and_the_tie_has_no_section_of_its_own():
+    request = one_tie()
+    tie = next(t for t in request["ties"] if t["id"] == request["beat"]["spotlight"])
+    prompt = gen.write_prompt(request)
+    assert prompt.count(tie["edge"]) == 1 and "## The tie in the spotlight" not in prompt and "in brief" not in prompt
+
+
 def test_the_writer_prompt_holds_the_plan_the_voice_the_cast_the_ending_and_the_story_so_far():
     prompt = gen.write_prompt(base())
     for needed in ("Suvi hides the ledger in the quay stores", "Dusk, the second day", "The people on stage are Suvi and Marit", "Narrate in the first person",
-                   "Person and tense are rules", "Marit, ", "She closed the door on the quay and did not look back.",
+                   "Keep every sentence in the voice above", "Marit, ", "She closed the door on the quay and did not look back.",
                    "Chapter 1 ended with the passage below", "Suvi learned the board has the ledger", "chapter 2 of 8", "in English",
-                   "The Board [offstage]", "wants of their own", "did not see coming", "no labels, no headings"):
+                   "The Board [offstage]", "Let their wants, fears, flaws and values decide", "did not see coming", "no labels, no headings"):
         assert needed in prompt, needed
     assert prompt.index("## The plan for this chapter") < prompt.index("## The people on stage")      # the plan is the spine, read first
     assert prompt.rstrip().endswith("so that it reads whole and ends on a finished beat.")            # the task is said again at the end, with the cap
@@ -130,7 +137,7 @@ def test_the_writer_craft_has_three_paragraphs_and_a_change_paragraph_and_no_min
     assert "craft_people" not in w
     prompt = gen.write_prompt(base())
     craft = prompt.split("## How to write it")[1].split("Write only the text")[0].strip().split("\n\n")
-    assert len(craft) == 4 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("By the end of the chapter")
+    assert len(craft) == 3 and craft[0].startswith("Make this a chapter") and craft[-1].startswith("By the end of the chapter")
 
 
 def test_the_prompt_holds_no_ids_and_no_raw_option_keys():
@@ -146,10 +153,11 @@ def test_the_prompt_holds_no_ids_and_no_raw_option_keys():
 
 def test_the_spotlight_tie_is_shown_when_the_plan_names_it():
     prompt = gen.write_prompt(one_tie())
-    assert "## The tie in the spotlight" in prompt and "What drives Marit in this tie: to bring her daughter home" in prompt
+    assert "## The tie in the spotlight" not in prompt                       # the tie is said once in the plan line and its drive once in the ties list
+    assert "Drives Marit: to bring her daughter home" in prompt and prompt.count("to bring her daughter home") == 1
     assert "The tie in the spotlight is Marit toward Suvi" in prompt
     ambiguous = gen.write_prompt(legacy(base()))                  # an older page sent no id, and both ties are named in this plan, so none is singled out
-    assert "## The tie in the spotlight" not in ambiguous
+    assert "The tie in the spotlight is" not in ambiguous.split("## The people on stage")[0]
     assert "The tie in the spotlight is Marit toward Suvi" in gen.write_prompt(base())      # with the id the tie is known even though both are named
 
 
@@ -216,7 +224,7 @@ def test_the_squeeze_cuts_oldest_history_then_world_then_cast_and_never_the_plan
     assert c[k] != b[k]
     for f in budget.SQUEEZES:
         s = sections(prompts[f])
-        for never in ("The plan for this chapter", "The voice of the story", "The tie in the spotlight", "How the last chapter ended", "How to write it"):
+        for never in ("The plan for this chapter", "The voice of the story", "How the last chapter ended", "How to write it"):
             assert s[never] == full[never], (f, never)
     assert f"Chapter {request['chapter'] - 1}" in sections(prompts[0.3])[h]       # the newest history is the last to go
 
@@ -542,7 +550,7 @@ def test_the_mill_picks_the_tie_by_id_where_name_matching_would_find_two():
     assert identified and [t["id"] for t in candidates] == ["t1000003"]
     prompt = gen.write_prompt(request)
     assert "The tie in the spotlight is Suvi toward Marit: friend" in prompt
-    assert "What drives Suvi in this tie: to keep Marit from learning where the ledger is" in prompt and "What drives Marit in this tie" not in prompt
+    assert "Drives Suvi: to keep Marit from learning where the ledger is" in prompt and prompt.count("to keep Marit from learning where the ledger is") == 1
     assert "to keep Marit from learning where the ledger is" in gen.events_prompt(request, CHAPTER)
     handle = Kit(request).handles.of_card("entanglements")[0].of("ties", "t1000003")
     shifts = gen.shifts_prompt(request, Kit(request), EVENTS)

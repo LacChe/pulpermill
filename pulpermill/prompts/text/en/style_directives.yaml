@@ -57,13 +57,11 @@ directives:
     distinct: "Give each speaker a different sentence length, vocabulary and habit, so each line is recognisable as theirs before the tag arrives."
     uniform: "Give the cast one shared way of speaking."
 
-# A standing stance for the whole story, stated once more where the model weighs most (the writer, after the voice rule) and once for the
-# planner, so the plan agrees with the prose. Only an option that changes how the story works as a whole has an entry: `implied` is the
+# A standing stance for the whole story, stated for the planner so the plan agrees with the prose. The writer has the explicitness directive above. Only an option that changes how the story works as a whole has an entry: `implied` is the
 # ordinary story and has none, so its prompts are exactly as they were. Worded without genre or subject, so it fits any story.
 baseline:
   explicitness:
     shown:
-      writer: "The same holds for the whole story: hard topics, and situations other stories would mark as extreme, are commonplace here, and every scene tells them with the same plain, even attention as any other event."
       planner: "In this story hard topics, and situations other stories would mark as extreme, are commonplace. Plan them as ordinary events of this world: any act may contain them, and none of them is given extra weight, dread or a scene of its own for that reason."
 
 # Added after the lead-in of a free-text style field. The genre lead-in already says it, so only the lens has one.

@@ -313,7 +313,7 @@ def _context(request: dict, factor: float, combos: list[dict] | None = None, use
     pressure = pressure_of(request, factor)
     with tx.squeeze(world_f):
         world_text = r.render_world(request.get("world") or {}, scope="planner", without=pressure)
-    spotlight_text = r.render_spotlight(tie_words, cast, scope="planner", names=names, pick=str(request.get("chapter"))) if tie else ""
+    spotlight_text = r.render_spotlight(tie_words, cast, names=names, pick=str(request.get("chapter"))) if tie else ""
     spotlight_text = "\n".join(x for x in (spotlight_text, r.render_pressure(pressure)) if x)       # one sentence inside the spotlight section
     spotlight_head = heads["spotlight"]
     if combos is not None:

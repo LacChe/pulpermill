@@ -410,15 +410,16 @@ def render_entanglements(ent: dict, cast_names: Iterable[str] = (), *, scope: st
 # ---- Setup, the story so far ------------------------------------------------------------------------------
 
 def render_setup(setup: dict, chapter: int, chapter_count: int | None, *, protagonist_name: str | None = None,
-                 report: Report | None = None, origin: str = "") -> str:
+                 report: Report | None = None, origin: str = "", scope: str = "planner") -> str:
     """Who the story follows, the opening (chapter 1 only: the normal and what broke it) and where this chapter sits in the
     story. The Setup card holds the protagonist as an id; pass `protagonist_name` so the model reads the name. `origin` (see
-    `render_origin_history`) goes between the protagonist line and the chapter line; empty adds nothing."""
+    `render_origin_history`) goes between the protagonist line and the chapter line; empty adds nothing. The writer's role line already
+    names the protagonist and the chapter, so the writer's setup is the opening and the closing instruction alone."""
     c = tx.limits()["setup"]
     fr = tx.prompt_text("frames")
     lines = []
     who = s(protagonist_name) or s(setup.get("protagonist"))
-    if who:
+    if who and scope != "writer":
         lines.append(lead("setup", "protagonist", value=who))
     if chapter == 1:
         if s(setup.get("normal")):
@@ -428,7 +429,8 @@ def render_setup(setup: dict, chapter: int, chapter_count: int | None, *, protag
     if origin:
         lines.append(origin)
     total = int(chapter_count or 0)
-    lines.append(fr["chapter_of"].format(n=chapter, total=total) if total else fr["chapter_of_unknown"].format(n=chapter))
+    if scope != "writer":
+        lines.append(fr["chapter_of"].format(n=chapter, total=total) if total else fr["chapter_of_unknown"].format(n=chapter))
     if total and chapter >= total:
         lines.append(fr["chapter_last"])
     return "\n".join(lines)
@@ -511,13 +513,14 @@ def _check_scope(scope: str) -> None:
         raise ValueError(f"scope must be 'writer' or 'planner', not {scope!r}")
 
 
-def _brief(person: dict, *, with_sketch: bool, report: Report | None, pick: str | None = None, scope: str = "writer") -> str:
-    """Who a person is and what drives them, in a few sentences of prose."""
+def _brief(person: dict, *, report: Report | None, pick: str | None = None) -> str:
+    """Who a person is and what drives them, in a few sentences of prose (the planner's wording)."""
+    scope = "planner"
     c = tx.limits()["characters"]
     name = s(person.get("name"))
     pro = PRONOUNS.get(s(person.get("sex")), PRONOUNS["other"])
     parts = []
-    if with_sketch and s(person.get("sketch")):
+    if s(person.get("sketch")):
         parts.append(lead("characters", "sketch", scope, name=name, value=clip(person["sketch"], c["sketch"], f"{name}.sketch", report)))
     wants, one = _picked(_list_items(person, "wants", "text", c["want_item"], report), pick, scope, name, "wants")      # the same pick as the cast block shows
     if wants:
@@ -530,13 +533,12 @@ def _brief(person: dict, *, with_sketch: bool, report: Report | None, pick: str 
     return tidy(" ".join(sentence(p) for p in parts))
 
 
-def render_spotlight(tie: dict, cast: list[dict], *, scope: str, report: Report | None = None,
+def render_spotlight(tie: dict, cast: list[dict], *, report: Report | None = None,
                      names: dict[str, str] | None = None, pick: str | None = None) -> str:
-    """The spotlight tie in prose: who stands toward whom, the bond, and the edge as what drives the person at the `from` end,
+    """The spotlight tie in prose, for the planner: who stands toward whom, the bond, and the edge as what drives the person at the `from` end,
     then a short brief of each end that is in the cast. The ends are names (a tie from the page is turned into words first; or pass
-    `names`, an id-to-name map, and any end given as an id is read through it). Planner briefs add each person's sketch; the writer
-    has the full portraits already."""
-    _check_scope(scope)
+    `names`, an id-to-name map, and any end given as an id is read through it). The writer has the tie in its plan line and its ties list,
+    and the full portraits in its cast block."""
     c = tx.limits()["entanglements"]
     fr = tx.prompt_text("frames")
     names = names or {}
@@ -563,7 +565,7 @@ def render_spotlight(tie: dict, cast: list[dict], *, scope: str, report: Report 
     briefs = []
     for person in (from_person, to_person):
         if person is not None and person not in [b[0] for b in briefs]:
-            text = _brief(person, with_sketch=scope == "planner", report=report, pick=pick, scope=scope)
+            text = _brief(person, report=report, pick=pick)
             if text:
                 briefs.append((person, text))
     if briefs:
