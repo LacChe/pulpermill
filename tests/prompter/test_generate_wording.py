@@ -160,6 +160,18 @@ def test_the_spotlight_tie_is_shown_when_the_plan_names_it():
     assert "The tie in the spotlight is Marit toward Suvi" in gen.write_prompt(base())      # with the id the tie is known even though both are named
 
 
+def test_the_protagonist_is_in_full_even_when_the_spotlight_tie_is_not_theirs():
+    request = base()
+    pekka = {**copy.deepcopy(request["cast"][0]), "id": "c0000003", "name": "Pekka", "fear": "Dying with the repairs unpaid"}
+    aino = {**copy.deepcopy(request["cast"][0]), "id": "c0000004", "name": "Aino", "fear": "Being watched"}
+    request["cast"] += [pekka, aino]
+    request["beat"]["cast"] = [c["id"] for c in request["cast"]]
+    request["protagonist"] = "c0000003"                                  # the spotlight tie is Marit toward Suvi, which Pekka is not part of
+    cast = gen.write_prompt(request).split("## The people on stage")[1].split("## The world")[0]
+    assert "Dying with the repairs unpaid" in cast and "Being found out" in cast       # the protagonist and the ends of the tie: in full
+    assert "Being watched" not in cast and "Aino" in cast                              # anyone else on stage: compact
+
+
 @pytest.mark.parametrize("language,name", [("zh", "Simplified Chinese"), ("de", "German")])
 def test_the_story_language_is_named_in_every_step(language, name):
     request = {**base(), "language": language}

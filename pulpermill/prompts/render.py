@@ -360,19 +360,20 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
     if block:
         paras.append(block)
 
-    # rules
-    rules = []
-    for r in [] if writer else world.get("rules") or []:
-        if skip_rule is not None and s(r.get("statement")) == skip_rule:
-            skip_rule = None
-            continue
-        rules.append(fill(spec["rules"]["item_template"], {
-            "statement": clip(r.get("statement"), c["rule_statement"], "rule", report),
-            "cost": clip(r.get("cost"), c["rule_cost"], "rule", report),
-            "when_broken": clip(r.get("when_broken"), c["rule_when_broken"], "rule", report)}))
-    block = _items_block("world", "rules", rules, scope=scope, name=name or "this world")
-    if block:
-        paras.append(block)
+    # rules: the writer reads none, because its pressure line shows the chapter's rule
+    if not writer:
+        rules = []
+        for r in world.get("rules") or []:
+            if skip_rule is not None and s(r.get("statement")) == skip_rule:
+                skip_rule = None
+                continue
+            rules.append(fill(spec["rules"]["item_template"], {
+                "statement": clip(r.get("statement"), c["rule_statement"], "rule", report),
+                "cost": clip(r.get("cost"), c["rule_cost"], "rule", report),
+                "when_broken": clip(r.get("when_broken"), c["rule_when_broken"], "rule", report)}))
+        block = _items_block("world", "rules", rules, scope=scope, name=name or "this world")
+        if block:
+            paras.append(block)
 
     if writer:
         terms = [fill(spec["terms"]["item_template"], {"term": s(t.get("term")), "meaning": clip(t.get("meaning"), c["term_meaning"], "term", report)})
