@@ -16,6 +16,7 @@ from pulpermill.backend.errors import BackendError
 from pulpermill.backend.pipelines import RunContext
 from pulpermill.prompter.base import Flow
 from pulpermill.prompter.mill import common, generate as gen, plan
+from pulpermill.prompter.mill.context import names_of
 
 from test_names_and_echo import ECHO, ENDING, FRESH, generate_request, vector
 
@@ -182,7 +183,7 @@ def plan_request():
 
 
 def good_plan(req):
-    names = plan.names_of(req)
+    names = names_of(req)
     tie = next(t for t in req["ties"] if t["id"] == req["spotlight"])
     a, b = names[tie["tie_from"]], names[tie["tie_to"]]
     place = (req["world"].get("places") or [{}])[0].get("name") or "the square"

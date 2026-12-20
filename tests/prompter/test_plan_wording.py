@@ -21,7 +21,7 @@ from pulpermill.backend.config import Config  # noqa: E402
 from pulpermill.backend.engine import FakeEngine  # noqa: E402
 from pulpermill.backend.kit import Kit  # noqa: E402
 from pulpermill.prompter import load_prompter  # noqa: E402
-from pulpermill.prompter.mill import plan, select  # noqa: E402
+from pulpermill.prompter.mill import plan, select, context  # noqa: E402
 from pulpermill.prompter.mill.common import load_text  # noqa: E402
 from pulpermill.prompts import budget, tokens  # noqa: E402
 from server_harness import post, running, wait_idle  # noqa: E402
@@ -450,7 +450,7 @@ def chain_request() -> dict:
 
 def test_the_chain_block_lists_aims_and_endings_oldest_first_with_the_latest_marked_and_where_the_aim_stands_now():
     w = plan.common.load_text("plan")
-    text = plan.chain_text(chain_request(), w)
+    text = context.chain_text(chain_request(), w)
     lines = text.splitlines()
     assert lines[0] == w["chain_lead"]
     assert lines[1] == "Chapter 1: aim: Aim number 1. It ended: Ending number 1."
@@ -462,15 +462,15 @@ def test_the_chain_block_lists_aims_and_endings_oldest_first_with_the_latest_mar
 def test_the_chain_block_is_empty_in_the_first_chapter_and_a_squeeze_drops_the_oldest_links_first():
     w = plan.common.load_text("plan")
     first = {**chain_request(), "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert plan.chain_text(first, w) == ""
-    squeezed = plan.chain_text(chain_request(), w, 0.34)
+    assert context.chain_text(first, w) == ""
+    squeezed = context.chain_text(chain_request(), w, 0.34)
     assert "Aim number 1." not in squeezed and "Aim number 3." in squeezed and "Ending number 3." in squeezed
 
 
 def test_a_chapter_with_no_ending_line_still_stands_in_the_chain_by_its_aim():
     request = chain_request()
     request["earlier_events"] = [e for e in request["earlier_events"] if e["chapter"] != 3]
-    text = plan.chain_text(request, plan.common.load_text("plan"))
+    text = context.chain_text(request, plan.common.load_text("plan"))
     assert "Chapter 3 (the latest): aim: Aim number 3." in text and "Where the aim stands now" not in text
 
 
@@ -503,8 +503,8 @@ def test_the_brainstorm_prompt_holds_no_ids_and_names_the_story_language():
 
 def test_the_other_person_is_the_end_of_the_tie_that_is_not_the_protagonist():
     request = base()
-    names = plan.names_of(request)
-    assert plan.protagonist_name(request, names) == "Suvi" and plan.other_end(request, names) == "Marit"
+    names = context.names_of(request)
+    assert context.protagonist_name(request, names) == "Suvi" and plan.other_end(request, names) == "Marit"
     flipped = {**request, "protagonist": next(t for t in request["ties"] if t["id"] == request["spotlight"])["tie_from"]}
     assert plan.other_end(flipped, names) == "Suvi"
     assert "what Suvi wants from this chapter" in plan.build_brainstorm_prompt(flipped)
@@ -767,7 +767,7 @@ def test_the_plan_prompts_say_the_aim_starts_from_where_the_last_chapter_left_th
 def test_a_chapter_with_an_ending_but_no_aim_is_left_out_of_the_chain():
     request = chain_request()
     request["earlier_beats"] = [b for b in request["earlier_beats"] if b["chapter"] != 2]
-    text = plan.chain_text(request, plan.common.load_text("plan"))
+    text = context.chain_text(request, plan.common.load_text("plan"))
     assert "Chapter 2" not in text and "aim: \n" not in text and "Chapter 1: aim: Aim number 1. It ended: Ending number 1." in text
 
 

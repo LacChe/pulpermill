@@ -21,7 +21,7 @@ from typing import Any
 from pulpermill.prompter.base import Step
 from pulpermill.prompts import render as r
 
-from . import common
+from . import common, context
 
 ON = True                  # the decider runs whenever the brainstorm gives at least two options; False leaves the flow as it was before the decider
 OPTIONS_MAX = 3            # the most options one call judges: exactly the brainstorm's three (one per combination, the outcome fixed by the number)
@@ -135,10 +135,9 @@ def build_decide_prompt(request: dict, options: list[tuple[int, str]], order: li
     mode) each option is followed by the lines of the combination it was written for, `combos[number - 1]`, where `number` is the combination
     number `parse_options` gave it: the tie with its edge, the rule or object and the reason. Without them (plain mode) the options carry no such
     lines. `request` is the plan's own, so the context comes out as the plan's; only its setup and history sections are used."""
-    from . import plan
     w = common.load_text("plan")
     criteria = criteria or criteria_for(request)
-    c = plan._context(request, factor)
+    c = context.build(request, factor)
     role = w["decide_role"].format(chapter=c["chapter"], total=c["total"]) if c["total"] else w["decide_role_unknown_total"].format(chapter=c["chapter"])
 
     def combo_of(i: int) -> dict | None:
@@ -146,11 +145,11 @@ def build_decide_prompt(request: dict, options: list[tuple[int, str]], order: li
     shown = "\n\n".join(_item(w, LABELS[n], options[i][1], combo_of(i)) for n, i in enumerate(order))
     first = c["chapter"] == 1
     names = ", ".join(criteria[:-1]) + f" and {criteria[-1]}" if len(criteria) > 1 else criteria[0]
-    output = w["decide_output"].format(criteria=names, language=plan.language_name(request.get("language")), held_limit=HELD_MAX, limit=PHRASE_ASK)
-    here = plan.route_here(request, w, factor)
+    output = w["decide_output"].format(criteria=names, language=context.language_name(request.get("language")), held_limit=HELD_MAX, limit=PHRASE_ASK)
+    here = context.route_here(request, w, factor)
     here = here + " " + w["decide_route"] if here else ""
     task = [w["decide_task"], here, w["decide_combos"] if combos is not None else "", *(w[f"decide_{k}_first" if first else f"decide_{k}"] for k in criteria), output]
-    blocks = [role, c["setup_block"], c["history_block"], plan._section(c["heads"]["decide"], shown), plan._section(c["heads"]["task"], "\n\n".join(x for x in task if x))]
+    blocks = [role, c["setup_block"], c["history_block"], context.section(c["heads"]["decide"], shown), context.section(c["heads"]["task"], "\n\n".join(x for x in task if x))]
     return "\n\n".join(b for b in blocks if b)
 
 
@@ -194,7 +193,7 @@ def step(request: dict, options: list[tuple[int, str]], order: list[int], on_fal
         return {}
     return Step("decide", lambda f: build_decide_prompt(request, options, order, f, criteria, combos), "json", MAX_OUTPUT, grammar(n, criteria),
                 lambda value: decide_problem(value, n, criteria), SAMPLING, False, attempts=ATTEMPTS, fallback=none,
-                squeezed=lambda f: plan.squeeze_cuts(request, f))
+                squeezed=lambda f: context.squeeze_cuts(request, f))
 
 
 # ---- Invented names -------------------------------------------------------------------------------------------------------------

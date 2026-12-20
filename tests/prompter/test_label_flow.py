@@ -142,7 +142,7 @@ def test_the_table_has_one_line_per_labelled_chapter_after_the_running_aim_in_bo
         lines = table_lines(prompt)
         assert lines == [f"Chapter {n}: aim: keep; in the way: group (Marit); turning point: bargain; ended: gave up; left standing: new task. Note {n}." for n in (3, 4, 5)]
         assert prompt.index("Where the aim stands now") < prompt.index(load_text("plan")["used_lead"]) < prompt.index("## Your task")
-    assert "(Marit)" not in plan.used_text([{**used[0], "obstacle_party": "none"}], load_text("plan"))
+    assert "(Marit)" not in repeat.used_text([{**used[0], "obstacle_party": "none"}], load_text("plan"))
 
 
 def test_the_brainstorm_asks_for_a_different_kind_only_when_the_table_is_shown():
@@ -237,7 +237,7 @@ def test_the_table_line_carries_the_motive_unless_it_says_other_and_the_brainsto
                                          "closing_hook": "new_task", "motive_kind": "duty", "turning_note": "Note 5."}, ["Marit"])}
     lines = table_lines(plan.build_brainstorm_prompt(request, 1.0, None, [row]))
     assert lines == ["Chapter 5: aim: keep; in the way: group (Marit); turning point: bargain; ended: gave up; left standing: new task; driven by: duty. Note 5."]
-    assert "driven by" not in plan.used_text([{**row, "motive_kind": "other"}], w) and "driven by" not in plan.used_text([{k: v for k, v in row.items() if k != "motive_kind"}], w)
-    assert "driven by: closeness" in plan.used_text([{**row, "motive_kind": "closeness"}], w)
+    assert "driven by" not in repeat.used_text([{**row, "motive_kind": "other"}], w) and "driven by" not in repeat.used_text([{k: v for k, v in row.items() if k != "motive_kind"}], w)
+    assert "driven by: closeness" in repeat.used_text([{**row, "motive_kind": "closeness"}], w)
     assert "why the protagonist wanted it" in w["used_lead"] and "in why the protagonist wants it" in w["brainstorm_used"]
     assert w["avoid_fields"]["motive_kind"] == "why the protagonist wants it" and set(repeat.FIELDS) <= set(w["avoid_fields"])

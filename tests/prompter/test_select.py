@@ -23,7 +23,7 @@ from pulpermill.backend.engine.base import CancelFlag  # noqa: E402
 from pulpermill.backend.kit import Kit  # noqa: E402
 from pulpermill.backend.pipelines import RunContext  # noqa: E402
 from pulpermill.backend.shape import problems as shape_problems  # noqa: E402
-from pulpermill.prompter.mill import plan, select  # noqa: E402
+from pulpermill.prompter.mill import plan, select, context  # noqa: E402
 from pulpermill.prompter.mill.common import load_text  # noqa: E402
 from pulpermill.prompts import budget, tokens  # noqa: E402
 
@@ -328,7 +328,7 @@ def test_the_chain_at_its_longest_still_fits_the_select_the_brainstorm_and_the_p
     request["earlier_beats"] = [{"chapter": n, "where": "The Quay", "when": "Morning", "aim": ("aim " * 75).strip(), "plan": "x"} for n in range(1, 10)]
     for e in request["earlier_events"]:
         e["changed"] = ("ending " * 85)[:600]
-    assert len(plan.chain_text(request, load_text("plan"))) > 9 * 900
+    assert len(context.chain_text(request, load_text("plan"))) > 9 * 900
     flow = plan.build_flow(request, Kit(request))
     made, factor, measures = budget.fit(lambda f: [budget.Sized(s.name, s.text(f), s.max_output) for s in flow.worst_case()])
     assert all(m.ok for m in measures) and factor <= 1.0 and [m.name for m in measures][:6] == ["select", "label", "brainstorm", "label", "decide", "plan"]
