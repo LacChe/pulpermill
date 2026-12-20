@@ -182,6 +182,11 @@ def earlier_aims(request: dict) -> list[tuple[int, str]]:
     return sorted(rows)
 
 
+BRAINSTORM_PEOPLE = ("sketch", "wants", "fear", "flaw", "values")      # a brainstorm reads who drives the tie, not the texture of the people
+BRAINSTORM_WORLD = {"places", "powers"}
+PLAN_WORLD = BRAINSTORM_WORLD | {"era_and_technology", "everyday_life"}       # no list of rules or things: the chapter's pressure line shows the one that matters
+
+
 def build(request: dict, factor: float, stage: str, combos: list[dict] | None = None, table: str = "") -> dict:
     """What the planning prompts share: the names, the tie, the chapter's place in the story, and the sections that come before the task. `stage`
     (brainstorm, plan, select, route or decide) picks which sections the prompt gets and in what order, from the `stages` table of plan.yaml; the
@@ -196,14 +201,20 @@ def build(request: dict, factor: float, stage: str, combos: list[dict] | None = 
     cast = request.get("cast") or []
     tie = next((t for t in request["ties"] if t["id"] == request["spotlight"]), None) or {}
     tie_words = spotlight_in_words(tie, names) if tie else {}
-    ties = in_names(request.get("ties") or [], ("tie_from", "tie_to"), names)
-    holdings = in_names(request.get("holdings") or [], ("holdee", "held_by"), names)
+    pressure = pressure_of(request, factor)
+
+    # the people, the world and the holdings the tie (or each combination's tie) puts in play; the tie itself is in the spotlight section
+    tie_ids = {c["tie_id"] for c in combos} if combos is not None else {request.get("spotlight")}
+    end_ids = {i for t in request["ties"] if t["id"] in tie_ids for i in (t["tie_from"], t["tie_to"])}
+    end_names = {names.get(i, "") for i in end_ids} - {""}
+    brainstorm = stage == "brainstorm"
+    who = [p for p in cast if p.get("id") == request.get("protagonist") or p.get("name") in end_names] if brainstorm else cast
+    holdings = in_names([h for h in request.get("holdings") or [] if {h.get("holdee"), h.get("held_by")} & end_ids], ("holdee", "held_by"), names)
 
     with tx.squeeze(cast_f):
-        cast_text = r.render_cast(cast, scope="planner", pick=str(request.get("chapter")))      # one want and one value a person, the same for every planning step of this chapter
-    pressure = pressure_of(request, factor)
+        cast_text = r.render_cast(who or cast, scope="planner", pick=str(request.get("chapter")), fields=BRAINSTORM_PEOPLE if brainstorm else None)       # one want and one value a person, the same for every planning step of this chapter
     with tx.squeeze(world_f):
-        world_text = r.render_world(request.get("world") or {}, scope="planner", without=pressure)
+        world_text = r.render_world(request.get("world") or {}, scope="planner", in_play=end_names, fields=BRAINSTORM_WORLD if brainstorm else PLAN_WORLD)
     spotlight_text = r.render_spotlight(tie_words, cast, names=names, pick=str(request.get("chapter"))) if tie else ""
     spotlight_text = "\n".join(x for x in (spotlight_text, r.render_pressure(pressure)) if x)       # one sentence inside the spotlight section
     spotlight_head = heads["spotlight"]
@@ -229,7 +240,7 @@ def build(request: dict, factor: float, stage: str, combos: list[dict] | None = 
         "protagonist": section(heads["protagonist"], protagonist_text),
         "cast": section(heads["cast"], cast_text),
         "world": section(heads["world"], world_text),
-        "entanglements": section(heads["entanglements"], r.render_entanglements({"ties": ties, "holdings": holdings}, scope="planner")),
+        "entanglements": section(heads["entanglements"], r.render_entanglements({"holdings": holdings}, scope="planner")),
         "spotlight": section(spotlight_head, spotlight_text),
         "history": section(heads["history"], "\n\n".join(x for x in (history, timeline, table) if x)),
         "route": section(heads["route"], route_text(request, w, factor)),

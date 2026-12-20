@@ -659,9 +659,8 @@ def test_a_pressure_adds_one_sentence_and_the_element_once_inside_the_spotlight_
     assert list(secs_a) == list(secs_b)                                          # no new section
     assert a.count(SENTENCE) == 0 and b.count(SENTENCE) == 1
     phrase = element_of(pressed)
-    assert a.count(phrase) == 1 and b.count(phrase) == 1                         # the element moves out of its world list and into the line
+    assert a.count(phrase) == 0 and b.count(phrase) == 1                         # the world lists no rule or thing: the line is where the element shows
     assert SENTENCE in secs_b["The tie in the spotlight"] and phrase in secs_b["The tie in the spotlight"]
-    assert phrase not in secs_b["The world"] and phrase in secs_a["The world"]
     assert not ids_in(pressed["pressure"]) and not (ids_in(pressed) & set(re.findall(r"\b[a-z]\d{7}\b", b)))      # words, never ids
 
 

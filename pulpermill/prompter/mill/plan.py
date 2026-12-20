@@ -210,19 +210,19 @@ OUTCOMES = {n: "outcome_" + e for n, e in common.ENDINGS.items()}     # the numb
 
 
 def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combos: list[dict] | None = None, decided: bool = False,
-                 outcome: int = 0, used: list[dict] | None = None, avoid: list[str] | None = None) -> str:
+                 outcome: int = 0, avoid: list[str] | None = None) -> str:
     """The plan step's prompt. `brainstorm` is the text of the brainstorm step: with it, the prompt carries it under its own heading and tells
     the planner to choose from it; without it (no brainstorm, or one that could not be had) the prompt is the plan prompt on its own. With `combos`
     (choose mode) the three combinations stand in the place of the spotlight, and the plan chooses one idea (or, with no brainstorm, one
     combination) and is built on its tie and its rule or object. With `decided` the brainstorm is the one idea the decider chose, shown as idea 1
     (and `combos` is its combination alone): the plan is told to build on it, not to choose among ideas. With `decided` and an `outcome` of 1, 2 or 3 (the
     picked idea's place in the brainstorm, which fixes how it ends: reached at a price, lost, given up) the prompt also says that ending stands.
-    Without a decision, or with outcome 0, no outcome line is added. With `used` the history carries the "already used" table (dropped under a squeeze).
+    Without a decision, or with outcome 0, no outcome line is added. The plan carries no "already used" table: the brainstorm has shown it, and the gate has picked the idea.
     With `avoid` (the names of the fingerprint fields the only idea left still shares with an earlier chapter) the task says the chapter must change
     those aspects."""
     if combos is not None:
         request = select.without_pair(request)
-    c = context.build(request, factor, "plan", combos=combos, table=_table(used, factor))
+    c = context.build(request, factor, "plan", combos=combos)
     w, names, chapter, total, heads, tie = c["w"], c["names"], c["chapter"], c["total"], c["heads"], c["tie"]
     kind = "decided" if decided else None
     tail = "_chain" if chapter > 1 else ""
@@ -476,15 +476,14 @@ class PlanFlow(Flow):
         grammar["required"] = [*extra, *grammar.get("required", [])]
         return grammar
 
-    def _step(self, brainstorm: str | None = None, combos: list[dict] | None = None, request: dict | None = None, used: list[dict] | None = None,
+    def _step(self, brainstorm: str | None = None, combos: list[dict] | None = None, request: dict | None = None,
               avoid: list[str] | None = None) -> Step:
         text = self.brainstorm if brainstorm is None else brainstorm
         use = combos if combos is not None else self._shown if self._shown is not None else self.combos
         decided = brainstorm is None and self.decision is not None       # the worst case (a brainstorm given) is the longest wording, the undecided one
-        table = self.used if used is None else used
         avoiding = self.avoid_fields if avoid is None else avoid
-        return Step("plan", lambda f: build_prompt(request or self.request, f, text, use, decided, self.decision.position if decided else 0, table, avoiding), "json", MAX_OUTPUT, self._grammar(text, use), self._check(),
-                    "thinking", True, squeezed=lambda f: squeeze_cuts(request or self.request, f, bool(table)))
+        return Step("plan", lambda f: build_prompt(request or self.request, f, text, use, decided, self.decision.position if decided else 0, avoiding), "json", MAX_OUTPUT, self._grammar(text, use), self._check(),
+                    "thinking", True, squeezed=lambda f: squeeze_cuts(request or self.request, f, False))
 
     # -- the label step
 
@@ -696,7 +695,7 @@ class PlanFlow(Flow):
             options = decide.stand_in(BRAINSTORM_OUTPUT)
             steps.append(decide.step(select.without_pair(self.request) if self._select_on else self.request, options, list(range(len(options))), lambda: None,
                                      decide.criteria_for(self.request), stand))
-        steps.append(self._step(brainstorm=BRAINSTORM_STAND_IN, combos=stand, used=table, avoid=list(repeat.FIELDS) if table else None))
+        steps.append(self._step(brainstorm=BRAINSTORM_STAND_IN, combos=stand, avoid=list(repeat.FIELDS) if table else None))
         return steps
 
     def _ending(self, beat: Any) -> str | None:

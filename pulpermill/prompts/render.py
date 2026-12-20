@@ -194,10 +194,12 @@ def _picked(items: list[str], pick: str | None, scope: str, name: str, key: str)
 SUPPORTING_FIELDS = ("sketch", "wants", "flaw", "speech")           # what the writer reads of a person who is not an end of the spotlight tie
 
 
-def render_person(person: dict, *, scope: str = "writer", report: Report | None = None, pick: str | None = None, compact: bool = False) -> str:
-    """`compact` (the writer's supporting people) keeps the identity line and SUPPORTING_FIELDS, and nothing else."""
+def render_person(person: dict, *, scope: str = "writer", report: Report | None = None, pick: str | None = None, fields: tuple[str, ...] | None = None,
+                  wording: str | None = None) -> str:
+    """`wording` names the labels to use when they differ from the scope's own (`fill` keeps the long ones). `fields` (a step that reads less of a person) keeps the identity line and those fields, and nothing else; without it, every field."""
+    look = wording or scope
     c = tx.limits()["characters"]
-    keep = lambda key: not compact or key in SUPPORTING_FIELDS
+    keep = lambda key: fields is None or key in fields
     name = s(person.get("name"))
     writer = scope == "writer"
     speaks = scope in ("writer", "fit")                      # the style-fit check also needs how the person speaks
@@ -219,45 +221,48 @@ def render_person(person: dict, *, scope: str = "writer", report: Report | None 
         if sex in chars["sex"]["options"]:
             first.append(fill(chars["sex"]["options"][sex]["expand"], {"name": name}))
     if writer and keep("appearance") and s(person.get("appearance")):
-        first.append(lead("characters", "appearance", scope, name=name, value=s(person.get("appearance"))))   # fixed: sent in full
+        first.append(lead("characters", "appearance", look, name=name, value=s(person.get("appearance"))))   # fixed: sent in full
     if s(person.get("sketch")):
-        first.append(lead("characters", "sketch", scope, name=name, value=clip(person["sketch"], c["sketch"], f"{name}.sketch", report)))
+        first.append(lead("characters", "sketch", look, name=name, value=clip(person["sketch"], c["sketch"], f"{name}.sketch", report)))
     put(first)
 
     # what drives them
     drive = []
     wants, one_want = _picked(_list_items(person, "wants", "text", c["want_item"], report), pick, scope, name, "wants")
     if wants:
-        drive.append(_items_block("characters", "wants", wants, one_want, scope, name=name))
+        drive.append(_items_block("characters", "wants", wants, one_want, look, name=name))
     if keep("fear") and s(person.get("fear")):
-        drive.append(lead("characters", "fear", scope, name=name, themselves=pro["themselves"], value=clip(person["fear"], c["fear"], f"{name}.fear", report)))
+        drive.append(lead("characters", "fear", look, name=name, themselves=pro["themselves"], value=clip(person["fear"], c["fear"], f"{name}.fear", report)))
     if keep("flaw") and s(person.get("flaw")):
-        drive.append(lead("characters", "flaw", scope, name=name, their=pro["their"], value=clip(person["flaw"], c["flaw"], f"{name}.flaw", report)))
+        drive.append(lead("characters", "flaw", look, name=name, their=pro["their"], value=clip(person["flaw"], c["flaw"], f"{name}.flaw", report)))
     values, one_value = _picked(_list_items(person, "values", "text", c["value_item"], report), pick, scope, name, "values")
     if keep("values") and values:
-        drive.append(_items_block("characters", "values", values, one_value, scope, name=name))
+        drive.append(_items_block("characters", "values", values, one_value, look, name=name))
     if writer and keep("behaviors"):
-        template = tx.field("characters", "behaviors", scope)["item_template"]
+        template = tx.field("characters", "behaviors", look)["item_template"]
         behaviors = [fill(template, {"state": state_clause(clip(b.get("state"), c["behavior_state"], f"{name}.behavior", report)),
                                      "tendency": bare(clip(b.get("tendency"), c["behavior_tendency"], f"{name}.behavior", report))})
                      for b in (person.get("behaviors") or [])[: c["max_behaviors"]]]
         if behaviors:
-            drive.append(_items_block("characters", "behaviors", behaviors, scope=scope, name=name))
+            drive.append(_items_block("characters", "behaviors", behaviors, scope=look, name=name))
     put(drive)
 
     # texture and past
     texture = []
     for key in ("competence", "vulnerability") + (("speech",) if speaks else ()) + ("history",):
         if keep(key) and s(person.get(key)):
-            texture.append(lead("characters", key, scope, name=name, value=clip(person[key], c[key], f"{name}.{key}", report)))
+            texture.append(lead("characters", key, look, name=name, value=clip(person[key], c[key], f"{name}.{key}", report)))
     put(texture)
     return "\n".join(lines)
 
 
-def render_cast(cast: list[dict], *, scope: str = "writer", report: Report | None = None, pick: str | None = None, ends: set[str] | None = None) -> str:
-    """`ends` (the writer's): the names at the ends of the spotlight tie. They are shown in full and every other person compactly; without it, all in full."""
+def render_cast(cast: list[dict], *, scope: str = "writer", report: Report | None = None, pick: str | None = None, ends: set[str] | None = None,
+                fields: tuple[str, ...] | None = None, wording: str | None = None) -> str:
+    """`ends` (the writer's): the names at the ends of the spotlight tie. They are shown in full and every other person as SUPPORTING_FIELDS; without it,
+    every person gets `fields` (all, when none are given)."""
     ends = ends if ends and any(s(p.get("name")) in ends for p in cast) else None
-    people = [render_person(p, scope=scope, report=report, pick=pick, compact=ends is not None and s(p.get("name")) not in ends) for p in cast]
+    people = [render_person(p, scope=scope, report=report, pick=pick, fields=SUPPORTING_FIELDS if ends is not None and s(p.get("name")) not in ends else fields,
+                           wording=wording) for p in cast]
     note = tx.prompt_text("frames")["portraits_note"] if scope == "writer" else ""
     return "\n\n".join(x for x in [note, *people] if x)
 
@@ -281,30 +286,34 @@ def _uses(item: dict) -> str:
 
 
 def render_world(world: dict, *, scope: str = "writer", place: str | None = None, in_play: set[str] | None = None,
-                 in_hand: set[str] | None = None, report: Report | None = None, without: dict | None = None) -> str:
+                 in_hand: set[str] | None = None, report: Report | None = None, without: dict | None = None,
+                 fields: set[str] | None = None, wording: str | None = None) -> str:
     """Writer: the World the page sent (hidden truths included) less the rules, which only the pressure line shows; the beat's place in full, other
     places by name; the things in `in_hand` (held by someone on stage) in full, other things by name.
-    Planner: every place and object with its use count, and no history or terms. `without` is a pressure (in words): the rule or object it
-    names is left out of its list, because the pressure line shows it once."""
-    skip_rule, skip_object = _pressure_key(without, "rule"), _pressure_key(without, "object")
+    Planner: every place and object with its use count, and no history or terms. `without` is a pressure (in words): the object it
+    names is left out of its list, because the pressure line shows it once. `fields` (a step that reads less) names the parts shown, from
+    era_and_technology, everyday_life, places, objects, powers and rules; without it, all. `in_play` shows the other groups by their felt line."""
+    look = wording or scope
+    skip_object = _pressure_key(without, "object")
     c = tx.limits()["world"]
     fr = tx.prompt_text("frames")
-    spec = {key: tx.field("world", key, scope) for key in ("places", "objects", "powers", "rules", "terms")}
+    spec = {key: tx.field("world", key, look) for key in ("places", "objects", "powers", "rules", "terms")}
     name = clip(world.get("name"), c["name"], "world.name", report)
     writer = scope == "writer"
+    keep = lambda key: fields is None or key in fields
     paras: list[str] = []
 
     head = []
     if name:
-        head.append(lead("world", "name", scope, value=name))
+        head.append(lead("world", "name", look, value=name))
     for key in ("era_and_technology", "everyday_life") + (("history",) if writer else ()):
-        if s(world.get(key)):
-            head.append(lead("world", key, scope, name=name or "this world", value=clip(world[key], c[key], f"world.{key}", report)))
+        if keep(key) and s(world.get(key)):
+            head.append(lead("world", key, look, name=name or "this world", value=clip(world[key], c[key], f"world.{key}", report)))
     if head:
         paras.append(("\n" if writer else " ").join(sentence(h) for h in head))
 
     # places
-    places = world.get("places") or []
+    places = (world.get("places") or []) if keep("places") else []
     shown, others = [], []
     for p in places:
         full = (not writer) or (place and s(p.get("name")) == place)
@@ -316,7 +325,7 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
             "effect": clip(p.get("effect"), c["place_effect"], "place", report)})
         line = sentence(line)
         shown.append(f"{line} {_uses(p)}".strip() if not writer else line)
-    block = _items_block("world", "places", shown, scope=scope, name=name or "this world")
+    block = _items_block("world", "places", shown, scope=look, name=name or "this world")
     if writer and others:
         block = (block + "\n" if block else "") + fill(fr["places_other"], {"name": name or "this world", "items": join_names(others)})
     if block:
@@ -324,7 +333,7 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
 
     # things
     things, other_things = [], []
-    for o in world.get("objects") or []:
+    for o in (world.get("objects") or []) if keep("objects") else []:
         if skip_object is not None and s(o.get("name")) == skip_object:
             skip_object = None                      # only the first match: a second item of the same name is a different thing
             continue
@@ -339,7 +348,7 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
         if not writer:
             extras.append(_uses(o))
         things.append(" ".join(x for x in [line, *extras] if x))
-    block = _items_block("world", "objects", things, scope=scope, name=name or "this world")
+    block = _items_block("world", "objects", things, scope=look, name=name or "this world")
     if other_things:
         block = (block + "\n" if block else "") + fill(fr["objects_other"], {"name": name or "this world", "items": join_names(other_things)})
     if block:
@@ -347,31 +356,28 @@ def render_world(world: dict, *, scope: str = "writer", place: str | None = None
 
     # groups
     powers = []
-    for g in world.get("powers") or []:
+    for g in (world.get("powers") or []) if keep("powers") else []:
         gname = s(g.get("name"))
         tokens = {"name": gname, "nature": clip(g.get("nature"), c["power_nature"], "power", report),
                   "hold": clip(g.get("hold"), c["power_hold"], "power", report),
                   "felt": clip(g.get("felt"), c["power_felt"], "power", report)}
-        if writer and in_play is not None and gname not in in_play:
+        if in_play is not None and gname not in in_play:
             powers.append(fill(fr["power_felt_only"], tokens))       # the felt line always; the rest only when in play
         else:
             powers.append(fill(spec["powers"]["item_template"], tokens))
-    block = _items_block("world", "powers", powers, scope=scope, name=name or "this world")
+    block = _items_block("world", "powers", powers, scope=look, name=name or "this world")
     if block:
         paras.append(block)
 
     # rules: the writer reads none, because its pressure line shows the chapter's rule
-    if not writer:
+    if not writer and keep("rules"):
         rules = []
         for r in world.get("rules") or []:
-            if skip_rule is not None and s(r.get("statement")) == skip_rule:
-                skip_rule = None
-                continue
             rules.append(fill(spec["rules"]["item_template"], {
                 "statement": clip(r.get("statement"), c["rule_statement"], "rule", report),
                 "cost": clip(r.get("cost"), c["rule_cost"], "rule", report),
                 "when_broken": clip(r.get("when_broken"), c["rule_when_broken"], "rule", report)}))
-        block = _items_block("world", "rules", rules, scope=scope, name=name or "this world")
+        block = _items_block("world", "rules", rules, scope=look, name=name or "this world")
         if block:
             paras.append(block)
 

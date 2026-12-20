@@ -134,14 +134,14 @@ def table_lines(prompt: str) -> list[str]:
     return [line for line in block.split("\n\n")[0].split("\n") if line.startswith("Chapter ")]
 
 
-def test_the_table_has_one_line_per_labelled_chapter_after_the_story_so_far_in_both_prompts():
+def test_the_table_has_one_line_per_labelled_chapter_after_the_story_so_far_in_the_brainstorm():
     request = chaptered(base())
     used = [{"chapter": n, **repeat.clean({"aim_kind": "keep", "obstacle_source": "group", "obstacle_party": "Marit", "turning_kind": "bargain", "outcome": "gave_up",
                                            "closing_hook": "new_task", "turning_note": f"Note {n}."}, ["Marit"])} for n in (3, 4, 5)]
-    for prompt in (plan.build_brainstorm_prompt(request, 1.0, None, used), plan.build_prompt(request, 1.0, "", None, False, 0, used)):
-        lines = table_lines(prompt)
-        assert lines == [f"Chapter {n}: aim: keep; in the way: group (Marit); turning point: bargain; ended: gave up; left standing: new task. Note {n}." for n in (3, 4, 5)]
-        assert prompt.index("Its aim:") < prompt.index(load_text("plan")["used_lead"]) < prompt.index("## Your task")
+    prompt = plan.build_brainstorm_prompt(request, 1.0, None, used)
+    assert table_lines(prompt) == [f"Chapter {n}: aim: keep; in the way: group (Marit); turning point: bargain; ended: gave up; left standing: new task. Note {n}." for n in (3, 4, 5)]
+    assert prompt.index("Its aim:") < prompt.index(load_text("plan")["used_lead"]) < prompt.index("## Your task")
+    assert load_text("plan")["used_lead"] not in plan.build_prompt(request)          # the plan carries no table
     assert "(Marit)" not in repeat.used_text([{**used[0], "obstacle_party": "none"}], load_text("plan"))
 
 
@@ -162,8 +162,6 @@ def test_a_squeeze_drops_the_table_and_its_rule_first_of_all():
     squeezed = plan.build_brainstorm_prompt(request, 0.99, None, used)
     assert load_text("plan")["used_lead"] not in squeezed and load_text("plan")["brainstorm_used"] not in squeezed
     assert plan.build_brainstorm_prompt(request, 0.99, None, None) == squeezed
-    assert load_text("plan")["used_lead"] not in plan.build_prompt(request, 0.99, "", None, False, 0, used)
-    assert load_text("plan")["used_lead"] in plan.build_prompt(request, 1.0, "", None, False, 0, used)
 
 
 def test_the_flow_shows_the_labelled_chapters_in_the_brainstorm_and_plan_prompts_it_sends():
@@ -171,9 +169,9 @@ def test_the_flow_shows_the_labelled_chapters_in_the_brainstorm_and_plan_prompts
     texts = plan.script(request, Kit(request))
     flow, reply, ctx, engine = run_with(request, *texts)
     brainstorm_prompt, plan_prompt = engine.prompts[1], engine.prompts[2]
-    for prompt in (brainstorm_prompt, plan_prompt):
-        assert [line.split(":")[0] for line in table_lines(prompt)] == ["Chapter 3", "Chapter 4", "Chapter 5"]
-        assert "turning point: refusal" in prompt and "Chapter 3 turns on a refusal at the door." in prompt
+    assert [line.split(":")[0] for line in table_lines(brainstorm_prompt)] == ["Chapter 3", "Chapter 4", "Chapter 5"]
+    assert "turning point: refusal" in brainstorm_prompt and "Chapter 3 turns on a refusal at the door." in brainstorm_prompt
+    assert load_text("plan")["used_lead"] not in plan_prompt                # the plan carries no table: the brainstorm showed it
     assert load_text("plan")["brainstorm_used"] in brainstorm_prompt and load_text("plan")["brainstorm_used"] not in plan_prompt
     assert load_text("plan")["used_lead"] not in engine.prompts[0]          # the labeler does not see the table
 

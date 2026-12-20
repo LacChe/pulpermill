@@ -72,9 +72,9 @@ def _related_text(request: dict, names: dict[str, str]) -> str:
     if related.get("style"):
         parts.append(r.render_style(related["style"], scope="planner"))
     if related.get("characters"):
-        parts.append(r.render_cast(_people(related), scope="planner"))      # sketch, wants, fear, flaw, values, competence, vulnerability, history
+        parts.append(r.render_cast(_people(related), scope="planner", wording="fill"))      # sketch, wants, fear, flaw, values, competence, vulnerability, history
     if related.get("world"):
-        parts.append(r.render_world(related["world"], scope="planner"))
+        parts.append(r.render_world(related["world"], scope="planner", wording="fill"))
     if related.get("entanglements"):
         parts.append(r.render_entanglements(_ent_words(related["entanglements"], names), scope="planner"))
     return "\n\n".join(p for p in parts if p)

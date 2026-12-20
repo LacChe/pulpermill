@@ -203,10 +203,11 @@ def test_pronouns_agree_with_the_person_in_the_portrait():
     assert "Tendencies: when she is calm and the shop is quiet: recount the till" in text
     other = [dict(cast[0], sex="other")]
     assert "Suvi, 34, they/them." in render_cast(other, scope="writer")
-    planner = render_cast(cast, scope="planner")                         # the planner keeps the full wording, with the person's own pronouns
-    assert "Suvi avoids and protects herself from" in planner and "Aino avoids and protects himself from" in planner
-    assert "sabotages her own aims" in planner and "sabotages his own aims" in planner
-    assert "protects themselves from" in render_cast(other, scope="planner") and "sabotages their own aims" in render_cast(other, scope="planner")
+    fit = render_cast(cast, scope="fit")                                 # the style-fit check keeps the full wording, with the person's own pronouns
+    assert "Suvi avoids and protects herself from" in fit and "Aino avoids and protects himself from" in fit
+    assert "sabotages her own aims" in fit and "sabotages his own aims" in fit
+    assert "protects themselves from" in render_cast(other, scope="fit") and "sabotages their own aims" in render_cast(other, scope="fit")
+    assert "protects" not in render_cast(cast, scope="planner")           # the planner's labels are short and carry no pronoun
 
 
 def test_a_tie_edge_follows_a_colon_so_a_phrase_or_a_sentence_reads_alike():
@@ -425,7 +426,7 @@ def test_the_spotlight_says_who_stands_toward_whom_and_what_drives_them():
     assert "Suvi toward Aino: She tolerates him and half-trusts him." in text
     assert "What drives Suvi in this tie: She wants to know whom he reports to." in text
     assert "The two people at its ends, in brief:" in text
-    assert "Who Suvi is:" in text and "Who Aino is:" in text
+    assert "Who: " in text and "Suvi" in text and "Aino" in text
     assert "Pekka" not in text and not leaked(text)
 
 
@@ -433,7 +434,7 @@ def test_a_spotlight_end_that_is_a_group_or_not_in_the_cast_gets_no_brief():
     req = generate_request()
     tie = {**req["ties"][2], "tie_from": "Aino", "tie_to": "The Harbour Board"}
     text = render_spotlight(tie, req["cast"])
-    assert "Aino toward The Harbour Board" in text and "Who Aino is:" in text and "Harbour Board wants" not in text
+    assert "Aino toward The Harbour Board" in text and "Who: " in text and "Harbour Board wants" not in text
     assert render_spotlight(tie, []).count("\n") == 0               # nobody in the cast: the tie alone
 
 
@@ -600,7 +601,7 @@ def test_no_stop_is_doubled_in_either_mode():
 def test_the_three_lines_that_ran_together_now_read_properly():
     person = {"name": "Suvi", "sex": "female", "fear": "Being found out", "flaw": "She hoards what she knows"}
     text = render_cast([person], scope="planner")
-    assert "Suvi avoids and protects herself from: Being found out. Suvi holds a false belief or blind spot that sabotages her own aims: She hoards what she knows." in text
+    assert "Fears: Being found out. Flaw (a false belief or blind spot): She hoards what she knows." in text
     world = {"name": "Coast", "rules": [{"statement": "Debts are written, never spoken", "cost": "A spoken debt is void.", "when_broken": "The board is shamed."}],
              "powers": [{"name": "The Board", "nature": "Seven men.", "hold": "It sets the tolls", "felt": "A fee"}]}
     assert "Debts are written, never spoken. Cost: A spoken debt is void. When broken: The board is shamed." in render_world(world, scope="planner")
@@ -616,14 +617,14 @@ def test_a_value_that_already_ends_a_sentence_is_not_given_another_stop():
     assert sentence("A plain value") == "A plain value." and sentence('He called it "the Ledger"') == 'He called it "the Ledger".'
     person = {"name": "Suvi", "sex": "female", "fear": "Is it over?", "flaw": 'Says "never."', "wants": [{"text": "Is it safe?"}]}
     text = render_cast([person], scope="planner")
-    assert "from: Is it over? Suvi" in text and 'her own aims: Says "never."' in text and "Is it safe?" in text and "?." not in text
+    assert "Fears: Is it over? Flaw" in text and 'blind spot): Says "never."' in text and "Is it safe?" in text and "?." not in text
     assert 'never.".' not in text
 
 
 def test_chinese_values_keep_their_own_stops_and_get_an_english_one_only_when_bare():
     person = {"name": "Suvi", "fear": "被人发现。", "flaw": "她囤积秘密"}
     text = render_cast([person], scope="planner")
-    assert "被人发现。 Suvi" in text and "。." not in text
+    assert "被人发现。 Flaw" in text and "。." not in text
     assert "她囤积秘密." in text
 
 
@@ -693,13 +694,12 @@ def test_the_world_leaves_out_the_pressure_element_once_and_only_that_one():
     plain = render.render_world(world, scope="planner")
     assert rule["statement"] in plain
     assert rule["statement"] not in render.render_world(world, scope="writer")              # the writer reads the pressure rule on the pressure line alone
-    cut = render.render_world(world, scope="planner", without={"kind": "rule", "statement": rule["statement"]})
-    assert rule["statement"] not in cut and all(r["statement"] in cut for r in world["rules"][1:])
+    assert render.render_world(world, scope="planner", without={"kind": "rule", "statement": rule["statement"]}) == plain      # a rule is never left out
     thing = world["objects"][0]
     cut = render.render_world(world, scope="planner", without={"kind": "object", "name": thing["name"]})
     assert thing["description"] not in cut and all(o["description"] in cut for o in world["objects"][1:])
-    twice = {**world, "rules": [world["rules"][0], dict(world["rules"][0])]}                      # two items alike: only the first match goes
-    assert render.render_world(twice, scope="planner", without={"kind": "rule", "statement": rule["statement"]}).count(rule["statement"]) == 1
+    twice = {**world, "objects": [world["objects"][0], dict(world["objects"][0])]}                # two items alike: only the first match goes
+    assert render.render_world(twice, scope="planner", without={"kind": "object", "name": thing["name"]}).count(thing["description"]) == 1
     assert render.render_world(world, scope="planner", without=None) == plain
     assert render.render_world(world, scope="planner", without={"kind": "object", "name": rule["statement"]}) == plain      # a name that is no item's leaves it be
 
@@ -724,7 +724,7 @@ def test_with_a_pick_the_planner_sees_one_want_and_one_value_and_the_same_seed_t
     person = five_and_five()
     text = render_cast([person], scope="planner", pick="2")
     assert len(re.findall(r"want number \d", text)) == 1 and len(re.findall(r"value number \d", text)) == 1
-    assert "several things" not in text and "In this chapter Ines is driven by this want:" in text and "Ines holds this sacred, and keeps faith with it:" in text
+    assert "Driven this chapter by: " in text and "Holds dear this chapter: " in text
     assert "being relied on" in text and "A careful clerk" in text                                   # nothing else about the person changes
     assert render_cast([person], scope="planner", pick="2") == text                                 # the same seed, the same items
     seen = {re.search(r"want number \d", render_cast([person], scope="planner", pick=str(n))).group() for n in range(1, 21)}
@@ -734,7 +734,7 @@ def test_with_a_pick_the_planner_sees_one_want_and_one_value_and_the_same_seed_t
 def test_without_a_pick_or_outside_the_planner_nothing_is_cut():
     person = five_and_five()
     planner = render_cast([person], scope="planner")
-    assert len(re.findall(r"want number \d", planner)) == 5 and len(re.findall(r"value number \d", planner)) == 5 and "several things" in planner
+    assert len(re.findall(r"want number \d", planner)) == 5 and len(re.findall(r"value number \d", planner)) == 5 and "Driven by: want number 1" in planner
     writer = render_cast([person], scope="writer")
     assert render_cast([person], scope="writer", pick="2") == writer and len(re.findall(r"want number \d", writer)) == 5       # the writer keeps the whole card
     assert planner == render_cast([person], scope="planner", pick=None)
@@ -743,7 +743,7 @@ def test_without_a_pick_or_outside_the_planner_nothing_is_cut():
 def test_a_list_of_one_or_none_is_unchanged_by_a_pick():
     one = {**five_and_five(), "wants": [{"id": "w1", "text": "the only want"}], "values": []}
     assert render_cast([one], scope="planner", pick="3") == render_cast([one], scope="planner")
-    assert "several things" in render_cast([one], scope="planner", pick="3")                       # a single stored want keeps the plain lead-in
+    assert "Driven by: the only want" in render_cast([one], scope="planner", pick="3")                 # a single stored want keeps the plain lead-in
 
 
 def test_the_fill_step_still_shows_every_want():

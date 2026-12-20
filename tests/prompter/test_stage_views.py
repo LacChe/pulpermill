@@ -13,7 +13,7 @@ from pulpermill.prompter.mill import decide, plan, route, select  # noqa: E402
 from test_coverage_support import PLAN, asking_to_choose, routing, sections  # noqa: E402
 from test_decide_flow import OPTIONS  # noqa: E402
 
-ALL = ["The tone of the story", "Who the story follows", "The people", "The world", "Ties and holdings", "The tie in the spotlight", "The story so far",
+ALL = ["The tone of the story", "Who the story follows", "The people", "The world", "The tie in the spotlight", "The story so far",
        "Where the story is going", "Your task"]
 CHOOSING = ["Who the story follows", "The protagonist", "The story so far"]
 
@@ -56,3 +56,40 @@ def test_select_and_route_show_the_protagonist_card_and_no_other_person():
     protagonist, other = (PLAN["cast"][i]["sketch"] for i in (0, 1))
     for prompt in (select.build_select_prompt(asking_to_choose(whole_story())), route.build_prompt(routing(whole_story()))):
         assert protagonist in prompt and other not in prompt
+
+
+def story_with_a_bystander() -> dict:
+    """The whole story with a third person who is at no end of the spotlight tie, and texture on everyone."""
+    request = whole_story()
+    texture = {"competence": "Reads a ledger upside down.", "vulnerability": "Cannot refuse a favour.", "history": "Left the harbour at nineteen."}
+    request["cast"] = [{**p, **texture} for p in request["cast"]]
+    request["cast"].append({"id": "c0000003", "name": "Pekka", "sex": "male", "sketch": "The ferryman.", **texture})
+    return request
+
+
+def test_the_brainstorm_reads_the_protagonist_and_the_tie_ends_without_texture_and_the_plan_reads_everyone_with_it():
+    request = story_with_a_bystander()
+    brainstorm, chosen = plan.build_brainstorm_prompt(request), plan.build_prompt(request)
+    assert "Suvi" in brainstorm and "Marit" in brainstorm and "The ferryman." not in brainstorm
+    assert "Good at:" not in brainstorm and "Background:" not in brainstorm and "Vulnerable to:" not in brainstorm
+    assert "The ferryman." in chosen and "Good at:" in chosen and "Background:" in chosen and "Vulnerable to:" in chosen
+
+
+def test_the_world_lists_no_rules_or_things_and_only_the_plan_reads_the_era_and_daily_life():
+    request = story_with_a_bystander()
+    world = request["world"]
+    brainstorm, chosen = plan.build_brainstorm_prompt(request), plan.build_prompt(request)
+    for prompt in (brainstorm, chosen):
+        assert world["rules"][0]["statement"] not in prompt and world["objects"][0]["description"] not in prompt
+        assert world["places"][0]["name"] in prompt
+    assert world["era_and_technology"] not in brainstorm and world["everyday_life"] not in brainstorm
+    assert world["era_and_technology"] in chosen and world["everyday_life"] in chosen
+
+
+def test_the_tie_list_is_left_to_the_spotlight_and_only_the_holdings_that_touch_an_end_stay():
+    request = story_with_a_bystander()
+    prompt = plan.build_prompt(request)
+    assert request["ties"][0]["bond"] in prompt and prompt.count(request["ties"][0]["edge"]) == 1      # the tie shows once, in the spotlight
+    assert "Ties and holdings" not in sections(prompt)                                                    # the holding is the board's, and the board is no end of this tie
+    on_board = {**request, "spotlight": request["ties"][1]["id"]}
+    assert "Ties and holdings" in sections(plan.build_prompt(on_board))
