@@ -88,7 +88,7 @@ def build_select_prompt(request: dict, factor: float = 1.0) -> str:
     """The select step's prompt: the same cards and history as the other planner prompts, with no single pair shown, then two numbered lists (the
     ties, and the rules and objects, in words) and the task."""
     w = common.load_text("plan")
-    c = context.build(without_pair(request), factor)
+    c = context.build(without_pair(request), factor, "select")
     names, chapter, total, heads = c["names"], c["chapter"], c["total"], c["heads"]
     ties, options = candidates(request)
     role = w["select_role"].format(chapter=chapter, total=total) if total else w["select_role_unknown_total"].format(chapter=chapter)

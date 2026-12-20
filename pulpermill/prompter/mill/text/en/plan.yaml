@@ -8,6 +8,7 @@ languages: {en: English, zh: Simplified Chinese, ja: Japanese, ko: Korean, fr: F
 headings:
   tone: "The tone of the story"
   setup: "Who the story follows"
+  protagonist: "The protagonist"
   cast: "The people"
   world: "The world"
   entanglements: "Ties and holdings"
@@ -23,6 +24,15 @@ headings:
   label_texts: "The texts to label"
   label_names: "The names"
   task: "Your task"
+
+# The sections each step reads before its task, in order: a step gets a card value only if its own task reads it. The select and route steps
+# choose a tie and a rule or object, so they read the protagonist and the story so far; the decider judges ideas against the story so far.
+stages:
+  brainstorm: [tone, setup, cast, world, entanglements, spotlight, history, route]
+  plan: [tone, setup, cast, world, entanglements, spotlight, history, route]
+  select: [setup, protagonist, history]
+  route: [setup, protagonist, history]
+  decide: [setup, history]
 
 # One role and one task, stated first. The planner designs; it does not write the chapter.
 role: "You are the planner of a story that is written one chapter at a time. Your job is to design the plan for chapter {chapter} of {total}: a plan that moves the story forward and gives the writer an engine to run on. You do not write the chapter; you decide what happens in it."

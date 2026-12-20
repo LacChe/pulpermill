@@ -189,9 +189,10 @@ def chain_text(request: dict, w: dict, factor: float = 1.0) -> str:
     return w["chain_lead"] + "\n" + "\n".join(lines)
 
 
-def build(request: dict, factor: float, combos: list[dict] | None = None, table: str = "") -> dict:
-    """What the brainstorm prompt and the plan prompt share: the names, the tie, the chapter's place in the story, and every section that
-    comes before the task. The running aim (`chain_text`) closes the story so far. `combos`
+def build(request: dict, factor: float, stage: str, combos: list[dict] | None = None, table: str = "") -> dict:
+    """What the planning prompts share: the names, the tie, the chapter's place in the story, and the sections that come before the task. `stage`
+    (brainstorm, plan, select, route or decide) picks which sections the prompt gets and in what order, from the `stages` table of plan.yaml; the
+    protagonist section is the cast cut to the protagonist. The running aim (`chain_text`) closes the story so far. `combos`
     (choose mode) puts the three combinations in the place of the spotlight section; `request` is then one with no spotlight and no pressure.
     `table` (the "already used" table, from repeat.used_text) goes after the running aim."""
     w = common.load_text("plan")
@@ -225,22 +226,23 @@ def build(request: dict, factor: float, combos: list[dict] | None = None, table:
 
     origin = r.render_origin_history(request.get("setup") or {}, chapter) if request.get("origin_history", True) else ""      # chapters 2+ only, and only when the page asks
     setup = r.render_setup(request.get("setup") or {}, chapter, total or None, protagonist_name=protagonist_name(request, names), origin=origin)
-    setup_block = section(heads["setup"], setup)
-    history_block = section(heads["history"], "\n\n".join(x for x in (history, timeline, chain, table) if x))
-    route_block = section(heads["route"], route_text(request, w, factor))
-    blocks = [
-        section(heads["tone"], "\n".join(x for x in (r.render_style(request.get("style") or {}, scope="planner"),
-                                                      r.render_baseline(request.get("style") or {}, scope="planner")) if x)),       # the baseline only for a story that has one (explicitness `shown`)
-        setup_block,
-        section(heads["cast"], cast_text),
-        section(heads["world"], world_text),
-        section(heads["entanglements"], r.render_entanglements({"ties": ties, "holdings": holdings}, scope="planner")),
-        section(spotlight_head, spotlight_text),
-        history_block,
-        route_block,
-    ]
-    return {"w": w, "names": names, "chain": chain, "table": table, "chapter": chapter, "total": total, "heads": heads, "tie": tie, "blocks": blocks,
-            "setup_block": setup_block, "history_block": history_block}       # the decider reads only these two, not the cards
+    protagonist = [p for p in cast if p.get("id") == request.get("protagonist")]
+    with tx.squeeze(cast_f):
+        protagonist_text = r.render_cast(protagonist, scope="planner", pick=str(request.get("chapter")))
+    named = {
+        "tone": section(heads["tone"], "\n".join(x for x in (r.render_style(request.get("style") or {}, scope="planner"),
+                                                              r.render_baseline(request.get("style") or {}, scope="planner")) if x)),       # the baseline only for a story that has one (explicitness `shown`)
+        "setup": section(heads["setup"], setup),
+        "protagonist": section(heads["protagonist"], protagonist_text),
+        "cast": section(heads["cast"], cast_text),
+        "world": section(heads["world"], world_text),
+        "entanglements": section(heads["entanglements"], r.render_entanglements({"ties": ties, "holdings": holdings}, scope="planner")),
+        "spotlight": section(spotlight_head, spotlight_text),
+        "history": section(heads["history"], "\n\n".join(x for x in (history, timeline, chain, table) if x)),
+        "route": section(heads["route"], route_text(request, w, factor)),
+    }
+    return {"w": w, "names": names, "chain": chain, "table": table, "chapter": chapter, "total": total, "heads": heads, "tie": tie,
+            "blocks": [named[key] for key in w["stages"][stage]]}
 
 
 def combos_text(combos: list[dict], w: dict | None = None) -> str:

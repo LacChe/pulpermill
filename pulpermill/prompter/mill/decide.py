@@ -134,10 +134,10 @@ def build_decide_prompt(request: dict, options: list[tuple[int, str]], order: li
     style, cast, world, ties or combination section), then the options under their letters in `order`, then the task. With `combos` (choose
     mode) each option is followed by the lines of the combination it was written for, `combos[number - 1]`, where `number` is the combination
     number `parse_options` gave it: the tie with its edge, the rule or object and the reason. Without them (plain mode) the options carry no such
-    lines. `request` is the plan's own, so the context comes out as the plan's; only its setup and history sections are used."""
+    lines. `request` is the plan's own; the decide stage keeps only its setup and history sections."""
     w = common.load_text("plan")
     criteria = criteria or criteria_for(request)
-    c = context.build(request, factor)
+    c = context.build(request, factor, "decide")
     role = w["decide_role"].format(chapter=c["chapter"], total=c["total"]) if c["total"] else w["decide_role_unknown_total"].format(chapter=c["chapter"])
 
     def combo_of(i: int) -> dict | None:
@@ -149,7 +149,7 @@ def build_decide_prompt(request: dict, options: list[tuple[int, str]], order: li
     here = context.route_here(request, w, factor)
     here = here + " " + w["decide_route"] if here else ""
     task = [w["decide_task"], here, w["decide_combos"] if combos is not None else "", *(w[f"decide_{k}_first" if first else f"decide_{k}"] for k in criteria), output]
-    blocks = [role, c["setup_block"], c["history_block"], context.section(c["heads"]["decide"], shown), context.section(c["heads"]["task"], "\n\n".join(x for x in task if x))]
+    blocks = [role, *c["blocks"], context.section(c["heads"]["decide"], shown), context.section(c["heads"]["task"], "\n\n".join(x for x in task if x))]
     return "\n\n".join(b for b in blocks if b)
 
 

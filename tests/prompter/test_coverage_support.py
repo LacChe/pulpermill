@@ -26,6 +26,7 @@ from pulpermill.prompter import load_prompter  # noqa: E402
 from pulpermill.prompter import mill as mill_package  # noqa: E402
 from pulpermill.prompts import textfiles as tx  # noqa: E402
 from pulpermill.schema import CARDS  # noqa: E402
+from test_select import options_of  # noqa: E402
 
 VECTORS = json.loads((ROOT / "tests/shared/contract-vectors.json").read_text())["requests"]
 ALLOWLIST_PATH = Path(__file__).resolve().parent / "coverage_allowlist.yaml"
@@ -173,6 +174,19 @@ def plan_request(mutate=None, chapter_one: bool = False) -> dict:
         mutate(request)
     return request
 
+ROUTE_KEYS = ("schema_version", "language", "chapter", "chapter_count", "style", "setup", "protagonist", "cast", "world", "holdings", "ties",
+              "earlier_beats", "earlier_events")
+
+
+def asking_to_choose(request: dict) -> dict:
+    """The plan request the page sends for a chapter with no route: it asks the planner to choose, with the rules and objects to choose from."""
+    return {**request, "choose": True, "pressure_options": options_of(request["world"])}
+
+
+def routing(request: dict) -> dict:
+    """The route request for the same story: the cards and the history of `request`, and the rules and objects to choose from."""
+    return {"call": "route", **{k: request[k] for k in ROUTE_KEYS if k in request}, "pressure_options": options_of(request["world"])}
+
 
 def generate_request(mutate=None, chapter_one: bool = False) -> dict:
     request = copy.deepcopy(GENERATE)
@@ -247,7 +261,10 @@ def placements(ref: Ref, value) -> list[Placement]:
     out: list[Placement] = []
     if ref.is_list:                                                          # a list is covered through its item fields
         return out
-    add = lambda call, request, section=None, control=None: out.append(Placement(call, request, section, control))
+    def add(call, request, section=None, control=None):
+        out.append(Placement(call, request, section, control))
+        if call == "plan" and section is None:                                # the same chapter planned in choose mode (select) and routed
+            out.extend([Placement("plan", asking_to_choose(request)), Placement("route", routing(request))])
     named = lambda who: (lambda q: q["cast"][who].update(name=value))        # a name is how a link field reaches the model
 
     if ref.card == "style":

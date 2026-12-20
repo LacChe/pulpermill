@@ -169,7 +169,7 @@ def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dic
     used" table and the task asks each idea to differ from every line of it."""
     if combos is not None:
         request = select.without_pair(request)
-    c = context.build(request, factor, combos=combos, table=_table(used, factor))
+    c = context.build(request, factor, "brainstorm", combos=combos, table=_table(used, factor))
     w, names, chapter, total = c["w"], c["names"], c["chapter"], c["total"]
     role = w["brainstorm_role"].format(chapter=chapter, total=total) if total else w["brainstorm_role_unknown_total"].format(chapter=chapter)
     task = _task_block(c, "brainstorm_method")
@@ -222,7 +222,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
     those aspects."""
     if combos is not None:
         request = select.without_pair(request)
-    c = context.build(request, factor, combos=combos, table=_table(used, factor))
+    c = context.build(request, factor, "plan", combos=combos, table=_table(used, factor))
     w, names, chapter, total, heads, tie = c["w"], c["names"], c["chapter"], c["total"], c["heads"], c["tie"]
     kind = "decided" if decided else None
     tail = "_chain" if c["chain"] else ""

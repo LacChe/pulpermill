@@ -46,7 +46,7 @@ def build_prompt(request: dict, factor: float = 1.0) -> str:
     """The route prompt: the same cards and history as the planner prompts, with no single pair shown, then two numbered lists (the ties, and the
     rules and objects, in words), the roles and the task."""
     w, pw = common.load_text("route"), common.load_text("plan")
-    c = context.build(select.without_pair(request), factor)
+    c = context.build(select.without_pair(request), factor, "route")
     names, heads = c["names"], c["heads"]
     first, last = chapters_of(request)[0], chapters_of(request)[-1]
     ties, options = lists_of(request)
