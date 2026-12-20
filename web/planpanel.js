@@ -1,5 +1,5 @@
 // The plan panel: shown at the top of the Outline card. The chapter is about one tie (the spotlight) and one rule or object (the
-// pressure): the planner always chooses them (its select step), and the beat's own pair is only the stand-in the page keeps until then.
+// pressure): the route has chosen them for a routed chapter, and the planner chooses them for any other (its select step); the beat's own pair is only the stand-in until then.
 // The cast is a draft until then (the protagonist, the two ends of the placeholder pair, the rest drawn at random); it is shown with the
 // ties that will be sent in the write panel once there is a plan. One button asks the model to plan the chapter; the beat lands in the Outline below, where it can be edited like any other. Nothing here calls the
 // model except that one button. The rules and the picks are worked out in plan.js; this file only draws them.

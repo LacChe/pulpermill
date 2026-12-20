@@ -168,7 +168,7 @@ test("no form label or help in the schema data refers to a removed field, except
   assert.deepEqual(lines.filter((line) => !allowed.test(line)), []);
 });
 
-// ---- The plan panel always asks the planner to choose ------------------------------
+// ---- The plan panel asks the planner to choose when the chapter is not routed ------
 // A small stand-in for the page's DOM: enough for the panel to draw itself, and to click its controls.
 
 class FakeNode {
@@ -181,25 +181,36 @@ class FakeNode {
   querySelector(selector) { return this.find(selector.startsWith(".") ? (n) => n.className.split(" ").includes(selector.slice(1)) : (n) => n.tag === selector); }
 }
 
-test("the plan panel always asks the planner to choose: no checkbox, no pickers, and the request carries choose", async () => {
+// Presses the plan button of a chapter whose beat has this route role (none: an unrouted chapter) and returns the request the panel sent.
+async function pressPlan(role) {
   globalThis.document = { createElement: (tag) => new FakeNode(tag) };
   const { createPlanPanel } = await import("../../web/planpanel.js");
   const p = lockStaticCards(story());
   p.outline.beats[1].plan = "";          // nothing planned yet, so the button asks no confirmation
+  if (role) p.outline.beats[1].role = role;
   const sent = [];
   const client = { state: { working: false, stage: null }, start: (request) => { sent.push(request); return { done: new Promise(() => {}), stop() {} }; } };
   const hooks = { schema, client, getProject: () => p, backendWhere: () => "", changed() {}, redraw() {}, notice() {}, errorText: () => "" };
-  const panel = createPlanPanel(hooks);
   const container = new FakeNode("div");
-  panel.draw(container);
+  createPlanPanel(hooks).draw(container);
   const byId = (id) => container.find((n) => n.id === id);
   assert.equal(byId("plan-choose"), null, "no checkbox");
   assert.equal(byId("plan-spotlight"), null, "no tie picker");
   assert.equal(byId("plan-pressure"), null, "no pressure picker");
-  const draw = container.find((n) => n.tag === "button" && n.listeners.click);
-  draw.dispatch("click");
+  container.find((n) => n.tag === "button" && n.listeners.click).dispatch("click");
   await new Promise((r) => setImmediate(r));
-  assert.equal(sent.at(-1)?.choose, true, "the request asks to choose");
-  assert.ok(sent.at(-1)?.pressure_options, "and carries the rules and objects");
   delete globalThis.document;
+  return sent.at(-1);
+}
+
+test("the plan panel asks the planner to choose a chapter with no route, and sends the rules and objects", async () => {
+  const request = await pressPlan(null);
+  assert.equal(request?.choose, true, "the request asks to choose");
+  assert.ok(request?.pressure_options, "and carries the rules and objects");
+});
+
+test("the plan panel keeps a routed chapter's tie and pressure: the request does not ask to choose", async () => {
+  const request = await pressPlan("escalate");
+  assert.equal("choose" in request, false);
+  assert.equal("pressure_options" in request, false);
 });
