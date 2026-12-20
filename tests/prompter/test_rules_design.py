@@ -209,7 +209,7 @@ def test_rule5_the_writer_prompt_tells_the_model_once_to_refer_to_everyone_else_
 
 def test_rule5_the_planner_prompt_gives_minor_characters_a_role_and_never_the_plot():
     task = sections(prompts("plan", plan_with())["plan"])["Your task"]
-    assert "The cast is fixed, so the plan names only people from the cards" in task
+    assert "The cast is fixed, so name only people from the cards" in task
     assert "Anyone else appears by what they do or one telling detail" in task and "never carries the plot" in task
     assert "by role" not in task
 

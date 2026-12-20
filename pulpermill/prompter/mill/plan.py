@@ -156,10 +156,10 @@ def other_end(request: dict, names: dict[str, str]) -> str:
 
 
 
-def _task_block(c: dict, method: str) -> list[str]:
-    """The lines of the task that both prompts open with: the collision (R4, in `method`'s wording) and what makes an aim (R4/R6)."""
+def _task_block(c: dict) -> list[str]:
+    """The lines of the task that both prompts open with: the collision (R4) and what makes an aim (R4/R6)."""
     w = c["w"]
-    return [w[method], w["aim_rules"]]
+    return [w["method"], w["aim_rules"]]
 
 
 def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dict] | None = None, used: list[dict] | None = None) -> str:
@@ -172,7 +172,7 @@ def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dic
     c = context.build(request, factor, "brainstorm", combos=combos, table=_table(used, factor))
     w, names, chapter, total = c["w"], c["names"], c["chapter"], c["total"]
     role = w["brainstorm_role"].format(chapter=chapter, total=total) if total else w["brainstorm_role_unknown_total"].format(chapter=chapter)
-    task = _task_block(c, "brainstorm_method")
+    task = _task_block(c)
     task.append(w["brainstorm_task"])
     task.append(route_here(request, w, factor))
     task.append(w["brainstorm_outcomes"])
@@ -189,13 +189,7 @@ def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dic
         task.append(w["brainstorm_continue"])
         if request.get("origin_history", True) and r.s((request.get("setup") or {}).get("disruption")):       # only when the prompt carries the disruption
             task.append(w["brainstorm_disruption"])
-    task.append(w["brainstorm_people"])
-    if chapter == 1:
-        task.append(w["brainstorm_first"])
-    elif total and chapter >= total:
-        task.append(w["brainstorm_last"])
-    else:
-        task.append(w["middle_chapter"])
+    task += [w["people_rule"], _chapter_note(w, chapter, total)]
     retry = request.get("retry")
     if retry:
         beat = retry.get("beat") or {}
@@ -226,7 +220,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
     w, names, chapter, total, heads, tie = c["w"], c["names"], c["chapter"], c["total"], c["heads"], c["tie"]
     kind = "decided" if decided else None
     ends = [names.get(tie.get("tie_from"), ""), names.get(tie.get("tie_to"), "")] if tie else ["", ""]
-    task = _task_block(c, "method")
+    task = _task_block(c)
     if brainstorm:
         what = w["choose_what"]["by_combination" if combos is not None else "ideas"]
         task += [w["idea_from"] if kind else w["choose_from"].format(what=what), w["idea_use"]]

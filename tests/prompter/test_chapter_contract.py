@@ -51,7 +51,7 @@ def test_middle_chapters_are_told_as_firmly_as_the_last_chapter_is(chapter):
         assert w["middle_chapter"] in p[step], step
         assert "cannot be undone" in p[step] and "Leave nothing of that collision hanging" in p[step], step
     last = plan_prompts(LAST)
-    assert "settle the collision" in last["plan"] and "settles the collision" in last["brainstorm"]            # the same verb, in the same two prompts
+    assert w["last_chapter"] in last["plan"] and w["last_chapter"] in last["brainstorm"]            # the same note, in the same two prompts
 
 
 def test_chapters_2_14_and_19_get_the_same_chapter_note_in_every_planner_prompt():
@@ -82,7 +82,7 @@ def test_a_middle_chapter_seeds_the_next_and_is_not_final(chapter):
 def test_only_the_last_chapter_is_final_and_opens_nothing_new():
     p, w = plan_prompts(LAST), write_prompts(LAST)
     assert "open nothing new" in p["plan"] and "final state" in p["plan"] and "distinctly new state" not in p["plan"] and "consequence the outcome leaves standing" not in p["plan"]       # movement_last, beside last_chapter
-    assert "final state" in p["brainstorm"] and "nothing new opened" in p["brainstorm"]
+    assert "final state" in p["brainstorm"] and "open nothing new" in p["brainstorm"]
     assert "final state" in w["write"] and "nothing new opened" in w["write"] and "makes the next chapter matter" not in w["write"]
     assert "settles what it set in motion" in w["write"]
 

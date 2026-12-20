@@ -92,34 +92,32 @@ def test_the_prompt_names_the_collision_the_four_points_and_the_spotlight():
     assert "Get the guild clerk to sign the permit before the auditor arrives" not in prompt and "Feel better about her father" not in prompt   # no example text
 
 
-RULE = "The cast is fixed, so the plan names only people from the cards: a new name is a new character to keep track of."
-BRAINSTORM_RULE = "The cast is fixed, so your options name only people from the cards: a new name is a new character to track."
+RULE = "The cast is fixed, so name only people from the cards: a new name is a new character to keep track of."
 OLD_WORDING = ("by role", "with no name", "Only the people on stage act", "such as a guard or a clerk", "stays in the background")
 
 
 def test_the_rule_about_people_beyond_the_cast_is_stated_once_in_the_plan_prompt_with_or_without_a_brainstorm():
     for prompt in (plan.build_prompt(base()), plan.build_prompt(base(), brainstorm="1. An idea. 2. Another idea. 3. A third idea.")):
-        assert prompt.count(RULE) == 1 and BRAINSTORM_RULE not in prompt
+        assert prompt.count(RULE) == 1
         assert "Anyone else appears by what they do or one telling detail" in prompt and "never carries the plot" in prompt
         assert "Places, events and things may have proper names; no other person does." in prompt          # only people are limited to the card names
         for gone in OLD_WORDING:
             assert gone not in prompt, gone
 
 
-def test_the_brainstorm_prompt_states_the_same_rule_once_in_its_own_words():
+def test_the_brainstorm_prompt_states_the_same_rule_once():
     prompt = plan.build_brainstorm_prompt(base())
-    assert prompt.count(BRAINSTORM_RULE) == 1 and RULE not in prompt
-    assert "by what they do or one telling detail and never carries the plot" in prompt and "no other person does" in prompt
+    assert prompt.count(RULE) == 1
+    assert "by what they do or one telling detail" in prompt and "never carries the plot" in prompt and "no other person does" in prompt
     for gone in OLD_WORDING:
         assert gone not in prompt, gone
 
 
 def test_the_planner_rule_names_no_story_and_no_one_setting_and_is_prose():
     w = load_text("plan")
-    for key in ("people_rule", "brainstorm_people"):
-        text = w[key]
-        assert "\n" not in text and not re.search(r"(^|\s)(-|\*|\d+\.)\s", text), key        # prose, no list
-        assert "supporting" in text and "never carries the plot" in text, key
+    text = w["people_rule"]
+    assert "\n" not in text and not re.search(r"(^|\s)(-|\*|\d+\.)\s", text)        # prose, no list
+    assert "supporting" in text and "never carries the plot" in text
     assert "(" not in w["people_rule"]                # no parenthesised sample phrases: a model copies what it is shown
     assert "tech" not in w["people_rule"] and "stallholder" not in w["people_rule"]
 
@@ -367,9 +365,9 @@ def test_the_brainstorm_is_a_free_text_step_first_with_thinking_sampling_and_no_
 
 def test_the_brainstorm_prompt_asks_for_three_ways_to_take_the_next_step_with_the_four_things_for_each():
     prompt = plan.build_brainstorm_prompt(base())
-    for needed in ("three ways this chapter could go, each a different next step from where the story stands", "Each idea has its own aim: one concrete thing the protagonist goes after",
-                   "No two ideas share the same aim, the same obstacle or the same person to win over or beat", "what the protagonist puts at risk and what it costs if they lose it", "let them grow as the story goes on",
-                   "what the protagonist is after", "what Marit wants from this chapter", "the line or moment where the two of them clash",
+    for needed in ("three ways this chapter could go, each a different next step from where the story stands", "Each idea has its own aim, drawn either from",
+                   "No two ideas share an aim, an obstacle, a person to win over or beat, or a reason for the aim", "what the protagonist puts at risk and what it costs if they lose it",
+                   "what the protagonist is after", "what Marit wants from this chapter", "the moment where the two of them clash",
                    "Marit toward Suvi", "chapter 2 of 8", "in English"):
         assert needed in prompt, needed
     assert "one specific thing the cards above show to matter" in prompt and "prefer something the earlier chapters have not put at risk yet, as the story so far shows" in prompt and "treat as central" not in prompt
@@ -379,7 +377,7 @@ def test_the_brainstorm_prompt_asks_for_three_ways_to_take_the_next_step_with_th
     assert "idea 1 ends with the protagonist reaching what they are after, at a price, and the want is given; idea 2 ends with them losing it, and the want is refused; idea 3 ends with them giving it up for something else, and the want is dropped." in prompt
     assert "idea 1 ends with the protagonist reaching what they are after, at a price; idea 2" not in prompt          # the old outcome sentence is gone
     goes = "The aim goes beyond the tie's edge: it is the one thing the protagonist does in this chapter that forces an answer to what the person at the from end wants from the other person in the tie."
-    assert goes not in prompt and "drawn from what drives them" in prompt and "the two of them are different to each other: how the collision ends is the answer to the tie's edge" in prompt
+    assert goes not in prompt and "drawn either from what the person at the from end" in prompt and "How the collision ends is the answer to the tie's edge" in prompt
     assert prompt.count("and what the tie is afterwards: its new edge in one clause and, if the two are now something else to each other, its new bond.") == 1
     assert "The new edge cannot be the old one in other words or made stronger" in prompt and "what that leaves behind that cannot be redone in a later chapter" in prompt
     assert "Act 1" not in prompt and "JSON" not in prompt and "four points" not in prompt        # no plan shape is asked for here
@@ -431,12 +429,12 @@ def test_the_brainstorm_length_is_stated_once_in_words_and_the_header_instructio
 def test_the_brainstorm_blocks_come_in_the_planned_order_with_the_output_line_last():
     w = load_text("plan")
     prompt = plan.build_brainstorm_prompt({**base(), "chapter": 3}, 1.0, combos_of())
-    keys = ("brainstorm_method", "brainstorm_task", "brainstorm_outcomes", "brainstorm_combos", "brainstorm_risk", "brainstorm_variety", "brainstorm_people")
+    keys = ("method", "brainstorm_task", "brainstorm_outcomes", "brainstorm_combos", "brainstorm_risk", "brainstorm_variety", "people_rule")
     at = [prompt.index(w[k]) for k in keys]
     parts = prompt.index("Each idea says, in plain sentences")
     assert at == sorted(at) and at[3] < parts < at[4]                        # combos, then the parts, then the risk
     assert prompt.rstrip().endswith("Keep every name exactly as it is written above.")
-    assert prompt.index("Reply in plain prose") > prompt.index(w["brainstorm_people"])
+    assert prompt.index("Reply in plain prose") > prompt.index(w["people_rule"])
 
 
 def chain_request() -> dict:
@@ -740,13 +738,13 @@ def test_the_plan_prompts_say_the_aim_starts_from_where_the_last_chapter_left_th
     assert "the aim starts from where the last chapter left the people and the situation" in prompt and "It may continue the running aim, or take up something else the ending left standing" in prompt
     assert "A new aim is allowed when the old one has ended" not in prompt and "If they lost it, the aim is what they do about the loss" not in prompt and "the aim continues it" not in prompt
     assert "does not start a new one" not in prompt and "taking it one step further" not in prompt and "follows from how the last collision ended" not in prompt
-    assert "let the aim for this chapter start from where the last chapter left things" in prompt
+    assert "let the aim for this chapter start from where the last chapter left things" not in prompt          # the aim rule says it once
     assert "differs from the aims of the earlier chapters" not in prompt and "that the earlier plans have not used" in prompt          # the setting and the turn are still new; the aim is not
     brain = "1. An idea. 2. Another idea. 3. A third idea."
-    assert "from the second chapter on it starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain)
+    assert plan.build_prompt(request, brainstorm=brain).count("where the last chapter left") == 1          # the aim rule says it, once
     assert "It may continue the running aim, or take up something else the ending left standing" in plan.build_brainstorm_prompt(request) and "does not start a new one" not in plan.build_brainstorm_prompt(request)
     combos = [{"tie_id": "t", "tie_words": "A and B: x", "pressure_id": None, "pressure": None, "pressure_words": "", "reason": "r"}] * 3
-    assert "from the second chapter on it starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain, combos=combos)
+    assert plan.build_prompt(request, brainstorm=brain, combos=combos).count("where the last chapter left") == 1
 
 
 def test_three_ideas_of_the_stated_length_fit_the_brainstorm_cap_with_room_to_spare():
@@ -832,11 +830,11 @@ def test_the_plan_is_the_last_step_in_every_chapter_and_nothing_runs_after_it():
 def test_the_brainstorm_aim_may_come_from_the_protagonists_own_card_and_not_only_the_ties_edge():
     w = load_text("plan")
     task = w["brainstorm_task"]
-    assert "drawn from what drives them" in task and "what the person at the from end of the tie the idea is built on wants from the other person" in task
-    assert all(part in task for part in ("a want", "what they avoid", "the false belief that works against them", "what they hold sacred"))
-    assert "meets the protagonist on the way, whatever the aim is drawn from" in task and "the two of them are different to each other" in task
+    assert "drawn either from what the person at the from end of its tie wants from the other person" in task
+    assert all(part in task for part in ("a want", "a fear", "the false belief that works against them", "what they hold sacred"))
+    assert "How the collision ends is the answer to the tie's edge" in task
     assert "forces an answer to what the person at the from end wants" not in task and "taken from the tie the idea is built on" not in task
-    assert "no two ideas share the same reason for their aim" in task
+    assert "or a reason for the aim" in task
     outcomes = w["brainstorm_outcomes"]
     assert "how the want behind its aim is answered" in outcomes and "Where the aim is not drawn from the tie's edge, the tie's edge is answered in the same way" in outcomes
     for ending in ("reaching what they are after, at a price, and the want is given", "losing it, and the want is refused", "giving it up for something else, and the want is dropped"):
