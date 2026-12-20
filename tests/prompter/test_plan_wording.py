@@ -503,7 +503,7 @@ def test_the_plan_prompt_carries_the_brainstorm_under_its_heading_and_is_told_to
     text = brain()
     prompt = plan.build_prompt(request, 1.0, text)
     s = sections(prompt)
-    assert s["Three ideas for this chapter"] == text and "Choose one of them, or combine two" in s["Your task"]
+    assert s["Three ideas for this chapter"] == text and "Choose one of the three ideas above and build the plan on it" in s["Your task"]
     assert list(s).index("Three ideas for this chapter") == list(s).index("Your task") - 1          # right before the task
     assert "Three ideas" not in plan.build_prompt(request) and "Choose one of them" not in plan.build_prompt(request)
     assert "Three ideas" not in plan.build_prompt(request, 1.0, "   ")                         # a blank brainstorm is no brainstorm
@@ -743,12 +743,10 @@ def test_the_plan_prompts_say_the_aim_starts_from_where_the_last_chapter_left_th
     assert "let the aim for this chapter start from where the last chapter left things" in prompt
     assert "differs from the aims of the earlier chapters" not in prompt and "that the earlier plans have not used" in prompt          # the setting and the turn are still new; the aim is not
     brain = "1. An idea. 2. Another idea. 3. A third idea."
-    assert "how its aim starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain)
+    assert "from the second chapter on it starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain)
     assert "It may continue the running aim, or take up something else the ending left standing" in plan.build_brainstorm_prompt(request) and "does not start a new one" not in plan.build_brainstorm_prompt(request)
-    first = {**request, "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert "how its aim starts from where the last chapter left the story" not in plan.build_prompt(first, brainstorm=brain)
     combos = [{"tie_id": "t", "tie_words": "A and B: x", "pressure_id": None, "pressure": None, "pressure_words": "", "reason": "r"}] * 3
-    assert "how its aim starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain, combos=combos)
+    assert "from the second chapter on it starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain, combos=combos)
 
 
 def test_three_ideas_of_the_stated_length_fit_the_brainstorm_cap_with_room_to_spare():
@@ -799,12 +797,9 @@ def test_an_undecided_plan_prompt_and_a_decided_one_without_an_outcome_carry_no_
         assert not any(w[key] in prompt for key in OUTCOME_LINES.values())
 
 
-def test_the_decided_lines_keep_how_the_idea_ends_and_ask_for_it_in_idea_use_in_every_variant():
+def test_the_decided_line_keeps_how_the_idea_ends():
     w = load_text("plan")
-    for key in ("decided_from", "decided_one"):
-        assert "how it ends" in w[key], key
-    for key in ("decided_use", "decided_use_chain", "decided_number", "decided_number_chain"):
-        assert "how it ends" in w[key] and "idea_use" in w[key], key
+    assert "how it ends" in w["idea_from"] and "idea_use" in w["idea_use"]
     for key in OUTCOME_LINES.values():
         assert "That ending stands" in w[key] and "Act 3 decides the collision this way" in w[key] and "Act 4 shows" in w[key]
 

@@ -225,16 +225,13 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
     c = context.build(request, factor, "plan", combos=combos)
     w, names, chapter, total, heads, tie = c["w"], c["names"], c["chapter"], c["total"], c["heads"], c["tie"]
     kind = "decided" if decided else None
-    tail = "_chain" if chapter > 1 else ""
     ends = [names.get(tie.get("tie_from"), ""), names.get(tie.get("tie_to"), "")] if tie else ["", ""]
     task = _task_block(c, "method")
-    if combos is not None:
-        task.append(w["decided_one" if kind else "choose_one"] if brainstorm else w["choose_combo"])
-        if brainstorm:
-            task.append(w[("decided_number" if kind else "idea_number") + tail])
-    elif brainstorm:
-        task.append(w["decided_from" if kind else "choose_from"])
-        task.append(w[("decided_use" if kind else "idea_use") + tail])
+    if brainstorm:
+        what = w["choose_what"]["by_combination" if combos is not None else "ideas"]
+        task += [w["idea_from"] if kind else w["choose_from"].format(what=what), w["idea_use"]]
+    elif combos is not None:
+        task.append(w["choose_from"].format(what=w["choose_what"]["combinations"]))
     if kind and brainstorm and outcome in OUTCOMES:
         task.append(w[OUTCOMES[outcome]])
     if avoid:

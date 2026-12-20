@@ -81,9 +81,10 @@ brainstorm_continue: "The story so far shows the running aim. At most one idea m
 brainstorm_output: "Reply in plain prose in {language}. Start each idea on its own line with its header, exactly Option 1, Option 2 or Option 3 (keep the headers in English whatever language the story is in), and write about 130 words for each idea. Keep every name exactly as it is written above."
 brainstorm_retry: "An earlier plan for this chapter was refused. Its aim was: {aim} These problems need fixing: {problems} Propose options that fix them and differ from that aim."
 # The plan step, once a brainstorm exists: the text goes in under its own heading, and this line sends the planner to it.
-choose_from: "The three ideas above are your own earlier thinking. Choose one of them, or combine two, and build the plan on it. The aim you give is the aim of the idea you chose, in one sentence, and from the second chapter on it starts from where the last chapter left the story."
-idea_use: "Begin your reply with idea_use: one sentence that says which idea you build on, or which two you combine (by number), and what you take from it."
-idea_use_chain: "Begin your reply with idea_use: one sentence that says which idea you build on, or which two you combine (by number), what you take from it, and how its aim starts from where the last chapter left the story."
+choose_from: "Choose one of the three {what} above and build the plan on it."
+idea_from: "The idea above is the one chosen for this chapter. Build the plan on it: keep its aim, the collision it sets up and how it ends, and design the chapter from there."
+idea_use: "Begin your reply with idea_use: one sentence that says which idea you build on (by number) and what you take from it. The aim you give is that idea's aim, in one sentence, and from the second chapter on it starts from where the last chapter left the story."
+choose_what: {ideas: ideas, by_combination: "ideas (idea 1 is built on combination 1, idea 2 on combination 2, idea 3 on combination 3)", combinations: combinations}
 
 # Choose mode (the request has `choose`): a select step first picks three combinations, each one tie and one rule or object of the world.
 # The brainstorm then writes one idea per combination and the plan chooses one idea. The model answers by number; ids stay in code.
@@ -117,21 +118,11 @@ driver_kinds:
   flaw: "the false belief that works against the protagonist's own aims"
   value: "what the protagonist holds sacred"
 driver_meets: "The tie in the spotlight still meets the protagonist on the way, whatever the aim is drawn from."
-choose_one: "The three ideas above each belong to the combination of the same number. Choose one idea and build the plan on it alone: its combination's tie is the tie the chapter is about, and its rule or object is what the chapter puts to work. The aim you give is the aim of the idea you chose, in one sentence, and from the second chapter on it starts from where the last chapter left the story."
-idea_number: "Begin your reply with idea: the number, 1 to 3, of the idea you build on. Then give idea_use: one sentence that says what you take from that idea."
-idea_number_chain: "Begin your reply with idea: the number, 1 to 3, of the idea you build on. Then give idea_use: one sentence that says what you take from that idea and how its aim starts from where the last chapter left the story."
 # After the decider: the one idea it chose, shown as idea 1 (and its combination as combination 1), and the plan builds on it.
 outcome_reached: "The idea ends with the protagonist reaching what they are after, at a price. That ending stands: Act 3 decides the collision this way, and Act 4 shows the price and where it leaves the people."
 outcome_lost: "The idea ends with the protagonist losing what they are after. That ending stands: Act 3 decides the collision this way, and Act 4 shows the loss and where it leaves the people."
 outcome_gave_up: "The idea ends with the protagonist giving up what they are after for something else. That ending stands: Act 3 decides the collision this way, and Act 4 shows what they turn to and where it leaves the people."
 decided_item: "Idea 1\n{text}"
-decided_from: "The idea above is the one chosen for this chapter. Build the plan on it: keep its aim, the collision it sets up and how it ends, and design the chapter from there. The aim you give is the aim of that idea, in one sentence, and from the second chapter on it starts from where the last chapter left the story."
-decided_use: "Begin your reply with idea_use: one sentence that says what you take from the idea, and how it ends."
-decided_use_chain: "Begin your reply with idea_use: one sentence that says what you take from the idea, how it ends, and how its aim starts from where the last chapter left the story."
-decided_one: "The idea above is the one chosen for this chapter, and it belongs to the combination above. Build the plan on it alone, keeping its aim, the collision it sets up and how it ends: the combination's tie is the tie the chapter is about, and its rule or object is what the chapter puts to work. The aim you give is the aim of the idea, in one sentence, and from the second chapter on it starts from where the last chapter left the story."
-decided_number: "Begin your reply with idea: 1, the number of the idea above. Then give idea_use: one sentence that says what you take from it and how it ends."
-decided_number_chain: "Begin your reply with idea: 1, the number of the idea above. Then give idea_use: one sentence that says what you take from it, how it ends, and how its aim starts from where the last chapter left the story."
-choose_combo: "Choose one of the three combinations above and build the plan on it: its tie is the tie the chapter is about, and its rule or object is what the chapter puts to work. Begin your reply with idea: the number, 1 to 3, of the combination you chose."
 
 # The decider (decide.py): one call between the brainstorm and the plan that judges the options and picks one. It shows each option under a
 # letter in a random order, so nothing in the prompt says which option came first.

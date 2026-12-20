@@ -65,7 +65,7 @@ def test_in_choose_mode_the_plan_is_built_on_the_picked_option_alone_as_idea_one
     assert "Option 3" not in section and "Combination 3" not in planned and "Combination 2" not in planned          # the numbers it had are gone
     assert "## The combination\n" in planned and "Combination 1" in planned and "## The three combinations" not in planned
     assert "Three ideas for this chapter" not in planned and "Choose one idea" not in planned
-    assert "The idea above is the one chosen for this chapter, and it belongs to the combination above" in planned and "Begin your reply with idea: 1" in planned
+    assert "The idea above is the one chosen for this chapter" in planned and "Begin your reply with idea: 1" not in planned      # one idea is shown: no number to ask for
     assert "## The options to judge" in engine.prompts[2] and all(t in engine.prompts[2] for t in ("a first thing", "a second thing", "a third thing"))
 
 
@@ -104,7 +104,7 @@ def test_without_choose_the_plan_is_told_to_build_on_the_one_idea_and_not_to_cho
     planned = engine.prompts[2]
     assert "Idea 1\n" in planned and "a second thing" in planned and "a first thing" not in planned and "a third thing" not in planned
     assert "The idea above is the one chosen for this chapter. Build the plan on it" in planned and "combine two" not in planned
-    assert "Begin your reply with idea_use: one sentence that says what you take from the idea" in planned and "picked" not in reply
+    assert "Begin your reply with idea_use: one sentence that says which idea you build on" in planned and "picked" not in reply
     assert ctx.notes["flow"]["decide_combo"] == 2 and ctx.notes["flow"]["decide_pick"] == 2
 
 
