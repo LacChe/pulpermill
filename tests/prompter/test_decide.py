@@ -115,7 +115,7 @@ def test_the_prompt_shows_the_options_under_letters_in_the_shuffled_order_and_ne
     assert "when a reader could point at something in it that the story does not already hold: the tie in the spotlight is different afterwards (what one wants from the other, or what they are to each other, would have to be rewritten), something is lost or gained" in task
     assert "An option after which the tie could be described in the same words moves the story little." in task and "a relationship that changes" not in task
     assert prompt.startswith("You are the judge of a story that is written one chapter at a time. Before chapter 2")
-    assert "running aim" in prompt and "decide_chain" not in w                                   # chapter 2 carries the chain in the history, not in the task
+    assert "Its aim:" in prompt and "decide_chain" not in w                                       # chapter 2 carries the aims in the history, not in the task
 
 
 def test_the_prompt_has_the_move_criterion_once_with_its_own_wording_in_chapter_one_and_asks_for_no_pick_or_scores():
@@ -145,7 +145,7 @@ def test_the_prompt_reads_only_the_setup_the_story_so_far_and_the_options_with_t
         assert prompt.rstrip().endswith("two different letters.") and "Option A\n" in prompt.split(f"## {heads['decide']}\n")[1].split(f"## {heads['task']}")[0]
         for key in ("tone", "cast", "world", "entanglements", "spotlight", "combinations", "combination"):
             assert f"## {heads[key]}\n" not in prompt, key
-    assert f"## {heads['history']}\n" in decide.build_decide_prompt(request(), OPTIONS, ORDER) and "running aim" in decide.build_decide_prompt(request(), OPTIONS, ORDER)
+    assert f"## {heads['history']}\n" in decide.build_decide_prompt(request(), OPTIONS, ORDER) and "Its aim:" in decide.build_decide_prompt(request(), OPTIONS, ORDER)
 
 
 def test_the_prompt_holds_no_ids():

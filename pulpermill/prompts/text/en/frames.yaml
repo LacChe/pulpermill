@@ -52,6 +52,7 @@ power_felt_only: "{name}, as ordinary people feel it: {felt}"
 # ---- The story so far ----
 story_lead: "The story so far:"
 story_chapter: "Chapter {chapter}. {happened}"
+story_aim: "Its aim: {aim}"
 story_changed: "By its end: {changed}"
 story_older: "Chapter {chapter}: {text}"
 story_older_lead: "Earlier chapters, in brief:"
@@ -66,7 +67,7 @@ origin_history_note: "This remains in effect until the story resolves it. The st
 
 # ---- History (what happened and what changed) ----
 history_lead_writer: "The story so far:"
-history_lead_planner: "What has happened so far, and what each chapter changed. Each chapter's closing line says how its collision came out and where that left the protagonist's aim and the tie; begin from the latest one:"
+history_lead_planner: "What has happened so far, the aim each chapter went after, and what it changed. Each chapter's closing line says how its collision came out and where that left the protagonist's aim and the tie; begin from the latest one:"
 
 # ---- The spotlight tie ----
 spotlight_tie: "This chapter puts one tie in the spotlight: {tie_from} toward {tie_to}: {bond}"

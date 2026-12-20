@@ -485,6 +485,8 @@ def _history(events: list[dict], chapter: int, keep_full: int, lead_in: str, rep
             out.append(fr["story_older"].format(chapter=e["chapter"], text=sentence(text)))
     for e in recent:
         para = fr["story_chapter"].format(chapter=e["chapter"], happened=sentence(clip(e.get("happened"), c["happened"], f"events.{e['chapter']}", report)))
+        if s(e.get("aim")):
+            para += " " + fr["story_aim"].format(aim=sentence(e["aim"]))
         if s(e.get("changed")):
             para += " " + fr["story_changed"].format(changed=sentence(clip(e["changed"], c["changed"], f"events.{e['chapter']}.changed", report)))
         out.append(para)
@@ -500,7 +502,7 @@ def render_story_so_far(events: list[dict], chapter: int, *, keep_full: int, rep
 def render_history(events: list[dict], chapter: int, *, scope: str, keep_full: int, report: Report | None = None) -> str:
     """What happened and what changed in the chapters before `chapter`, in prose. The requests carry no separate shift list
     (the cards the page sends already include the shifts), so this record is the whole history. The writer is told the story so far;
-    the planner is told what each chapter changed, since a plan moves forward from there."""
+    the planner is told what each chapter changed, since a plan moves forward from there, and the aim of a chapter whose event carries one."""
     _check_scope(scope)
     return _history(events, chapter, keep_full, tx.prompt_text("frames")[f"history_lead_{scope}"], report)
 

@@ -459,7 +459,7 @@ def test_a_spotlight_with_empty_values_and_over_cap_values():
 def test_history_tells_what_happened_and_what_changed_and_shrinks_the_old():
     events = generate_request()["earlier_events"]
     planner = render_history(events, 5, scope="planner", keep_full=2)
-    assert planner.startswith("What has happened so far, and what each chapter changed.")
+    assert planner.startswith("What has happened so far, the aim each chapter went after, and what it changed.")
     assert "how its collision came out" in planner.split("\n", 1)[0]
     assert "Chapter 1: Suvi knows someone has been in the shop at night." in planner and "finds the shop's stock miscounted" not in planner
     assert "Chapter 4. Aino warns Suvi" in planner and "By its end: The cellar story is false" in planner

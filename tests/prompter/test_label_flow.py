@@ -134,14 +134,14 @@ def table_lines(prompt: str) -> list[str]:
     return [line for line in block.split("\n\n")[0].split("\n") if line.startswith("Chapter ")]
 
 
-def test_the_table_has_one_line_per_labelled_chapter_after_the_running_aim_in_both_prompts():
+def test_the_table_has_one_line_per_labelled_chapter_after_the_story_so_far_in_both_prompts():
     request = chaptered(base())
     used = [{"chapter": n, **repeat.clean({"aim_kind": "keep", "obstacle_source": "group", "obstacle_party": "Marit", "turning_kind": "bargain", "outcome": "gave_up",
                                            "closing_hook": "new_task", "turning_note": f"Note {n}."}, ["Marit"])} for n in (3, 4, 5)]
     for prompt in (plan.build_brainstorm_prompt(request, 1.0, None, used), plan.build_prompt(request, 1.0, "", None, False, 0, used)):
         lines = table_lines(prompt)
         assert lines == [f"Chapter {n}: aim: keep; in the way: group (Marit); turning point: bargain; ended: gave up; left standing: new task. Note {n}." for n in (3, 4, 5)]
-        assert prompt.index("Where the aim stands now") < prompt.index(load_text("plan")["used_lead"]) < prompt.index("## Your task")
+        assert prompt.index("Its aim:") < prompt.index(load_text("plan")["used_lead"]) < prompt.index("## Your task")
     assert "(Marit)" not in repeat.used_text([{**used[0], "obstacle_party": "none"}], load_text("plan"))
 
 

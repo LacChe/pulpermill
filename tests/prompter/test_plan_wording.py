@@ -86,7 +86,7 @@ def sections(prompt: str) -> dict[str, str]:
 def test_the_prompt_names_the_collision_the_four_points_and_the_spotlight():
     prompt = plan.build_prompt(with_events(base()))
     for needed in ("collision", "Act 1", "Act 2", "Act 3", "Act 4", "Marit toward Suvi", "What drives Marit in this tie", "distinctly new state",
-                   "chapter 2 of 8", "Chapter 1 (the latest): aim: Suvi wants to learn who took the ledger.", "Suvi now knows the board is hunting her", "in English"):
+                   "chapter 2 of 8", "Its aim: Suvi wants to learn who took the ledger.", "Suvi now knows the board is hunting her", "in English"):
         assert needed in prompt, needed
     assert "is not yet an aim" in prompt                                                      # the rule is stated in words
     assert "Get the guild clerk to sign the permit before the auditor arrives" not in prompt and "Feel better about her father" not in prompt   # no example text
@@ -440,7 +440,7 @@ def test_the_brainstorm_blocks_come_in_the_planned_order_with_the_output_line_la
 
 
 def chain_request() -> dict:
-    """Chapter 4 with three earlier chapters, each with an aim and an ending, for the running-aim block."""
+    """Chapter 4 with three earlier chapters, each with an aim and an ending, for the aims in the story so far."""
     request = base()
     request["chapter"] = 4
     request["earlier_beats"] = [{"chapter": n, "where": "The Quay", "when": "Morning", "aim": f"Aim number {n}.", "plan": "x"} for n in (1, 2, 3)]
@@ -448,39 +448,27 @@ def chain_request() -> dict:
     return request
 
 
-def test_the_chain_block_lists_aims_and_endings_oldest_first_with_the_latest_marked_and_where_the_aim_stands_now():
-    w = plan.common.load_text("plan")
-    text = context.chain_text(chain_request(), w)
-    lines = text.splitlines()
-    assert lines[0] == w["chain_lead"]
-    assert lines[1] == "Chapter 1: aim: Aim number 1. It ended: Ending number 1."
-    assert lines[2] == "Chapter 2: aim: Aim number 2. It ended: Ending number 2."
-    assert lines[3] == "Chapter 3 (the latest): aim: Aim number 3."
-    assert lines[4] == "Where the aim stands now, at the end of chapter 3: Ending number 3." and len(lines) == 5
+def test_each_earlier_chapters_line_gives_what_happened_its_aim_and_how_it_ended_oldest_first():
+    history = context.build(chain_request(), 1.0, "select")["blocks"][-1]
+    chapters = [line for line in history.splitlines() if line.startswith("Chapter") and "Its aim:" in line]
+    assert chapters == [f"Chapter {n}. Things happened in {n}. Its aim: Aim number {n}. By its end: Ending number {n}." for n in (1, 2, 3)]
 
 
-def test_the_chain_block_is_empty_in_the_first_chapter_and_a_squeeze_drops_the_oldest_links_first():
-    w = plan.common.load_text("plan")
-    first = {**chain_request(), "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert context.chain_text(first, w) == ""
-    squeezed = context.chain_text(chain_request(), w, 0.34)
-    assert "Aim number 1." not in squeezed and "Aim number 3." in squeezed and "Ending number 3." in squeezed
-
-
-def test_a_chapter_with_no_ending_line_still_stands_in_the_chain_by_its_aim():
+def test_a_chapter_with_no_aim_has_a_line_without_one_and_the_first_chapter_has_no_history():
     request = chain_request()
-    request["earlier_events"] = [e for e in request["earlier_events"] if e["chapter"] != 3]
-    text = context.chain_text(request, plan.common.load_text("plan"))
-    assert "Chapter 3 (the latest): aim: Aim number 3." in text and "Where the aim stands now" not in text
+    request["earlier_beats"] = [b for b in request["earlier_beats"] if b["chapter"] != 2]
+    history = context.build(request, 1.0, "select")["blocks"][-1]
+    assert "Chapter 2. Things happened in 2. By its end: Ending number 2." in history and "Chapter 1. Things happened in 1. Its aim: Aim number 1." in history
+    first = {**chain_request(), "chapter": 1, "earlier_beats": [], "earlier_events": []}
+    assert "Its aim:" not in plan.build_brainstorm_prompt(first) and "This is the first chapter" in plan.build_brainstorm_prompt(first)
 
 
-def test_the_brainstorm_and_the_plan_prompt_both_carry_the_chain_and_not_the_old_kinds_or_plain_aims_blocks():
+def test_the_brainstorm_and_the_plan_prompt_both_carry_the_aims_and_not_the_old_kinds_or_plain_aims_blocks():
     request = chain_request()
     for prompt in (plan.build_brainstorm_prompt(request), plan.build_prompt(request)):
-        assert "Chapter 2: aim: Aim number 2. It ended: Ending number 2." in prompt and "Where the aim stands now, at the end of chapter 3" in prompt
+        assert "Chapter 3. Things happened in 3. Its aim: Aim number 3. By its end: Ending number 3." in prompt
+        assert "running aim, chapter by chapter" not in prompt and "Where the aim stands now" not in prompt
         assert "The kinds of aim the story has already used" not in prompt and "What the protagonist was after in the earlier chapters" not in prompt
-    first = {**request, "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert "running aim, chapter by chapter" not in plan.build_brainstorm_prompt(first) and "This is the first chapter" in plan.build_brainstorm_prompt(first)
 
 
 def test_the_brainstorm_prompt_is_told_the_chapters_place_and_carries_a_retry():
@@ -762,13 +750,6 @@ def test_the_plan_prompts_say_the_aim_starts_from_where_the_last_chapter_left_th
     assert "how its aim starts from where the last chapter left the story" not in plan.build_prompt(first, brainstorm=brain)
     combos = [{"tie_id": "t", "tie_words": "A and B: x", "pressure_id": None, "pressure": None, "pressure_words": "", "reason": "r"}] * 3
     assert "how its aim starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain, combos=combos)
-
-
-def test_a_chapter_with_an_ending_but_no_aim_is_left_out_of_the_chain():
-    request = chain_request()
-    request["earlier_beats"] = [b for b in request["earlier_beats"] if b["chapter"] != 2]
-    text = context.chain_text(request, plan.common.load_text("plan"))
-    assert "Chapter 2" not in text and "aim: \n" not in text and "Chapter 1: aim: Aim number 1. It ended: Ending number 1." in text
 
 
 def test_three_ideas_of_the_stated_length_fit_the_brainstorm_cap_with_room_to_spare():

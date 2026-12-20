@@ -9,7 +9,7 @@ from typing import Any
 from pulpermill.prompts import render as r
 from pulpermill.prompts import textfiles as tx
 
-from . import advance, common
+from . import common
 
 
 def language_name(code: str | None) -> str:
@@ -171,30 +171,23 @@ def section(heading: str, body: str) -> str:
     return f"## {heading}\n{body}" if body else ""
 
 
-def chain_text(request: dict, w: dict, factor: float = 1.0) -> str:
-    """The running aim as the planner prompts carry it: each earlier chapter's aim and how that chapter ended (its `changed` line), oldest
-    first, with the latest chapter marked and its ending given last as where the aim stands now. Empty in chapter 1, which has no chain."""
-    links = advance.chain(request, factor)
-    if not links:
-        return ""
-    lines = []
-    for i, link in enumerate(links):
-        latest = i == len(links) - 1
-        line = w["chain_latest" if latest else "chain_item"].format(chapter=link["chapter"], aim=r.s(link["aim"]))
-        if link["changed"] and not latest:
-            line += w["chain_ended"].format(changed=link["changed"])
-        lines.append(line)
-    if links[-1]["changed"]:
-        lines.append(w["chain_now"].format(chapter=links[-1]["chapter"], changed=links[-1]["changed"]))
-    return w["chain_lead"] + "\n" + "\n".join(lines)
+def earlier_aims(request: dict) -> list[tuple[int, str]]:
+    """The aims of the chapters before this one, oldest first, from `earlier_beats` (a chapter with no aim is left out). The history shows each one in its chapter's line."""
+    chapter = int(request.get("chapter") or 0)
+    rows = []
+    for beat in request.get("earlier_beats") or []:
+        n, aim = int(beat.get("chapter") or 0), r.s(beat.get("aim"))
+        if aim and (not chapter or n < chapter):
+            rows.append((n, aim))
+    return sorted(rows)
 
 
 def build(request: dict, factor: float, stage: str, combos: list[dict] | None = None, table: str = "") -> dict:
     """What the planning prompts share: the names, the tie, the chapter's place in the story, and the sections that come before the task. `stage`
     (brainstorm, plan, select, route or decide) picks which sections the prompt gets and in what order, from the `stages` table of plan.yaml; the
-    protagonist section is the cast cut to the protagonist. The running aim (`chain_text`) closes the story so far. `combos`
+    protagonist section is the cast cut to the protagonist. Each earlier chapter's aim stands in its line of the story so far. `combos`
     (choose mode) puts the three combinations in the place of the spotlight section; `request` is then one with no spotlight and no pressure.
-    `table` (the "already used" table, from repeat.used_text) goes after the running aim."""
+    `table` (the "already used" table, from repeat.used_text) goes at the end of the story so far."""
     w = common.load_text("plan")
     names = names_of(request)
     chapter, total = int(request["chapter"]), int(request.get("chapter_count") or 0)
@@ -217,12 +210,12 @@ def build(request: dict, factor: float, stage: str, combos: list[dict] | None = 
     if combos is not None:
         spotlight_head, spotlight_text = heads["combination" if len(combos) == 1 else "combinations"], combos_text(combos, w)
 
-    events = cut_events(request.get("earlier_events"), chapter, history_ratio)
+    aims = dict(earlier_aims(request))
+    events = [{**e, "aim": aims.get(int(e["chapter"]), "")} for e in cut_events(request.get("earlier_events"), chapter, history_ratio)]       # the aim of each chapter joins its line
     keep = max(1, round(tx.limits()["events"]["full_chapters_planner"] * min(1.0, history_ratio)))
     history = r.render_history(events, chapter, scope="planner", keep_full=keep)
     beats = [{**b, "when_time": b.get("when_time") or b.get("when")} for b in request.get("earlier_beats") or []]
     timeline = r.render_earlier_beats(beats)
-    chain = chain_text(request, w, history_ratio)
 
     origin = r.render_origin_history(request.get("setup") or {}, chapter) if request.get("origin_history", True) else ""      # chapters 2+ only, and only when the page asks
     setup = r.render_setup(request.get("setup") or {}, chapter, total or None, protagonist_name=protagonist_name(request, names), origin=origin)
@@ -238,10 +231,10 @@ def build(request: dict, factor: float, stage: str, combos: list[dict] | None = 
         "world": section(heads["world"], world_text),
         "entanglements": section(heads["entanglements"], r.render_entanglements({"ties": ties, "holdings": holdings}, scope="planner")),
         "spotlight": section(spotlight_head, spotlight_text),
-        "history": section(heads["history"], "\n\n".join(x for x in (history, timeline, chain, table) if x)),
+        "history": section(heads["history"], "\n\n".join(x for x in (history, timeline, table) if x)),
         "route": section(heads["route"], route_text(request, w, factor)),
     }
-    return {"w": w, "names": names, "chain": chain, "table": table, "chapter": chapter, "total": total, "heads": heads, "tie": tie,
+    return {"w": w, "names": names, "table": table, "chapter": chapter, "total": total, "heads": heads, "tie": tie,
             "blocks": [named[key] for key in w["stages"][stage]]}
 
 

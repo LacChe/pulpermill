@@ -225,7 +225,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
     c = context.build(request, factor, "plan", combos=combos, table=_table(used, factor))
     w, names, chapter, total, heads, tie = c["w"], c["names"], c["chapter"], c["total"], c["heads"], c["tie"]
     kind = "decided" if decided else None
-    tail = "_chain" if c["chain"] else ""
+    tail = "_chain" if chapter > 1 else ""
     ends = [names.get(tie.get("tie_from"), ""), names.get(tie.get("tie_to"), "")] if tie else ["", ""]
     task = _task_block(c, "method")
     if combos is not None:

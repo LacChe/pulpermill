@@ -62,13 +62,6 @@ middle_chapter: "Build on what the earlier chapters changed: begin from where th
 last_chapter: "This is the last chapter. Act 3 is the climax of the whole story, and Act 4 closes it: settle the collision and everything the story set in motion, bring the protagonist's aim and the spotlight tie to their final state, and open nothing new."
 
 # What the planner is shown of the past, besides the story so far.
-# The running aim: one aim that moves a step each chapter. Built in code from each earlier chapter's aim and its `changed` line.
-chain_lead: "The protagonist's running aim, chapter by chapter, oldest first. Each line gives the chapter's aim and how that chapter ended:"
-chain_item: "Chapter {chapter}: aim: {aim}"
-chain_latest: "Chapter {chapter} (the latest): aim: {aim}"
-chain_ended: " It ended: {changed}"
-chain_now: "Where the aim stands now, at the end of chapter {chapter}: {changed}"
-
 # The brainstorm: a short free-text step before the plan. It thinks of three chapters that differ in kind; the plan step then chooses.
 # {other} is the person at the other end of the spotlight tie from the protagonist.
 brainstorm_role: "You are the planner of a story that is written one chapter at a time. Before the plan for chapter {chapter} of {total} is written, you think the chapter through: you propose three different ways it could go. You do not write the chapter and you do not choose yet."
@@ -160,7 +153,7 @@ retry_lead: "A first attempt at this plan was refused. Its aim was: {aim} Its pl
 retry_close: "Plan the chapter again and make sure the new plan fixes every one of these problems."
 
 # The check's lines. They are shown to the model on the second attempt, so each says what to do.
-# The "already used" table (plan.py): one line for each labelled earlier chapter, shown in the story so far after the running aim.
+# The "already used" table (plan.py): one line for each labelled earlier chapter, shown at the end of the story so far.
 used_lead: "The kinds of chapter already used, one line for each of the latest earlier chapters: the kind of aim, what stood in the way, what gave way at the turning point, how the chapter ended, what it left standing, why the protagonist wanted it, and a note on the turning point."
 used_item: "Chapter {chapter}: aim: {aim_kind}; in the way: {obstacle_source}{party}; turning point: {turning_kind}; ended: {outcome}; left standing: {closing_hook}{driven}. {note}"
 used_party: " ({party})"
