@@ -421,37 +421,27 @@ def spotlight_inputs():
 
 
 def test_the_spotlight_says_who_stands_toward_whom_and_what_drives_them():
-    tie, cast = spotlight_inputs()
-    text = render_spotlight(tie, cast)
+    tie, _ = spotlight_inputs()
+    text = render_spotlight(tie)
     assert "Suvi toward Aino: She tolerates him and half-trusts him." in text
     assert "What drives Suvi in this tie: She wants to know whom he reports to." in text
-    assert "The two people at its ends, in brief:" in text
-    assert "Who: " in text and "Suvi" in text and "Aino" in text
-    assert "Pekka" not in text and not leaked(text)
-
-
-def test_a_spotlight_end_that_is_a_group_or_not_in_the_cast_gets_no_brief():
-    req = generate_request()
-    tie = {**req["ties"][2], "tie_from": "Aino", "tie_to": "The Harbour Board"}
-    text = render_spotlight(tie, req["cast"])
-    assert "Aino toward The Harbour Board" in text and "Who: " in text and "Harbour Board wants" not in text
-    assert render_spotlight(tie, []).count("\n") == 0               # nobody in the cast: the tie alone
+    assert "\n" not in text and "Who: " not in text and not leaked(text)       # the people at its ends are in the people section, not repeated here
 
 
 def test_a_spotlight_given_ids_reads_them_through_the_names():
     req = generate_request()
     names = {c["id"]: c["name"] for c in req["cast"]} | {"g1": "The Harbour Board"}
-    text = render_spotlight(req["ties"][2], req["cast"], names=names)
+    text = render_spotlight(req["ties"][2], names=names)
     assert "Aino toward The Harbour Board" in text and not leaked(text)
 
 
 def test_a_spotlight_with_empty_values_and_over_cap_values():
-    tie, cast = spotlight_inputs()
-    bare = render_spotlight({**tie, "bond": "", "edge": ""}, [])
+    tie, _ = spotlight_inputs()
+    bare = render_spotlight({**tie, "bond": "", "edge": ""})
     assert bare == "This chapter puts one tie in the spotlight: Suvi toward Aino." and "drives" not in bare
     report = Report()
     long = "She weighs every word she says to him. " * 20
-    text = render_spotlight({**tie, "edge": long, "bond": long}, cast, report=report)
+    text = render_spotlight({**tie, "edge": long, "bond": long}, report=report)
     assert {c.split(":")[0] for c in report.clips} >= {"tie.bond", "tie.edge"} and len(text) < 3000
 
 
@@ -550,7 +540,7 @@ def _render_every_card(stop: str) -> list[tuple[str, str]]:
            ("setup", render_setup(setup, 1, 12)), ("history writer", render_history(events, 4, scope="writer", keep_full=1)),
            ("history planner", render_history(events, 4, scope="planner", keep_full=1)), ("story so far", render_story_so_far(events, 4, keep_full=1)),
            ("scene writer", render_scene(beat, scope="writer")), ("scene planner", render_scene(beat, scope="planner")),
-           ("spotlight", render_spotlight(tie, [person])), ("person brief", render_person_brief(person)),
+           ("spotlight", render_spotlight(tie)), ("person brief", render_person_brief(person)),
            ("style", render_style(style, scope="writer")), ("shift", render_shift(shift, {"c1": "Suvi"}))]
     return out
 

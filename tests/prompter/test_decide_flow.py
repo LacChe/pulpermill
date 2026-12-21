@@ -104,7 +104,7 @@ def test_without_choose_the_plan_is_told_to_build_on_the_one_idea_and_not_to_cho
     planned = engine.prompts[2]
     assert "Idea 1\n" in planned and "a second thing" in planned and "a first thing" not in planned and "a third thing" not in planned
     assert "The idea above is the one chosen for this chapter. Build the plan on it" in planned and "combine two" not in planned
-    assert "Begin your reply with idea_use: one sentence that says which idea you build on" in planned and "picked" not in reply
+    assert "with five keys. idea_use: one sentence that says which idea you build on" in planned and "Begin your reply" not in planned and "picked" not in reply
     assert ctx.notes["flow"]["decide_combo"] == 2 and ctx.notes["flow"]["decide_pick"] == 2
 
 

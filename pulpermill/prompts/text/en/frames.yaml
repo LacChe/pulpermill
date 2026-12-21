@@ -89,7 +89,6 @@ history_lead_planner: "What has happened so far, the aim each chapter went after
 spotlight_tie: "This chapter puts one tie in the spotlight: {tie_from} toward {tie_to}: {bond}"
 spotlight_tie_bare: "This chapter puts one tie in the spotlight: {tie_from} toward {tie_to}."
 spotlight_drive: "What drives {tie_from} in this tie: {edge}"
-spotlight_brief_lead: "The two people at its ends, in brief:"
 
 # ---- The scene (a beat in prose) ----
 scene_spotlight_line: "{tie_from} toward {tie_to}: {bond}"
