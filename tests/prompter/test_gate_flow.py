@@ -165,9 +165,9 @@ def test_when_every_idea_is_dropped_the_one_with_the_fewest_matches_stays_and_th
 def test_the_avoid_line_is_in_the_plan_prompt_only_when_fields_were_kept():
     request = chaptered(base())
     flow = run(request, (6, 5, 5))[0]
-    kept = plan.build_prompt(flow.request, 1.0, flow.brainstorm, None, True, 2, flow.used, flow.avoid_fields)
+    kept = plan.build_prompt(flow.request, 1.0, flow.brainstorm, None, True, 2, flow.avoid_fields)
     assert load_text("plan")["avoid_line"][:30] in kept
-    assert load_text("plan")["avoid_line"][:30] not in plan.build_prompt(flow.request, 1.0, flow.brainstorm, None, True, 2, flow.used)
+    assert load_text("plan")["avoid_line"][:30] not in plan.build_prompt(flow.request, 1.0, flow.brainstorm, None, True, 2)
 
 
 # ---- the fallback, and no gate ----------------------------------------------------------------------------------------------------------

@@ -696,13 +696,22 @@ test("status checks and the mock never carry a job id", async () => {
   assert.equal("job_id" in seen[0], false);
 });
 
-test("planChapter asks the planner to choose by default", async () => {
+test("planChapter asks the planner to choose when the beat has no route role", async () => {
   const p = await startedProject();
   const beat = ensureBeat(schema, p);
   const mock = countingMock();
   await planChapter(mockClient(mock), schema, p, beat).done;
   assert.equal(mock.seen[0].choose, true);
   assert.ok(Array.isArray(mock.seen[0].pressure_options));
+});
+
+test("planChapter keeps a routed beat's own tie and pressure: it does not choose", async () => {
+  const p = await startedProject();
+  const beat = { ...ensureBeat(schema, p), role: "escalate" };
+  const mock = countingMock();
+  await planChapter(mockClient(mock), schema, p, beat).done;
+  assert.equal("choose" in mock.seen[0], false);
+  assert.equal("pressure_options" in mock.seen[0], false);
 });
 
 test("the retry keeps the pair the first reply chose and chooses nothing again", async () => {

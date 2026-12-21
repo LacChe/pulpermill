@@ -21,7 +21,7 @@ from pulpermill.backend.config import Config  # noqa: E402
 from pulpermill.backend.engine import FakeEngine  # noqa: E402
 from pulpermill.backend.kit import Kit  # noqa: E402
 from pulpermill.prompter import load_prompter  # noqa: E402
-from pulpermill.prompter.mill import plan, select  # noqa: E402
+from pulpermill.prompter.mill import plan, select, context  # noqa: E402
 from pulpermill.prompter.mill.common import load_text  # noqa: E402
 from pulpermill.prompts import budget, tokens  # noqa: E402
 from server_harness import post, running, wait_idle  # noqa: E402
@@ -86,40 +86,38 @@ def sections(prompt: str) -> dict[str, str]:
 def test_the_prompt_names_the_collision_the_four_points_and_the_spotlight():
     prompt = plan.build_prompt(with_events(base()))
     for needed in ("collision", "Act 1", "Act 2", "Act 3", "Act 4", "Marit toward Suvi", "What drives Marit in this tie", "distinctly new state",
-                   "chapter 2 of 8", "Chapter 1 (the latest): aim: Suvi wants to learn who took the ledger.", "Suvi now knows the board is hunting her", "in English"):
+                   "chapter 2 of 8", "Its aim: Suvi wants to learn who took the ledger.", "Suvi now knows the board is hunting her", "in English"):
         assert needed in prompt, needed
     assert "is not yet an aim" in prompt                                                      # the rule is stated in words
     assert "Get the guild clerk to sign the permit before the auditor arrives" not in prompt and "Feel better about her father" not in prompt   # no example text
 
 
-RULE = "The cast is fixed, so the plan names only people from the cards: a new name is a new character to keep track of."
-BRAINSTORM_RULE = "The cast is fixed, so your options name only people from the cards: a new name is a new character to track."
+RULE = "The cast is fixed, so name only people from the cards: a new name is a new character to keep track of."
 OLD_WORDING = ("by role", "with no name", "Only the people on stage act", "such as a guard or a clerk", "stays in the background")
 
 
 def test_the_rule_about_people_beyond_the_cast_is_stated_once_in_the_plan_prompt_with_or_without_a_brainstorm():
     for prompt in (plan.build_prompt(base()), plan.build_prompt(base(), brainstorm="1. An idea. 2. Another idea. 3. A third idea.")):
-        assert prompt.count(RULE) == 1 and BRAINSTORM_RULE not in prompt
+        assert prompt.count(RULE) == 1
         assert "Anyone else appears by what they do or one telling detail" in prompt and "never carries the plot" in prompt
         assert "Places, events and things may have proper names; no other person does." in prompt          # only people are limited to the card names
         for gone in OLD_WORDING:
             assert gone not in prompt, gone
 
 
-def test_the_brainstorm_prompt_states_the_same_rule_once_in_its_own_words():
+def test_the_brainstorm_prompt_states_the_same_rule_once():
     prompt = plan.build_brainstorm_prompt(base())
-    assert prompt.count(BRAINSTORM_RULE) == 1 and RULE not in prompt
-    assert "by what they do or one telling detail and never carries the plot" in prompt and "no other person does" in prompt
+    assert prompt.count(RULE) == 1
+    assert "by what they do or one telling detail" in prompt and "never carries the plot" in prompt and "no other person does" in prompt
     for gone in OLD_WORDING:
         assert gone not in prompt, gone
 
 
 def test_the_planner_rule_names_no_story_and_no_one_setting_and_is_prose():
     w = load_text("plan")
-    for key in ("people_rule", "brainstorm_people"):
-        text = w[key]
-        assert "\n" not in text and not re.search(r"(^|\s)(-|\*|\d+\.)\s", text), key        # prose, no list
-        assert "supporting" in text and "never carries the plot" in text, key
+    text = w["people_rule"]
+    assert "\n" not in text and not re.search(r"(^|\s)(-|\*|\d+\.)\s", text)        # prose, no list
+    assert "supporting" in text and "never carries the plot" in text
     assert "(" not in w["people_rule"]                # no parenthesised sample phrases: a model copies what it is shown
     assert "tech" not in w["people_rule"] and "stallholder" not in w["people_rule"]
 
@@ -162,9 +160,9 @@ def test_every_middle_chapter_is_told_to_settle_its_collision_as_firmly_as_the_l
     w = load_text("plan")
     assert "late_chapter" not in w
     early, late = (plan.build_prompt({**base(), "chapter": n}) for n in (3, 7))
-    assert plan._chapter_note(w, 3, 8) == plan._chapter_note(w, 7, 8) == w["middle_chapter"]
+    assert plan._chapter_note(w, 3, 8) == plan._chapter_note(w, 7, 8) == f"{w['middle_chapter']} {w['middle_new']}"
     for prompt in (early, late):
-        assert "cannot be undone" in prompt and "Leave nothing of that collision hanging" in prompt
+        assert "changed and moved forward" in prompt and "settles the collision it sets up" in prompt and "hanging" not in prompt
     last = plan.build_prompt({**base(), "chapter": 8})
     assert "open nothing new" in last and "open nothing new" not in early
     assert "final state" in last and "distinctly new state" not in last and "what the protagonist wants now" not in last      # movement_last: no new state beside last_chapter's final one
@@ -175,10 +173,9 @@ def test_every_middle_chapter_is_told_to_settle_its_collision_as_firmly_as_the_l
 def test_the_brainstorm_prompt_carries_the_middle_note_without_the_act_labels():
     for n in (3, 7):
         prompt = plan.build_brainstorm_prompt({**base(), "chapter": n})
-        assert "cannot be undone" in prompt and "Leave nothing of that collision hanging" in prompt
+        assert "changed and moved forward" in prompt and "settles the collision it sets up" in prompt and "hanging" not in prompt
         assert "Act 1" not in prompt and "four points" not in prompt
-        assert "how the collision ends" in prompt and "what that leaves behind that cannot be redone in a later chapter" in prompt
-        assert "decided for good" not in prompt
+        assert "how the collision ends" in prompt and "what that leaves standing for the next chapter" in prompt
 
 
 def test_a_retry_carries_its_problems_and_the_refused_attempt_into_the_prompt():
@@ -367,9 +364,9 @@ def test_the_brainstorm_is_a_free_text_step_first_with_thinking_sampling_and_no_
 
 def test_the_brainstorm_prompt_asks_for_three_ways_to_take_the_next_step_with_the_four_things_for_each():
     prompt = plan.build_brainstorm_prompt(base())
-    for needed in ("three ways this chapter could go, each a different next step from where the story stands", "Each idea has its own aim: one concrete thing the protagonist goes after",
-                   "No two ideas share the same aim, the same obstacle or the same person to win over or beat", "what the protagonist puts at risk and what it costs if they lose it", "let them grow as the story goes on",
-                   "what the protagonist is after", "what Marit wants from this chapter", "the line or moment where the two of them clash",
+    for needed in ("three ways this chapter could go, each a different next step from where the story stands", "Each idea has its own aim, drawn either from",
+                   "No two ideas share an aim, an obstacle, a person to win over or beat, or a reason for the aim", "what the protagonist puts at risk and what it costs if they lose it",
+                   "what the protagonist is after", "what Marit wants from this chapter", "the moment where the two of them clash",
                    "Marit toward Suvi", "chapter 2 of 8", "in English"):
         assert needed in prompt, needed
     assert "one specific thing the cards above show to matter" in prompt and "prefer something the earlier chapters have not put at risk yet, as the story so far shows" in prompt and "treat as central" not in prompt
@@ -379,9 +376,9 @@ def test_the_brainstorm_prompt_asks_for_three_ways_to_take_the_next_step_with_th
     assert "idea 1 ends with the protagonist reaching what they are after, at a price, and the want is given; idea 2 ends with them losing it, and the want is refused; idea 3 ends with them giving it up for something else, and the want is dropped." in prompt
     assert "idea 1 ends with the protagonist reaching what they are after, at a price; idea 2" not in prompt          # the old outcome sentence is gone
     goes = "The aim goes beyond the tie's edge: it is the one thing the protagonist does in this chapter that forces an answer to what the person at the from end wants from the other person in the tie."
-    assert goes not in prompt and "drawn from what drives them" in prompt and "the two of them are different to each other: how the collision ends is the answer to the tie's edge" in prompt
+    assert goes not in prompt and "drawn either from what the person at the from end" in prompt and "How the collision ends is the answer to the tie's edge" in prompt
     assert prompt.count("and what the tie is afterwards: its new edge in one clause and, if the two are now something else to each other, its new bond.") == 1
-    assert "The new edge cannot be the old one in other words or made stronger" in prompt and "what that leaves behind that cannot be redone in a later chapter" in prompt
+    assert "The new edge cannot be the old one in other words or made stronger" in prompt and "what that leaves standing for the next chapter" in prompt
     assert "Act 1" not in prompt and "JSON" not in prompt and "four points" not in prompt        # no plan shape is asked for here
     assert not any(w in prompt for w in ("refusal", "a trade", "misunderstanding"))        # no example kinds: the model thinks them up
     assert "differ in kind" not in prompt and "already used" not in prompt and "no two of them share what the protagonist is after" not in prompt
@@ -431,16 +428,16 @@ def test_the_brainstorm_length_is_stated_once_in_words_and_the_header_instructio
 def test_the_brainstorm_blocks_come_in_the_planned_order_with_the_output_line_last():
     w = load_text("plan")
     prompt = plan.build_brainstorm_prompt({**base(), "chapter": 3}, 1.0, combos_of())
-    keys = ("brainstorm_method", "brainstorm_task", "brainstorm_outcomes", "brainstorm_combos", "brainstorm_risk", "brainstorm_variety", "brainstorm_people")
+    keys = ("method", "brainstorm_task", "brainstorm_outcomes", "brainstorm_combos", "brainstorm_risk", "brainstorm_variety", "people_rule")
     at = [prompt.index(w[k]) for k in keys]
     parts = prompt.index("Each idea says, in plain sentences")
     assert at == sorted(at) and at[3] < parts < at[4]                        # combos, then the parts, then the risk
     assert prompt.rstrip().endswith("Keep every name exactly as it is written above.")
-    assert prompt.index("Reply in plain prose") > prompt.index(w["brainstorm_people"])
+    assert prompt.index("Reply in plain prose") > prompt.index(w["people_rule"])
 
 
 def chain_request() -> dict:
-    """Chapter 4 with three earlier chapters, each with an aim and an ending, for the running-aim block."""
+    """Chapter 4 with three earlier chapters, each with an aim and an ending, for the aims in the story so far."""
     request = base()
     request["chapter"] = 4
     request["earlier_beats"] = [{"chapter": n, "where": "The Quay", "when": "Morning", "aim": f"Aim number {n}.", "plan": "x"} for n in (1, 2, 3)]
@@ -448,39 +445,27 @@ def chain_request() -> dict:
     return request
 
 
-def test_the_chain_block_lists_aims_and_endings_oldest_first_with_the_latest_marked_and_where_the_aim_stands_now():
-    w = plan.common.load_text("plan")
-    text = plan.chain_text(chain_request(), w)
-    lines = text.splitlines()
-    assert lines[0] == w["chain_lead"]
-    assert lines[1] == "Chapter 1: aim: Aim number 1. It ended: Ending number 1."
-    assert lines[2] == "Chapter 2: aim: Aim number 2. It ended: Ending number 2."
-    assert lines[3] == "Chapter 3 (the latest): aim: Aim number 3."
-    assert lines[4] == "Where the aim stands now, at the end of chapter 3: Ending number 3." and len(lines) == 5
+def test_each_earlier_chapters_line_gives_what_happened_its_aim_and_how_it_ended_oldest_first():
+    history = context.build(chain_request(), 1.0, "select")["blocks"][-1]
+    chapters = [line for line in history.splitlines() if line.startswith("Chapter") and "Its aim:" in line]
+    assert chapters == [f"Chapter {n}. Things happened in {n}. Its aim: Aim number {n}. By its end: Ending number {n}." for n in (1, 2, 3)]
 
 
-def test_the_chain_block_is_empty_in_the_first_chapter_and_a_squeeze_drops_the_oldest_links_first():
-    w = plan.common.load_text("plan")
-    first = {**chain_request(), "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert plan.chain_text(first, w) == ""
-    squeezed = plan.chain_text(chain_request(), w, 0.34)
-    assert "Aim number 1." not in squeezed and "Aim number 3." in squeezed and "Ending number 3." in squeezed
-
-
-def test_a_chapter_with_no_ending_line_still_stands_in_the_chain_by_its_aim():
+def test_a_chapter_with_no_aim_has_a_line_without_one_and_the_first_chapter_has_no_history():
     request = chain_request()
-    request["earlier_events"] = [e for e in request["earlier_events"] if e["chapter"] != 3]
-    text = plan.chain_text(request, plan.common.load_text("plan"))
-    assert "Chapter 3 (the latest): aim: Aim number 3." in text and "Where the aim stands now" not in text
+    request["earlier_beats"] = [b for b in request["earlier_beats"] if b["chapter"] != 2]
+    history = context.build(request, 1.0, "select")["blocks"][-1]
+    assert "Chapter 2. Things happened in 2. By its end: Ending number 2." in history and "Chapter 1. Things happened in 1. Its aim: Aim number 1." in history
+    first = {**chain_request(), "chapter": 1, "earlier_beats": [], "earlier_events": []}
+    assert "Its aim:" not in plan.build_brainstorm_prompt(first) and "This is the first chapter" in plan.build_brainstorm_prompt(first)
 
 
-def test_the_brainstorm_and_the_plan_prompt_both_carry_the_chain_and_not_the_old_kinds_or_plain_aims_blocks():
+def test_the_brainstorm_and_the_plan_prompt_both_carry_the_aims_and_not_the_old_kinds_or_plain_aims_blocks():
     request = chain_request()
     for prompt in (plan.build_brainstorm_prompt(request), plan.build_prompt(request)):
-        assert "Chapter 2: aim: Aim number 2. It ended: Ending number 2." in prompt and "Where the aim stands now, at the end of chapter 3" in prompt
+        assert "Chapter 3. Things happened in 3. Its aim: Aim number 3. By its end: Ending number 3." in prompt
+        assert "running aim, chapter by chapter" not in prompt and "Where the aim stands now" not in prompt
         assert "The kinds of aim the story has already used" not in prompt and "What the protagonist was after in the earlier chapters" not in prompt
-    first = {**request, "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert "running aim, chapter by chapter" not in plan.build_brainstorm_prompt(first) and "This is the first chapter" in plan.build_brainstorm_prompt(first)
 
 
 def test_the_brainstorm_prompt_is_told_the_chapters_place_and_carries_a_retry():
@@ -503,8 +488,8 @@ def test_the_brainstorm_prompt_holds_no_ids_and_names_the_story_language():
 
 def test_the_other_person_is_the_end_of_the_tie_that_is_not_the_protagonist():
     request = base()
-    names = plan.names_of(request)
-    assert plan.protagonist_name(request, names) == "Suvi" and plan.other_end(request, names) == "Marit"
+    names = context.names_of(request)
+    assert context.protagonist_name(request, names) == "Suvi" and plan.other_end(request, names) == "Marit"
     flipped = {**request, "protagonist": next(t for t in request["ties"] if t["id"] == request["spotlight"])["tie_from"]}
     assert plan.other_end(flipped, names) == "Suvi"
     assert "what Suvi wants from this chapter" in plan.build_brainstorm_prompt(flipped)
@@ -515,7 +500,7 @@ def test_the_plan_prompt_carries_the_brainstorm_under_its_heading_and_is_told_to
     text = brain()
     prompt = plan.build_prompt(request, 1.0, text)
     s = sections(prompt)
-    assert s["Three ideas for this chapter"] == text and "Choose one of them, or combine two" in s["Your task"]
+    assert s["Three ideas for this chapter"] == text and "Choose one of the three ideas above and build the plan on it" in s["Your task"]
     assert list(s).index("Three ideas for this chapter") == list(s).index("Your task") - 1          # right before the task
     assert "Three ideas" not in plan.build_prompt(request) and "Choose one of them" not in plan.build_prompt(request)
     assert "Three ideas" not in plan.build_prompt(request, 1.0, "   ")                         # a blank brainstorm is no brainstorm
@@ -602,7 +587,7 @@ def test_the_whole_plan_flow_fits_the_context_at_a_full_cast_of_five_without_any
 
 def test_the_prompter_version_changes_with_the_plan_wording():
     version = load_prompter("mill").version
-    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-31"
+    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-32"
 
 
 # ---- what the planner did with the brainstorm (for the trace only) ----------------------------------------------------------------
@@ -671,9 +656,8 @@ def test_a_pressure_adds_one_sentence_and_the_element_once_inside_the_spotlight_
     assert list(secs_a) == list(secs_b)                                          # no new section
     assert a.count(SENTENCE) == 0 and b.count(SENTENCE) == 1
     phrase = element_of(pressed)
-    assert a.count(phrase) == 1 and b.count(phrase) == 1                         # the element moves out of its world list and into the line
+    assert a.count(phrase) == 0 and b.count(phrase) == 1                         # the world lists no rule or thing: the line is where the element shows
     assert SENTENCE in secs_b["The tie in the spotlight"] and phrase in secs_b["The tie in the spotlight"]
-    assert phrase not in secs_b["The world"] and phrase in secs_a["The world"]
     assert not ids_in(pressed["pressure"]) and not (ids_in(pressed) & set(re.findall(r"\b[a-z]\d{7}\b", b)))      # words, never ids
 
 
@@ -753,22 +737,13 @@ def test_the_plan_prompts_say_the_aim_starts_from_where_the_last_chapter_left_th
     assert "the aim starts from where the last chapter left the people and the situation" in prompt and "It may continue the running aim, or take up something else the ending left standing" in prompt
     assert "A new aim is allowed when the old one has ended" not in prompt and "If they lost it, the aim is what they do about the loss" not in prompt and "the aim continues it" not in prompt
     assert "does not start a new one" not in prompt and "taking it one step further" not in prompt and "follows from how the last collision ended" not in prompt
-    assert "let the aim for this chapter start from where the last chapter left things" in prompt
+    assert "let the aim for this chapter start from where the last chapter left things" not in prompt          # the aim rule says it once
     assert "differs from the aims of the earlier chapters" not in prompt and "that the earlier plans have not used" in prompt          # the setting and the turn are still new; the aim is not
     brain = "1. An idea. 2. Another idea. 3. A third idea."
-    assert "how its aim starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain)
+    assert plan.build_prompt(request, brainstorm=brain).count("where the last chapter left") == 1          # the aim rule says it, once
     assert "It may continue the running aim, or take up something else the ending left standing" in plan.build_brainstorm_prompt(request) and "does not start a new one" not in plan.build_brainstorm_prompt(request)
-    first = {**request, "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert "how its aim starts from where the last chapter left the story" not in plan.build_prompt(first, brainstorm=brain)
     combos = [{"tie_id": "t", "tie_words": "A and B: x", "pressure_id": None, "pressure": None, "pressure_words": "", "reason": "r"}] * 3
-    assert "how its aim starts from where the last chapter left the story" in plan.build_prompt(request, brainstorm=brain, combos=combos)
-
-
-def test_a_chapter_with_an_ending_but_no_aim_is_left_out_of_the_chain():
-    request = chain_request()
-    request["earlier_beats"] = [b for b in request["earlier_beats"] if b["chapter"] != 2]
-    text = plan.chain_text(request, plan.common.load_text("plan"))
-    assert "Chapter 2" not in text and "aim: \n" not in text and "Chapter 1: aim: Aim number 1. It ended: Ending number 1." in text
+    assert plan.build_prompt(request, brainstorm=brain, combos=combos).count("where the last chapter left") == 1
 
 
 def test_three_ideas_of_the_stated_length_fit_the_brainstorm_cap_with_room_to_spare():
@@ -819,12 +794,9 @@ def test_an_undecided_plan_prompt_and_a_decided_one_without_an_outcome_carry_no_
         assert not any(w[key] in prompt for key in OUTCOME_LINES.values())
 
 
-def test_the_decided_lines_keep_how_the_idea_ends_and_ask_for_it_in_idea_use_in_every_variant():
+def test_the_decided_line_keeps_how_the_idea_ends():
     w = load_text("plan")
-    for key in ("decided_from", "decided_one"):
-        assert "how it ends" in w[key], key
-    for key in ("decided_use", "decided_use_chain", "decided_number", "decided_number_chain"):
-        assert "how it ends" in w[key] and "idea_use" in w[key], key
+    assert "how it ends" in w["idea_from"] and "idea_use" in w["idea_use"]
     for key in OUTCOME_LINES.values():
         assert "That ending stands" in w[key] and "Act 3 decides the collision this way" in w[key] and "Act 4 shows" in w[key]
 
@@ -857,11 +829,11 @@ def test_the_plan_is_the_last_step_in_every_chapter_and_nothing_runs_after_it():
 def test_the_brainstorm_aim_may_come_from_the_protagonists_own_card_and_not_only_the_ties_edge():
     w = load_text("plan")
     task = w["brainstorm_task"]
-    assert "drawn from what drives them" in task and "what the person at the from end of the tie the idea is built on wants from the other person" in task
-    assert all(part in task for part in ("a want", "what they avoid", "the false belief that works against them", "what they hold sacred"))
-    assert "meets the protagonist on the way, whatever the aim is drawn from" in task and "the two of them are different to each other" in task
+    assert "drawn either from what the person at the from end of its tie wants from the other person" in task
+    assert all(part in task for part in ("a want", "a fear", "the false belief that works against them", "what they hold sacred"))
+    assert "How the collision ends is the answer to the tie's edge" in task
     assert "forces an answer to what the person at the from end wants" not in task and "taken from the tie the idea is built on" not in task
-    assert "no two ideas share the same reason for their aim" in task
+    assert "or a reason for the aim" in task
     outcomes = w["brainstorm_outcomes"]
     assert "how the want behind its aim is answered" in outcomes and "Where the aim is not drawn from the tie's edge, the tie's edge is answered in the same way" in outcomes
     for ending in ("reaching what they are after, at a price, and the want is given", "losing it, and the want is refused", "giving it up for something else, and the want is dropped"):
@@ -869,3 +841,11 @@ def test_the_brainstorm_aim_may_come_from_the_protagonists_own_card_and_not_only
     for combos in (None, combos_of()):
         prompt = plan.build_brainstorm_prompt(base(), 1.0, combos)
         assert prompt.count(task) == 1 and prompt.count(outcomes) == 1
+
+
+def test_a_middle_chapter_on_a_returning_tie_may_echo_the_earlier_setting_and_turn_and_the_others_must_not():
+    w = load_text("plan")
+    assert w["middle_new"] in plan._chapter_note(w, 3, 8) and w["middle_returning"] not in plan._chapter_note(w, 3, 8)
+    returning = plan._chapter_note(w, 3, 8, True)
+    assert w["middle_returning"] in returning and w["middle_new"] not in returning
+    assert plan._chapter_note(w, 1, 8, True) == w["first_chapter"] and plan._chapter_note(w, 8, 8, True) == w["last_chapter"]

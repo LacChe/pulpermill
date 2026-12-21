@@ -21,7 +21,7 @@ from pulpermill.backend.config import Config  # noqa: E402
 from pulpermill.backend.engine import FakeEngine  # noqa: E402
 from pulpermill.backend.kit import Kit  # noqa: E402
 from pulpermill.prompter import load_prompter  # noqa: E402
-from pulpermill.prompter.mill import generate as gen, plan as mill_plan  # noqa: E402
+from pulpermill.prompter.mill import generate as gen, context  # noqa: E402
 from pulpermill.prompter.mill.common import load_text  # noqa: E402
 from pulpermill.prompts import budget, tokens  # noqa: E402
 from server_harness import post, running, wait_idle  # noqa: E402
@@ -251,8 +251,8 @@ def test_the_writer_step_reports_what_each_squeeze_cuts_in_the_order_it_cuts():
 
 def test_the_used_table_is_reported_only_when_the_prompt_carries_one():
     request = big()
-    assert "already-used table and driver lines" not in mill_plan.squeeze_cuts(request, 0.85)
-    assert mill_plan.squeeze_cuts(request, 0.85, table=True)[0] == "already-used table and driver lines"
+    assert "already-used table and driver lines" not in context.squeeze_cuts(request, 0.85)
+    assert context.squeeze_cuts(request, 0.85, table=True)[0] == "already-used table and driver lines"
 
 
 @pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
@@ -548,15 +548,15 @@ def test_every_valid_generate_vector_names_one_of_its_ties_as_the_spotlight():
     for vector in GENERATES:
         request = vector["data"]
         assert request["beat"]["spotlight"] in {t["id"] for t in request["ties"]}, vector["name"]
-        assert mill_plan.spotlight_of(request)["id"] == request["beat"]["spotlight"]
+        assert context.spotlight_of(request)["id"] == request["beat"]["spotlight"]
 
 
 def test_the_mill_picks_the_tie_by_id_where_name_matching_would_find_two():
     request = two_ties()
-    names = mill_plan.names_of(request)
-    guessed = {t["id"] for t in mill_plan.spotlight_candidates(request, names)}
+    names = context.names_of(request)
+    guessed = {t["id"] for t in context.spotlight_candidates(request, names)}
     assert {"t1000001", "t1000003"} <= guessed and len(guessed) > 1                                              # the old guess: several ties
-    assert mill_plan.spotlight_of(request)["id"] == "t1000003"
+    assert context.spotlight_of(request)["id"] == "t1000003"
     candidates, identified = gen._spot(request, names)
     assert identified and [t["id"] for t in candidates] == ["t1000003"]
     prompt = gen.write_prompt(request)
@@ -570,12 +570,12 @@ def test_the_mill_picks_the_tie_by_id_where_name_matching_would_find_two():
 
 def test_without_the_id_the_mill_reads_the_tie_from_the_plan_as_before():
     one, same = one_tie(), legacy(one_tie())
-    assert mill_plan.spotlight_of(same) is None
+    assert context.spotlight_of(same) is None
     kit = Kit(one)
     assert gen.write_prompt(same) == gen.write_prompt(one) and gen.events_prompt(same, CHAPTER) == gen.events_prompt(one, CHAPTER)
     assert gen.shifts_prompt(same, kit, EVENTS) == gen.shifts_prompt(one, kit, EVENTS)
     ambiguous = legacy(two_ties())
-    candidates, _ = gen._spot(ambiguous, mill_plan.names_of(ambiguous))
+    candidates, _ = gen._spot(ambiguous, context.names_of(ambiguous))
     assert len(candidates) > 1                                                                                  # several named: none is singled out
     assert "## The tie in the spotlight" not in gen.write_prompt(ambiguous)
 
@@ -584,7 +584,7 @@ def test_without_the_id_the_mill_reads_the_tie_from_the_plan_as_before():
 def test_an_id_that_is_not_one_of_the_ties_falls_back_and_does_not_raise(wrong):
     request = one_tie()
     request["beat"]["spotlight"] = wrong
-    assert mill_plan.spotlight_of(request) is None
+    assert context.spotlight_of(request) is None
     kit = Kit(request)
     assert gen.write_prompt(request) == gen.write_prompt(legacy(one_tie()))
     assert gen.events_prompt(request, CHAPTER) == gen.events_prompt(legacy(one_tie()), CHAPTER)
@@ -594,7 +594,7 @@ def test_an_id_that_is_not_one_of_the_ties_falls_back_and_does_not_raise(wrong):
     for attached in (gen.write_prompt(request), gen.shifts_prompt(request, kit, EVENTS)):
         assert str(wrong) not in attached or wrong in ("", None) or str(wrong) in "Marit Suvi"             # a bad id is not shown either
     beat_less = {k: v for k, v in request.items() if k != "beat"}
-    assert mill_plan.spotlight_of(beat_less) is None and mill_plan.spotlight_of({**request, "beat": "text"}) is None
+    assert context.spotlight_of(beat_less) is None and context.spotlight_of({**request, "beat": "text"}) is None
 
 
 def test_the_shifts_check_wants_the_edge_of_that_exact_tie_replaced_with_a_new_value():

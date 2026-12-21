@@ -3,7 +3,7 @@ import copy
 import json
 from pathlib import Path
 
-from pulpermill.prompter.mill import plan
+from pulpermill.prompter.mill import plan, context
 
 ROOT = Path(__file__).resolve().parents[2]
 VECTORS = json.loads((ROOT / "tests/shared/contract-vectors.json").read_text())["requests"]
@@ -44,8 +44,8 @@ def test_a_squeeze_drops_the_route_after_the_pressure_sentence():
     assert "Where the story is going" in plan.build_prompt(request, 1.0)
     assert "Where the story is going" in plan.build_prompt(request, 0.85)
     assert "Where the story is going" not in plan.build_prompt(request, 0.7)
-    assert "where the story is going" in plan.squeeze_cuts(request, 0.7)
-    assert "where the story is going" not in plan.squeeze_cuts(request, 0.85)
+    assert "where the story is going" in context.squeeze_cuts(request, 0.7)
+    assert "where the story is going" not in context.squeeze_cuts(request, 0.85)
 
 
 def test_the_brainstorm_and_the_decider_read_this_chapters_role_and_note():

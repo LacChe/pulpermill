@@ -14,7 +14,7 @@ from test_coverage_support import (GENERATE, MARIT, PID, PLAN, SUVI, TIE_A, TIE_
 from pulpermill.backend.config import Config
 from pulpermill.backend.engine import FakeEngine
 from pulpermill.backend.kit import Kit
-from pulpermill.prompter.mill import generate as gen, plan as mill_plan
+from pulpermill.prompter.mill import generate as gen, plan as mill_plan, context
 from pulpermill.prompts import budget
 from pulpermill.schema.shifts import MAX_SHIFTS_PER_CHAPTER
 from server_harness import post, running, wait_idle
@@ -209,7 +209,7 @@ def test_rule5_the_writer_prompt_tells_the_model_once_to_refer_to_everyone_else_
 
 def test_rule5_the_planner_prompt_gives_minor_characters_a_role_and_never_the_plot():
     task = sections(prompts("plan", plan_with())["plan"])["Your task"]
-    assert "The cast is fixed, so the plan names only people from the cards" in task
+    assert "The cast is fixed, so name only people from the cards" in task
     assert "Anyone else appears by what they do or one telling detail" in task and "never carries the plot" in task
     assert "by role" not in task
 
@@ -339,7 +339,7 @@ def test_rule6_a_chapter_whose_shifts_leave_the_edge_unchanged_is_asked_for_agai
     ("沈青岚", "沈姑娘果然好奇。", False), ("裴远山", "赵铁换班时，镖头回来了。", False), ("钱三", "钱三送来凉茶。", True), ("钱三", "三个人都到了。", False),
 ])
 def test_mentions_part_matches_any_name_part_as_a_whole_word_and_skips_short_and_filler_parts(name, text, expected):
-    assert mill_plan._mentions_part(text, name) is expected, (name, text)
+    assert context.mentions_part(text, name) is expected, (name, text)
 
 
 def test_the_plan_check_accepts_a_plan_that_names_each_end_by_a_part_and_refuses_one_that_names_only_one_end():

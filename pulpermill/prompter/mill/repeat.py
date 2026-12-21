@@ -9,7 +9,7 @@ from typing import Any, NamedTuple
 
 from pulpermill.prompter.base import Step
 
-from . import common
+from . import common, context
 
 VERSION = "repeat-3"
 
@@ -129,10 +129,27 @@ def read(value: Any, items: list[tuple[int, str]], names: list[str]) -> list[Fin
     return [clean(by_number[n] if keyed else prints[i], names) for i, n in enumerate(numbers)]
 
 
+def used_text(used: list[dict] | None, w: dict) -> str:
+    """The "already used" table: one line for each labelled earlier chapter (its number, the seven labels, the note), oldest first, under a lead. Empty
+    when no chapter was labelled."""
+    if not used:
+        return ""
+    def words(value: str) -> str:
+        return value.replace("_", " ")
+    lines = []
+    for row in used:
+        party = w["used_party"].format(party=row["obstacle_party"]) if row["obstacle_party"] != NO_PARTY else ""
+        motive = row.get("motive_kind", "other")
+        driven = w["used_driven"].format(motive_kind=words(motive)) if motive != "other" else ""        # a motive that says nothing is left out
+        lines.append(w["used_item"].format(chapter=row["chapter"], aim_kind=words(row["aim_kind"]), obstacle_source=words(row["obstacle_source"]), party=party,
+                                           turning_kind=words(row["turning_kind"]), outcome=words(row["outcome"]), closing_hook=words(row["closing_hook"]),
+                                           driven=driven, note=row["turning_note"]).strip())
+    return w["used_lead"] + "\n" + "\n".join(lines)
+
+
 def build_label_prompt(request: dict, items: list[tuple[int, str]], names: list[str], factor: float = 1.0) -> str:
     """The labeler's prompt: the role, the texts under their numbers, the names the obstacle may be one of, then the task (each field in words
     with its allowed values) and the answer instruction. No story cards, no setup: the labeler reads only the texts it is to label."""
-    from . import plan
     w = common.load_text("plan")
     heads = w["headings"]
     shown = "\n\n".join(w["label_item"].format(n=n, text=common.clip(str(text or "").strip()[:TEXT_LIMIT], factor)) for n, text in items)
@@ -144,10 +161,10 @@ def build_label_prompt(request: dict, items: list[tuple[int, str]], names: list[
               w["label_outcome"].format(values=", ".join(OUTCOMES)),
               w["label_closing_hook"].format(values=", ".join(CLOSING_HOOKS)),
               w["label_motive_kind"].format(values=", ".join(MOTIVE_KINDS)),
-              w["label_note"].format(language=plan.language_name(request.get("language")))]
+              w["label_note"].format(language=context.language_name(request.get("language")))]
     task = [w["label_task"], *fields, w["label_output"].format(count=len(items))]
-    blocks = [w["label_role"], plan._section(heads["label_texts"], shown), plan._section(heads["label_names"], named),
-              plan._section(heads["task"], "\n\n".join(task))]
+    blocks = [w["label_role"], context.section(heads["label_texts"], shown), context.section(heads["label_names"], named),
+              context.section(heads["task"], "\n\n".join(task))]
     return "\n\n".join(b for b in blocks if b)
 
 

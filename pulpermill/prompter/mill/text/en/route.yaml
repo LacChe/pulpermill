@@ -12,7 +12,7 @@ role_one: "You are the planner of a story that is written one chapter at a time.
 roles_lead: "Each chapter has one role:"
 role_item: "{role}: {meaning}"
 roles:
-  setup: "it plants something that later chapters use: a tie that will be strained, or a rule or object that will matter."
+  setup: "it settles its own collision and leaves something standing that later chapters use: a tie that will be strained, or a rule or object that will matter."
   escalate: "it raises the stakes on a thread an earlier chapter began, so that the same tie or the same rule or object costs more than before."
   turn: "it changes the situation or the direction of a thread, so that what the story was heading for is no longer what it is heading for."
   payoff: "it collects on setups from earlier chapters: what was planted comes due."

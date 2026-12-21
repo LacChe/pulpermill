@@ -17,7 +17,7 @@ from pulpermill.prompter.base import Flow, Step
 from pulpermill.schema.setup import WORDS_DEFAULT
 
 from . import common
-from .plan import cut_events, in_names, names_of, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, squeeze_cuts, tiers, _norm
+from .context import cut_events, in_names, names_of, norm, pressure_of, protagonist_name, spotlight_candidates, spotlight_in_words, spotlight_of, squeeze_cuts, tiers
 
 VERSION = "generate-20"
 
@@ -341,7 +341,7 @@ def shifts_problem(request: dict, kit: Any, value: Any) -> str | None:
         for op in (entry.get("patch") or {}).get("ties") or []:
             for handle, tie in targets:
                 new = (op.get("values") or {}).get("edge")
-                if op.get("op") == "replace" and op.get("id") == handle and r.s(new) and _norm(new) != _norm(tie.get("edge")):
+                if op.get("op") == "replace" and op.get("id") == handle and r.s(new) and norm(new) != norm(tie.get("edge")):
                     return None
     if len(targets) == 1:
         handle, tie = targets[0]

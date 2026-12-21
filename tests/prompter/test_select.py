@@ -23,7 +23,7 @@ from pulpermill.backend.engine.base import CancelFlag  # noqa: E402
 from pulpermill.backend.kit import Kit  # noqa: E402
 from pulpermill.backend.pipelines import RunContext  # noqa: E402
 from pulpermill.backend.shape import problems as shape_problems  # noqa: E402
-from pulpermill.prompter.mill import plan, select  # noqa: E402
+from pulpermill.prompter.mill import plan, select, context  # noqa: E402
 from pulpermill.prompter.mill.common import load_text  # noqa: E402
 from pulpermill.prompts import budget, tokens  # noqa: E402
 
@@ -211,10 +211,10 @@ def test_the_brainstorm_and_the_plan_carry_the_three_combinations_instead_of_one
     for prompt in (brainstorm, planned):
         assert "## The three combinations" in prompt and "Combination 1" in prompt and "Combination 3" in prompt and "## The tie in the spotlight" not in prompt
         assert all(i not in prompt for i in ids_in(request))
-        assert "is what that chapter puts to work. It comes into play in one concrete moment of the collision" in prompt
+        assert "is what that chapter puts to work. The rule or object comes into play in one concrete moment of the collision" in prompt
         assert "is kept at its price, bent, or broken, with what follows its breaking" in prompt
     assert "one idea for each, in order: idea 1 is built on combination 1" in brainstorm
-    assert "Choose one idea and build the plan on it alone" in planned and "Begin your reply with idea" in planned and "combine two" not in planned
+    assert "Choose one of the three ideas (idea 1 is built on combination 1" in planned and "combine two" not in planned
 
 
 def test_the_plans_idea_becomes_picked_with_the_ids_from_the_request_and_the_reply_is_a_valid_plan_reply():
@@ -306,21 +306,20 @@ def test_the_worst_case_of_the_choose_flow_fits_the_context_for_a_large_story():
     assert [s.name for s in flow.worst_case()][:6] == ["select", "label", "brainstorm", "label", "decide", "plan"]
 
 
-def test_the_select_prompt_carries_the_running_aim_and_asks_for_combinations_that_carry_its_next_step():
+def test_the_select_prompt_shows_each_chapters_aim_and_asks_for_combinations_that_carry_its_next_step():
     request = with_events(choose_request())
     prompt = select.build_select_prompt(request)
-    assert "The protagonist's running aim, chapter by chapter" in prompt and "Chapter 1 (the latest): aim: Suvi wants to learn who took the ledger." in prompt
-    assert "Where the aim stands now, at the end of chapter 1: Suvi now knows the board is hunting her." in prompt
+    assert "Its aim: Suvi wants to learn who took the ledger. By its end: Suvi now knows the board is hunting her." in prompt
     assert "Choose combinations whose tie and rule or object can carry the next step of that aim" in prompt and "In each reason, say how" in prompt
     plain = select.build_select_prompt(choose_request(options=False))
     assert "can carry the next step of that aim" in plain          # the same line with no rules or objects to choose
     first = {**request, "chapter": 1, "earlier_beats": [], "earlier_events": []}
-    assert "running aim" not in select.build_select_prompt(first)
+    assert "Its aim:" not in select.build_select_prompt(first) and "can carry the next step of that aim" not in select.build_select_prompt(first)
 
 
 @pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
-def test_the_chain_at_its_longest_still_fits_the_select_the_brainstorm_and_the_plan_prompts():
-    """Nine earlier chapters, each with an aim of 300 characters and an ending line of 600 (their caps): the chain block adds this much to every planner prompt."""
+def test_the_aims_at_their_longest_still_fit_the_select_the_brainstorm_and_the_plan_prompts():
+    """Nine earlier chapters, each with an aim of 300 characters and an ending line of 600 (their caps): the story so far adds this much to every planner prompt."""
     from story_sizes import inflate
     request = inflate(with_events(base()), cast=6, each=5, ties=6, chapters=9, chars=900)
     request["choose"] = True
@@ -328,7 +327,7 @@ def test_the_chain_at_its_longest_still_fits_the_select_the_brainstorm_and_the_p
     request["earlier_beats"] = [{"chapter": n, "where": "The Quay", "when": "Morning", "aim": ("aim " * 75).strip(), "plan": "x"} for n in range(1, 10)]
     for e in request["earlier_events"]:
         e["changed"] = ("ending " * 85)[:600]
-    assert len(plan.chain_text(request, load_text("plan"))) > 9 * 900
+    assert len(context.build(request, 1.0, "select")["blocks"][-1]) > 9 * 900          # the story so far is the last section before the lists
     flow = plan.build_flow(request, Kit(request))
     made, factor, measures = budget.fit(lambda f: [budget.Sized(s.name, s.text(f), s.max_output) for s in flow.worst_case()])
     assert all(m.ok for m in measures) and factor <= 1.0 and [m.name for m in measures][:6] == ["select", "label", "brainstorm", "label", "decide", "plan"]

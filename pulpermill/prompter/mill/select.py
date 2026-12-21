@@ -4,13 +4,13 @@ tie, when the world has none). The model answers by number from two numbered lis
 as `combos`. The brainstorm writes one idea per combination and the plan step chooses one idea (plan.py).
 
 Wording lives in text/en/plan.yaml. The reply's shape is plain JSON Schema, written here because a prompter never imports the backend.
-plan.py imports this module, so the helpers of plan.py are imported inside the functions that need them."""
+plan.py imports this module."""
 from typing import Any
 
 from pulpermill.prompts import render as r
 from pulpermill.prompter.base import Step
 
-from . import common
+from . import common, context
 
 PICKS = 3                  # combinations asked for, and ideas the brainstorm writes
 MAX_OUTPUT = 1200          # three picks with reasons of up to REASON_MAX characters (about 525 tokens in English, up to twice that in Chinese), plus the JSON
@@ -66,8 +66,7 @@ def without_pair(request: dict) -> dict:
 
 def _tie_text(tie: dict, names: dict[str, str], w: dict, n: int | None = None) -> str:
     """The tie in words with its edge, numbered when `n` is given (a line of the list the model chooses from)."""
-    from . import plan
-    words = plan.spotlight_in_words(tie, names)
+    words = context.spotlight_in_words(tie, names)
     edge = r.s(words.get("edge"))
     text = w["tie_words"].format(tie_from=r.s(words.get("tie_from")), tie_to=r.s(words.get("tie_to")), bond=r.s(words.get("bond")),
                                  edge=w["tie_edge"].format(edge=edge) if edge else "")
@@ -88,9 +87,8 @@ def _element(option: dict) -> str:
 def build_select_prompt(request: dict, factor: float = 1.0) -> str:
     """The select step's prompt: the same cards and history as the other planner prompts, with no single pair shown, then two numbered lists (the
     ties, and the rules and objects, in words) and the task."""
-    from . import plan
     w = common.load_text("plan")
-    c = plan._context(without_pair(request), factor)
+    c = context.build(without_pair(request), factor, "select")
     names, chapter, total, heads = c["names"], c["chapter"], c["total"], c["heads"]
     ties, options = candidates(request)
     role = w["select_role"].format(chapter=chapter, total=total) if total else w["select_role_unknown_total"].format(chapter=chapter)
@@ -98,10 +96,10 @@ def build_select_prompt(request: dict, factor: float = 1.0) -> str:
     if options:
         lists.append(w["select_pressures_lead"] + "\n" + "\n".join(
             w["pressure_item"].format(n=n, kind=r.pressure_kind(_words_of(o)), element=_element(o)) for n, o in enumerate(options, 1)))
-    language = plan.language_name(request.get("language"))
-    task = [w["select_task" if options else "select_task_no_pressure"], w["select_chain"] if c["chain"] else "",
+    language = context.language_name(request.get("language"))
+    task = [w["select_task" if options else "select_task_no_pressure"], w["select_chain"] if chapter > 1 else "",
             w["select_output" if options else "select_output_no_pressure"].format(language=language)]
-    blocks = [role, *c["blocks"], plan._section(heads["choices"], "\n\n".join(lists)), plan._section(heads["task"], "\n\n".join(x for x in task if x))]
+    blocks = [role, *c["blocks"], context.section(heads["choices"], "\n\n".join(lists)), context.section(heads["task"], "\n\n".join(x for x in task if x))]
     return "\n\n".join(b for b in blocks if b)
 
 
@@ -173,7 +171,7 @@ def step(request: dict, on_fallback) -> Step:
         return None if usable(value, len(ties), len(options)) else select_problem(value, len(ties), len(options))
     return Step("select", lambda f: build_select_prompt(request, f), "json", MAX_OUTPUT, grammar(len(ties), len(options)),
                 lambda value: select_problem(value, len(ties), len(options)), "thinking", False, attempts=ATTEMPTS, fallback=none, last_check=last_check,
-                squeezed=lambda f: plan.squeeze_cuts(without_pair(request), f))
+                squeezed=lambda f: context.squeeze_cuts(without_pair(request), f))
 
 
 # ---- Combinations ---------------------------------------------------------------------------------------------------------------
@@ -183,12 +181,11 @@ def combos(request: dict, value: Any) -> list[dict] | None:
     repeated in turn to make three, and a reason that is too long is cut.
     Each is {tie_id, tie_words, pressure_id, pressure, pressure_words, reason}: ids from the request for the reply, words for prompts.
     `pressure` is the element as the contract's `pressure` has it (no id), or None."""
-    from . import plan
     ties, options = candidates(request)
     picks = usable(value, len(ties), len(options))
     if not picks:
         return None
-    names, w = plan.names_of(request), common.load_text("plan")
+    names, w = context.names_of(request), common.load_text("plan")
     out = []
     for pick in (picks * PICKS)[:PICKS]:
         tie = ties[pick["tie"] - 1]
@@ -198,24 +195,10 @@ def combos(request: dict, value: Any) -> list[dict] | None:
     return out
 
 
-def combos_text(combos: list[dict], w: dict | None = None) -> str:
-    """The combinations block of the brainstorm and plan prompts: a lead line, then each combination's tie, rule or object and reason, in words."""
-    w = w or common.load_text("plan")
-    parts = [w["combos_lead"]]
-    for n, c in enumerate(combos, 1):
-        lines = [w["combo_head"].format(n=n), w["combo_tie"].format(tie=c["tie_words"])]
-        if c.get("pressure"):
-            lines.append(w["combo_pressure"].format(kind=r.pressure_kind(c["pressure"]), element=c["pressure_words"]))
-        lines.append(w["combo_reason"].format(reason=c["reason"]))
-        parts.append("\n".join(lines))
-    return "\n\n".join(parts)
-
-
 def stand_in(request: dict) -> list[dict]:
     """Three combinations as large as they can get, for the worst case: the longest ties and the longest rules or objects, each with the longest reason."""
-    from . import plan
     ties, options = candidates(request)
-    names, w = plan.names_of(request), common.load_text("plan")
+    names, w = context.names_of(request), common.load_text("plan")
     tie_words = sorted((_tie_text(t, names, w) for t in ties), key=len, reverse=True) or [""]
     longest = sorted(options, key=lambda o: len(_element(o)), reverse=True)
     out = []

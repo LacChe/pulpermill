@@ -12,7 +12,7 @@ from typing import Any
 from pulpermill.prompts import render as r
 from pulpermill.prompter.base import Flow, Step
 
-from . import common, plan, select
+from . import common, context, select
 
 VERSION = "route-1"
 ROLES = ("setup", "escalate", "turn", "payoff", "climax")
@@ -46,7 +46,7 @@ def build_prompt(request: dict, factor: float = 1.0) -> str:
     """The route prompt: the same cards and history as the planner prompts, with no single pair shown, then two numbered lists (the ties, and the
     rules and objects, in words), the roles and the task."""
     w, pw = common.load_text("route"), common.load_text("plan")
-    c = plan._context(select.without_pair(request), factor)
+    c = context.build(select.without_pair(request), factor, "route")
     names, heads = c["names"], c["heads"]
     first, last = chapters_of(request)[0], chapters_of(request)[-1]
     ties, options = lists_of(request)
@@ -56,11 +56,11 @@ def build_prompt(request: dict, factor: float = 1.0) -> str:
         lists.append(pw["select_pressures_lead"] + "\n" + "\n".join(
             pw["pressure_item"].format(n=n, kind=r.pressure_kind(select._words_of(o)), element=select._element(o)) for n, o in enumerate(options, 1)))
     roles = w["roles_lead"] + "\n" + "\n".join(w["role_item"].format(role=name, meaning=w["roles"][name]) for name in ROLES)
-    count, language = len(chapters_of(request)), plan.language_name(request.get("language"))
+    count, language = len(chapters_of(request)), context.language_name(request.get("language"))
     task = [w["task" if options else "task_no_pressure"], w["task_current"], w["task_last"].format(last=last)]
     task.append((w["output" if options else "output_no_pressure"]).format(count=count, first=first, last=last, language=language, note_chars=200))
-    blocks = [role, *c["blocks"], plan._section(w["headings"]["choices"], "\n\n".join(lists)), plan._section(w["headings"]["roles"], roles),
-              plan._section(heads["task"], "\n\n".join(x for x in task if x))]
+    blocks = [role, *c["blocks"], context.section(w["headings"]["choices"], "\n\n".join(lists)), context.section(w["headings"]["roles"], roles),
+              context.section(heads["task"], "\n\n".join(x for x in task if x))]
     return "\n\n".join(b for b in blocks if b)
 
 
@@ -136,7 +136,7 @@ class RouteFlow(Flow):
     def _step(self) -> Step:
         request = self.request
         return Step("route", lambda f: build_prompt(request, f), "json", max_output(request), grammar(request), lambda v: route_problem(request, v),
-                    "thinking", False, attempts=ATTEMPTS, squeezed=lambda f: plan.squeeze_cuts(select.without_pair(request), f))
+                    "thinking", False, attempts=ATTEMPTS, squeezed=lambda f: context.squeeze_cuts(select.without_pair(request), f))
 
     def next(self, results: list[Any]) -> Step | None:
         return None if results else self._step()

@@ -33,13 +33,29 @@ field_text:
       objects: {lead_in: "Things, each with why it matters:\n{items}", item_template: "{name}: {description} Matters because: {significance}"}
       powers: {lead_in: "Powers, each with how it holds power and how it is felt:\n{items}", item_template: "{name}: {nature} Holds power by: {hold} Felt as: {felt}"}
       terms: {lead_in: "Terms used in the setting: {items}"}
-  planner: &full_wording
+  planner:
+    characters:
+      sketch: {lead_in: "Who: {value}"}
+      wants: {lead_in: "Driven by: {items}.", lead_in_one: "Driven this chapter by: {items}."}
+      fear: {lead_in: "Fears: {value}"}
+      flaw: {lead_in: "Flaw (a false belief or blind spot): {value}"}
+      values: {lead_in: "Holds dear: {items}.", lead_in_one: "Holds dear this chapter: {items}."}
+      competence: {lead_in: "Good at: {value}"}
+      vulnerability: {lead_in: "Vulnerable to: {value}"}
+      history: {lead_in: "Background: {value}"}
+    world:
+      name: {lead_in: "Setting: {value}"}
+      era_and_technology: {lead_in: "Era and technology: {value}"}
+      everyday_life: {lead_in: "Daily life: {value}"}
+      places: {lead_in: "Places, each with its effect on people:\n{items}", item_template: "{name}: {description} Effect on people: {effect}"}
+      powers: {lead_in: "Groups, each with how it holds power and how it is felt:\n{items}", item_template: "{name}: {nature} Holds power by: {hold} Felt as: {felt}"}
+  fit: &full_wording
     characters:
       sketch: {lead_in: "Who {name} is: {value}"}
       fear: {lead_in: "{name} avoids and protects {themselves} from: {value}"}
       flaw: {lead_in: "{name} holds a false belief or blind spot that sabotages {their} own aims: {value}"}
       behaviors: {item_template: "when {state}, the tendency is to {tendency}"}
-  fit: *full_wording
+  fill: *full_wording                     # the fill call's related cards keep the long wording
 
 # ---- World ----
 places_other: "Other places in {name}: {items}."
@@ -52,6 +68,7 @@ power_felt_only: "{name}, as ordinary people feel it: {felt}"
 # ---- The story so far ----
 story_lead: "The story so far:"
 story_chapter: "Chapter {chapter}. {happened}"
+story_aim: "Its aim: {aim}"
 story_changed: "By its end: {changed}"
 story_older: "Chapter {chapter}: {text}"
 story_older_lead: "Earlier chapters, in brief:"
@@ -66,7 +83,7 @@ origin_history_note: "This remains in effect until the story resolves it. The st
 
 # ---- History (what happened and what changed) ----
 history_lead_writer: "The story so far:"
-history_lead_planner: "What has happened so far, and what each chapter changed. Each chapter's closing line says how its collision came out and where that left the protagonist's aim and the tie; begin from the latest one:"
+history_lead_planner: "What has happened so far, the aim each chapter went after, and what it changed. Each chapter's closing line says how its collision came out and where that left the protagonist's aim and the tie; begin from the latest one:"
 
 # ---- The spotlight tie ----
 spotlight_tie: "This chapter puts one tie in the spotlight: {tie_from} toward {tie_to}: {bond}"
