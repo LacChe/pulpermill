@@ -587,14 +587,17 @@ def test_the_whole_plan_flow_fits_the_context_at_a_full_cast_of_five_without_any
 
 def test_the_prompter_version_changes_with_the_plan_wording():
     version = load_prompter("mill").version
-    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-32"
+    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-33"
 
 
 # ---- what the planner did with the brainstorm (for the trace only) ----------------------------------------------------------------
 
 def test_the_plan_prompt_asks_for_idea_use_only_when_it_carries_a_brainstorm():
     request = base()
-    assert "idea_use" in plan.build_prompt(request, brainstorm=brain(request)) and "idea_use" not in plan.build_prompt(request)
+    with_idea, without = plan.build_prompt(request, brainstorm=brain(request)), plan.build_prompt(request)
+    assert "idea_use" in with_idea and "idea_use" not in without
+    assert "with five keys. idea_use:" in with_idea and "with four keys. where:" in without       # the reply format counts the keys the grammar asks for
+    assert "Begin your reply with" not in with_idea
     flow = plan.build_flow(request, Kit(request))
     plain = Kit(request).grammar.plan_beat()
     assert flow.next([brain(request)]).grammar["required"][0] == "idea_use" and list(flow.next([brain(request)]).grammar["properties"])[0] == "idea_use"
@@ -796,7 +799,7 @@ def test_an_undecided_plan_prompt_and_a_decided_one_without_an_outcome_carry_no_
 
 def test_the_decided_line_keeps_how_the_idea_ends():
     w = load_text("plan")
-    assert "how it ends" in w["idea_from"] and "idea_use" in w["idea_use"]
+    assert "how it ends" in w["idea_from"] and w["idea_use"].startswith("idea_use:")
     for key in OUTCOME_LINES.values():
         assert "That ending stands" in w[key] and "Act 3 decides the collision this way" in w[key] and "Act 4 shows" in w[key]
 

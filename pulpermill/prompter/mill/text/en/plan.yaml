@@ -81,7 +81,7 @@ brainstorm_retry: "An earlier plan for this chapter was refused. Its aim was: {a
 # The plan step, once a brainstorm exists: the text goes in under its own heading, and this line sends the planner to it.
 choose_from: "Choose one of the three {what} above and build the plan on it."
 idea_from: "The idea above is the one chosen for this chapter. Build the plan on it: keep its aim, the collision it sets up and how it ends, and design the chapter from there."
-idea_use: "Begin your reply with idea_use: one sentence that says which idea you build on (by number) and what you take from it. The aim you give is that idea's aim, in one sentence."
+idea_use: "idea_use: one sentence that says which idea you build on (by number) and what you take from it. The aim you give is that idea's aim, in one sentence. "
 choose_what: {ideas: ideas, by_combination: "ideas (idea 1 is built on combination 1, idea 2 on combination 2, idea 3 on combination 3)", combinations: combinations}
 
 # Choose mode (the request has `choose`): a select step first picks three combinations, each one tie and one rule or object of the world.
@@ -135,7 +135,7 @@ decide_move_first: "Work in this order. First say, in a few sentences, what the 
 decide_output: "Reply with a JSON object with one key, {criteria}, holding: held (what the story holds now, at most {held_limit} characters, in {language}), then one text for each option under its letter (what it adds that is new, or what it repeats, at most {limit} characters), written before best and worst: the letters of the option that moves the story forward the most and the one that moves it the least, two different letters."
 
 # What to answer. The keys are the grammar's own (kit.grammar.plan_beat()).
-output: "Reply with a JSON object with four keys. where: the place where the chapter opens, one of the places in the world. when_time: the day and time of day at which the chapter opens, in a few words; the scene is already in motion at that moment. aim: what the protagonist is after in this chapter, in one sentence. plan: the four points, Act 1 to Act 4, in about 150 words. Write when_time, aim and plan in {language}, and keep every name exactly as it is written above."
+output: "Reply with a JSON object with {count} keys. {idea_use}where: the place where the chapter opens, one of the places in the world. when_time: the day and time of day at which the chapter opens, in a few words; the scene is already in motion at that moment. aim: what the protagonist is after in this chapter, in one sentence. plan: the four points, Act 1 to Act 4, in about 150 words. Write when_time, aim and plan in {language}, and keep every name exactly as it is written above."
 
 # A first attempt the page's rules refused (request.retry). The second attempt must fix every problem.
 retry_lead: "A first attempt at this plan was refused. Its aim was: {aim} Its plan was: {plan} These problems need fixing:"

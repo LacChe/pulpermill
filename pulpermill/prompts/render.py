@@ -537,65 +537,19 @@ def _check_scope(scope: str) -> None:
         raise ValueError(f"scope must be 'writer' or 'planner', not {scope!r}")
 
 
-def _brief(person: dict, *, report: Report | None, pick: str | None = None) -> str:
-    """Who a person is and what drives them, in a few sentences of prose (the planner's wording)."""
-    scope = "planner"
-    c = tx.limits()["characters"]
-    name = s(person.get("name"))
-    pro = PRONOUNS.get(s(person.get("sex")), PRONOUNS["other"])
-    parts = []
-    if s(person.get("sketch")):
-        parts.append(lead("characters", "sketch", scope, name=name, value=clip(person["sketch"], c["sketch"], f"{name}.sketch", report)))
-    wants, one = _picked(_list_items(person, "wants", "text", c["want_item"], report), pick, scope, name, "wants")      # the same pick as the cast block shows
-    if wants:
-        spec = tx.field("characters", "wants", scope)
-        parts.append(fill_lead(spec["lead_in_one"] if one and spec.get("lead_in_one") else spec["lead_in"], "; ".join(wants), {"name": name}))
-    if s(person.get("fear")):
-        parts.append(lead("characters", "fear", scope, name=name, themselves=pro["themselves"], value=clip(person["fear"], c["fear"], f"{name}.fear", report)))
-    if s(person.get("flaw")):
-        parts.append(lead("characters", "flaw", scope, name=name, their=pro["their"], value=clip(person["flaw"], c["flaw"], f"{name}.flaw", report)))
-    return tidy(" ".join(sentence(p) for p in parts))
-
-
-def render_spotlight(tie: dict, cast: list[dict], *, report: Report | None = None,
-                     names: dict[str, str] | None = None, pick: str | None = None) -> str:
-    """The spotlight tie in prose, for the planner: who stands toward whom, the bond, and the edge as what drives the person at the `from` end,
-    then a short brief of each end that is in the cast. The ends are names (a tie from the page is turned into words first; or pass
-    `names`, an id-to-name map, and any end given as an id is read through it). The writer has the tie in its plan line and its ties list,
-    and the full portraits in its cast block."""
+def render_spotlight(tie: dict, *, report: Report | None = None, names: dict[str, str] | None = None) -> str:
+    """The spotlight tie in prose, for the planner: who stands toward whom, the bond, and the edge as what drives the person at the `from` end.
+    The ends are names (a tie from the page is turned into words first; or pass `names`, an id-to-name map, and any end given as an id is read
+    through it). The people at its ends are in the planner's people section in full, and the writer has the tie in its plan line and its ties list."""
     c = tx.limits()["entanglements"]
     fr = tx.prompt_text("frames")
     names = names or {}
-    cast_by_key = {}
-    for person in cast or []:
-        for key in (s(person.get("name")), s(person.get("id"))):
-            if key:
-                cast_by_key[key] = person
-
-    def end(value) -> tuple[str, dict | None]:
-        value = s(value)
-        person = cast_by_key.get(value)
-        shown = names.get(value) or (s(person.get("name")) if person else "") or value
-        return shown, person
-
-    tie_from, from_person = end(tie.get("tie_from"))
-    tie_to, to_person = end(tie.get("tie_to"))
+    tie_from, tie_to = (names.get(s(tie.get(k))) or s(tie.get(k)) for k in ("tie_from", "tie_to"))
     bond = sentence(clip(tie.get("bond"), c["bond"], "tie.bond", report))
     edge = sentence(clip(tie.get("edge"), c["edge"], "tie.edge", report))
     tokens = {"tie_from": tie_from, "tie_to": tie_to, "bond": bond, "edge": edge}
-    lines = [fill(fr["spotlight_tie"] if bond else fr["spotlight_tie_bare"], tokens)]
-    if edge:
-        lines[0] += " " + fill(fr["spotlight_drive"], tokens)
-    briefs = []
-    for person in (from_person, to_person):
-        if person is not None and person not in [b[0] for b in briefs]:
-            text = _brief(person, report=report, pick=pick)
-            if text:
-                briefs.append((person, text))
-    if briefs:
-        lines.append(fr["spotlight_brief_lead"])
-        lines.extend(text for _, text in briefs)
-    return "\n".join(lines)
+    line = fill(fr["spotlight_tie"] if bond else fr["spotlight_tie_bare"], tokens)
+    return line + " " + fill(fr["spotlight_drive"], tokens) if edge else line
 
 
 def _names_of(people) -> list[str]:

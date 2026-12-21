@@ -15,7 +15,7 @@ from pulpermill.prompter.base import Flow, Step
 from . import common, context, decide, driver, repeat, select
 from .context import cut_events, language_name, mentions_part, names_of, norm, pressure_of, protagonist_name, route_here, route_of, section, squeeze_cuts
 
-VERSION = "plan-32"
+VERSION = "plan-33"
 IDEA = "idea"            # in choose mode: the number (1 to 3) of the idea the plan builds on, which is also the number of its combination; the reply turns it into `picked`
 IDEA_USE = "idea_use"      # the plan step's own account of which brainstorm idea it built on: for the run's trace only, never in the reply
 MAX_OUTPUT = 1000          # where + when + aim + about 150 words of plan, with room to spare; the context keeps this much free
@@ -224,7 +224,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
     task = _task_block(c)
     if brainstorm:
         what = w["choose_what"]["by_combination" if combos is not None else "ideas"]
-        task += [w["idea_from"] if kind else w["choose_from"].format(what=what), w["idea_use"]]
+        task.append(w["idea_from"] if kind else w["choose_from"].format(what=what))
     elif combos is not None:
         task.append(w["choose_from"].format(what=w["choose_what"]["combinations"]))
     if kind and brainstorm and outcome in OUTCOMES:
@@ -251,7 +251,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
         problems = " ".join(r.sentence(p) for p in retry.get("problems") or [])
         task.append(w["retry_lead"].format(aim=r.sentence(r.s(beat.get("aim"))), plan=r.sentence(r.s(beat.get("plan")))) + " " + problems)
         task.append(w["retry_close"])
-    task.append(w["output"].format(language=language_name(request.get("language"))))
+    task.append(w["output"].format(language=language_name(request.get("language")), count="five" if brainstorm else "four", idea_use=w["idea_use"] if brainstorm else ""))
 
     role = w["role"].format(chapter=chapter, total=total) if total else w["role_unknown_total"].format(chapter=chapter)
     blocks = [role, *c["blocks"], section(heads["decided" if decided else "brainstorm"], brainstorm.strip()), section(heads["task"], "\n\n".join(x for x in task if x))]
