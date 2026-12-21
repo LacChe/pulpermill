@@ -314,13 +314,24 @@ The planner and writer do not receive identical prompt material.
 |---|---:|---:|
 | Style and tone | Yes | Yes |
 | Setup | Yes | Yes |
-| Selected cast | Yes | Yes, with fuller portraits |
-| World context | Reduced planning context | Fuller scene context |
-| Entanglements | Relevant planning relationships | Relationship and holdings context |
+| Selected cast | Yes, by step (below) | Yes, with fuller portraits |
+| World context | Places and groups; the plan adds era and daily life; no list of rules or things | Fuller scene context |
+| Entanglements | The tie in the spotlight section, and the holdings that touch its ends | Relationship and holdings context |
 | Earlier beats and events | Yes | Yes, as story history |
 | Previous ending | Planning-dependent | Important continuity context |
 | Current beat | Produces it | Uses it as the scene brief |
 | Sentence-level craft direction | Limited | Full writing direction |
+
+Within planning, each step reads only the card values its own task uses (the `stages` table in `plan.yaml`, and `fields` in the renderers):
+
+| Step | Cards it reads |
+|---|---|
+| `route`, `select` | Setup, the protagonist's card, the story so far |
+| `decide` | Setup and the story so far |
+| `brainstorm` | The protagonist and the people at the ends of the tie (or of each combination's tie), without competence, vulnerability or background; places and groups in play; no era or daily life; the "already used" table |
+| `plan` | Every person with their full texture; era and daily life; places and groups in play; no "already used" table (the gate has screened the ideas) |
+
+Each earlier chapter's aim stands in its own line of the story so far. The pressure's rule or object shows once, in the spotlight or combination block, not again in a list.
 
 The browser and renderers shape these scopes before the call reaches the model.
 

@@ -160,9 +160,9 @@ def test_every_middle_chapter_is_told_to_settle_its_collision_as_firmly_as_the_l
     w = load_text("plan")
     assert "late_chapter" not in w
     early, late = (plan.build_prompt({**base(), "chapter": n}) for n in (3, 7))
-    assert plan._chapter_note(w, 3, 8) == plan._chapter_note(w, 7, 8) == w["middle_chapter"]
+    assert plan._chapter_note(w, 3, 8) == plan._chapter_note(w, 7, 8) == f"{w['middle_chapter']} {w['middle_new']}"
     for prompt in (early, late):
-        assert "cannot be undone" in prompt and "Leave nothing of that collision hanging" in prompt
+        assert "changed and moved forward" in prompt and "settles the collision it sets up" in prompt and "hanging" not in prompt
     last = plan.build_prompt({**base(), "chapter": 8})
     assert "open nothing new" in last and "open nothing new" not in early
     assert "final state" in last and "distinctly new state" not in last and "what the protagonist wants now" not in last      # movement_last: no new state beside last_chapter's final one
@@ -173,10 +173,9 @@ def test_every_middle_chapter_is_told_to_settle_its_collision_as_firmly_as_the_l
 def test_the_brainstorm_prompt_carries_the_middle_note_without_the_act_labels():
     for n in (3, 7):
         prompt = plan.build_brainstorm_prompt({**base(), "chapter": n})
-        assert "cannot be undone" in prompt and "Leave nothing of that collision hanging" in prompt
+        assert "changed and moved forward" in prompt and "settles the collision it sets up" in prompt and "hanging" not in prompt
         assert "Act 1" not in prompt and "four points" not in prompt
-        assert "how the collision ends" in prompt and "what that leaves behind that cannot be redone in a later chapter" in prompt
-        assert "decided for good" not in prompt
+        assert "how the collision ends" in prompt and "what that leaves standing for the next chapter" in prompt
 
 
 def test_a_retry_carries_its_problems_and_the_refused_attempt_into_the_prompt():
@@ -379,7 +378,7 @@ def test_the_brainstorm_prompt_asks_for_three_ways_to_take_the_next_step_with_th
     goes = "The aim goes beyond the tie's edge: it is the one thing the protagonist does in this chapter that forces an answer to what the person at the from end wants from the other person in the tie."
     assert goes not in prompt and "drawn either from what the person at the from end" in prompt and "How the collision ends is the answer to the tie's edge" in prompt
     assert prompt.count("and what the tie is afterwards: its new edge in one clause and, if the two are now something else to each other, its new bond.") == 1
-    assert "The new edge cannot be the old one in other words or made stronger" in prompt and "what that leaves behind that cannot be redone in a later chapter" in prompt
+    assert "The new edge cannot be the old one in other words or made stronger" in prompt and "what that leaves standing for the next chapter" in prompt
     assert "Act 1" not in prompt and "JSON" not in prompt and "four points" not in prompt        # no plan shape is asked for here
     assert not any(w in prompt for w in ("refusal", "a trade", "misunderstanding"))        # no example kinds: the model thinks them up
     assert "differ in kind" not in prompt and "already used" not in prompt and "no two of them share what the protagonist is after" not in prompt
@@ -588,7 +587,7 @@ def test_the_whole_plan_flow_fits_the_context_at_a_full_cast_of_five_without_any
 
 def test_the_prompter_version_changes_with_the_plan_wording():
     version = load_prompter("mill").version
-    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-31"
+    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-32"
 
 
 # ---- what the planner did with the brainstorm (for the trace only) ----------------------------------------------------------------
@@ -842,3 +841,11 @@ def test_the_brainstorm_aim_may_come_from_the_protagonists_own_card_and_not_only
     for combos in (None, combos_of()):
         prompt = plan.build_brainstorm_prompt(base(), 1.0, combos)
         assert prompt.count(task) == 1 and prompt.count(outcomes) == 1
+
+
+def test_a_middle_chapter_on_a_returning_tie_may_echo_the_earlier_setting_and_turn_and_the_others_must_not():
+    w = load_text("plan")
+    assert w["middle_new"] in plan._chapter_note(w, 3, 8) and w["middle_returning"] not in plan._chapter_note(w, 3, 8)
+    returning = plan._chapter_note(w, 3, 8, True)
+    assert w["middle_returning"] in returning and w["middle_new"] not in returning
+    assert plan._chapter_note(w, 1, 8, True) == w["first_chapter"] and plan._chapter_note(w, 8, 8, True) == w["last_chapter"]

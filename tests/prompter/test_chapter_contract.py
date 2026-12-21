@@ -37,10 +37,10 @@ def test_late_chapter_is_gone_from_the_planner_wording():
 @pytest.mark.parametrize("chapter", [*MIDDLE, LAST])
 def test_every_chapter_is_told_to_settle_its_collision_in_the_brainstorm_and_the_plan(chapter):
     p = plan_prompts(chapter)
-    assert "cannot be undone" in p["plan"] or chapter == LAST          # the last chapter has its own closing words, checked below
-    assert "collision" in p["brainstorm"] and "decided for good" in p["plan"]
+    assert "changed and moved forward" in p["plan"] or chapter == LAST          # the last chapter has its own closing words, checked below
+    assert "collision" in p["brainstorm"] and "is decided, in a way" in p["plan"]
     assert "how the collision ends" in p["brainstorm"]
-    assert "Act 3" in p["plan"] and "Act 4" in p["plan"] and "collision of the chapter is decided for good" in p["plan"]
+    assert "Act 3" in p["plan"] and "Act 4" in p["plan"] and "collision of the chapter is decided, in a way" in p["plan"]
 
 
 @pytest.mark.parametrize("chapter", MIDDLE)
@@ -49,7 +49,7 @@ def test_middle_chapters_are_told_as_firmly_as_the_last_chapter_is(chapter):
     p = plan_prompts(chapter)
     for step in ("brainstorm", "plan"):
         assert w["middle_chapter"] in p[step], step
-        assert "cannot be undone" in p[step] and "Leave nothing of that collision hanging" in p[step], step
+        assert "changed and moved forward" in p[step] and "settles the collision it sets up" in p[step] and "cannot be undone" not in p[step], step
     last = plan_prompts(LAST)
     assert w["last_chapter"] in last["plan"] and w["last_chapter"] in last["brainstorm"]            # the same note, in the same two prompts
 

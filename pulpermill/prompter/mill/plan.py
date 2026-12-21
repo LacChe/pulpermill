@@ -15,7 +15,7 @@ from pulpermill.prompter.base import Flow, Step
 from . import common, context, decide, driver, repeat, select
 from .context import cut_events, language_name, mentions_part, names_of, norm, pressure_of, protagonist_name, route_here, route_of, section, squeeze_cuts
 
-VERSION = "plan-31"
+VERSION = "plan-32"
 IDEA = "idea"            # in choose mode: the number (1 to 3) of the idea the plan builds on, which is also the number of its combination; the reply turns it into `picked`
 IDEA_USE = "idea_use"      # the plan step's own account of which brainstorm idea it built on: for the run's trace only, never in the reply
 MAX_OUTPUT = 1000          # where + when + aim + about 150 words of plan, with room to spare; the context keeps this much free
@@ -136,12 +136,13 @@ def _used_stand_in() -> list[dict]:
 
 
 
-def _chapter_note(w: dict, chapter: int, total: int) -> str:
+def _chapter_note(w: dict, chapter: int, total: int, returning: bool = False) -> str:
+    """Where the chapter sits in the story. A middle chapter on a tie an earlier chapter used (`returning`) may echo that chapter's setting and turn."""
     if chapter == 1:
         return w["first_chapter"]
     if total and chapter >= total:
         return w["last_chapter"]
-    return w["middle_chapter"]
+    return f"{w['middle_chapter']} {w['middle_returning' if returning else 'middle_new']}"
 
 
 def other_end(request: dict, names: dict[str, str]) -> str:
@@ -189,7 +190,7 @@ def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dic
         task.append(w["brainstorm_continue"])
         if request.get("origin_history", True) and r.s((request.get("setup") or {}).get("disruption")):       # only when the prompt carries the disruption
             task.append(w["brainstorm_disruption"])
-    task += [w["people_rule"], _chapter_note(w, chapter, total)]
+    task += [w["people_rule"], _chapter_note(w, chapter, total, route_returns(request, names))]
     retry = request.get("retry")
     if retry:
         beat = retry.get("beat") or {}
@@ -236,7 +237,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
         w["spotlight_names"].format(tie_from=ends[0], tie_to=ends[1]) if all(ends) else "",
         w["movement_last" if total and chapter >= total else "movement"].format(tie_from=ends[0] or "the person at the from end"),
         w["people_rule"],
-        _chapter_note(w, chapter, total),
+        _chapter_note(w, chapter, total, route_returns(request, names)),
     ]
     routed = {int(e["chapter"]): e for e in route_of(request, factor)}
     if chapter in routed:

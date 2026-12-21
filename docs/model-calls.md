@@ -148,6 +148,8 @@ The browser reduces the project context before sending it. The model receives th
 
 The configured prompter may use several internal planning steps, such as brainstorming, selection, decision, or labeling. These are implementation details inside the public `plan` operation.
 
+A routed chapter (its beat carries a role, a tie and a pressure) never runs `select`: the route's pick stands, whether the chapter is planned by Run all or by the Plan button. An unrouted chapter runs `select` first, which picks three combinations. After the decider, the plan holds the one chosen idea and builds on it; without a decider, it chooses among the ideas (or the combinations, when there is no brainstorm). Each step reads only the card values its task uses (see `value-flow.md`).
+
 ### Project effect
 
 The beat becomes part of the browser’s outline only when the browser accepts or applies it.
