@@ -73,8 +73,8 @@ def test_every_chapter_is_asked_to_show_its_collision_settled_on_the_page(chapte
 def test_a_middle_chapter_seeds_the_next_and_is_not_final(chapter):
     p = plan_prompts(chapter)
     w = write_prompts(chapter)
-    assert "distinctly new state" in p["plan"] and "what is now different" in p["plan"] and "consequence the outcome leaves standing" in p["plan"]
-    assert "makes the next chapter matter" in w["write"]
+    assert "distinctly new state" in p["plan"] and "what is now different" in p["plan"] and "consequence the outcome leaves standing" not in p["plan"]
+    assert "Leave the tie standing differently" in w["write"]
     for text in (*p.values(), *w.values()):
         assert "open nothing new" not in text and "final state" not in text and "nothing new opened" not in text
 

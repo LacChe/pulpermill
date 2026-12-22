@@ -166,7 +166,7 @@ def test_every_middle_chapter_is_told_to_settle_its_collision_as_firmly_as_the_l
     last = plan.build_prompt({**base(), "chapter": 8})
     assert "open nothing new" in last and "open nothing new" not in early
     assert "final state" in last and "distinctly new state" not in last and "what the protagonist wants now" not in last      # movement_last: no new state beside last_chapter's final one
-    assert "consequence the outcome leaves standing" not in last and "nothing left open" in last and "consequence the outcome leaves standing" in early
+    assert "consequence the outcome leaves standing" not in last and "nothing left open" in last and "consequence the outcome leaves standing" not in early
     assert "distinctly new state" in early and "final state" not in early
 
 
@@ -587,7 +587,7 @@ def test_the_whole_plan_flow_fits_the_context_at_a_full_cast_of_five_without_any
 
 def test_the_prompter_version_changes_with_the_plan_wording():
     version = load_prompter("mill").version
-    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-33"
+    assert f"+plan:{plan.VERSION}:" in version and plan.VERSION == "plan-34"
 
 
 # ---- what the planner did with the brainstorm (for the trace only) ----------------------------------------------------------------

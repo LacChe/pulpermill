@@ -27,7 +27,7 @@ def test_the_prompts_are_identical_without_a_route():
     assert plan.build_brainstorm_prompt({**request, "route": []}) == plan.build_brainstorm_prompt(request)
 
 
-def test_a_route_adds_the_block_the_role_and_the_next_chapter():
+def test_a_route_adds_the_block_and_the_role_and_asks_for_no_hook():
     request = base()
     chapter = request["chapter"]
     routed = {**request, "route": [entry(chapter, "turn"), entry(chapter + 1, "payoff", None), entry(chapter + 9)]}
@@ -35,7 +35,7 @@ def test_a_route_adds_the_block_the_role_and_the_next_chapter():
     assert "## Where the story is going" in text
     assert "(this chapter): turn" in text and f"Chapter {chapter + 1}: payoff" in text
     assert f"Chapter {chapter + 9}" not in text                        # only this chapter and the next three
-    assert "The next chapter is about Suvi and Marit." in text
+    assert "The next chapter is about" not in text
     assert "This chapter's part in the story is turn" in text
 
 

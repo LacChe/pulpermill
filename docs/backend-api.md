@@ -186,7 +186,7 @@ This call evaluates whether the protagonist can support the selected narrative s
 
 `route` carries `chapter` (the first chapter to route) and `chapter_count`, the story fields of `plan`, `ties` (every tie that may be a spotlight), `pressure_options` (numbered rules and objects) and the earlier beats and events. The reply is `{ok, picks}` with one pick per chapter from `chapter` to `chapter_count`.
 
-`plan` may also carry `route` (a list of `{chapter, tie, pressure, role, note}` in words) and `generate` may carry `next_route` (one such entry). Both are optional, and the prompts are unchanged without them.
+`plan` may also carry `route` (a list of `{chapter, tie, pressure, role, note}` in words) and `generate` may carry `next_route` (one such entry). Both are optional. The prompts are unchanged without `route`, and `next_route` is accepted but not used in the writer prompt.
 
 ## `plan`
 
