@@ -43,7 +43,7 @@ ending_lead: "Chapter {previous} ended with the passage below. It is background,
 # R3. Craft guidance in second person prose; four paragraphs, no checklist. (R5, minor characters, is stated once, in the plan block: frames.yaml scene_minor_roles.)
 craft_interest: "Make this a chapter someone wants to keep reading: put something at stake in every scene, use specific detail, and let what people want, fear and get wrong decide what they choose and what it costs them."
 # R6. The change on the page.
-craft_change: "Settle the collision between the protagonist's aim and the tie in the spotlight on the page, through what people do and say, at a cost that stays spent. Leave both changed by how it ended, the protagonist wanting something new and the tie standing differently, which makes the next chapter matter."
+craft_change: "Settle the collision between the protagonist's aim and the tie in the spotlight on the page, through what people do and say, at a cost that stays spent. Leave the tie standing differently because of how it ended."
 craft_change_last: "Settle the collision between the protagonist's aim and the tie in the spotlight on the page, through what people do and say, at a cost that stays spent. Then end the story on a moment that settles what it set in motion, with the aim and the tie in their final state and nothing new opened."
 
 # Length (decided 3 Nov: at most 1,200 words, now the Setup's `chapter_words`). Stated positively as a complete chapter that fits the cap and ends on a finished beat; the closing line stays the
@@ -90,6 +90,3 @@ shifts_format: "Write every new edge and bond in {language}; the keys, the card 
 shifts_problems:
   edge_not_moved: "Add an entanglements entry whose ties list replaces the edge of {handle} ({tie_from} toward {tie_to}) with its new state, different from {edge}."
   edge_not_moved_any: "Add an entanglements entry whose ties list replaces the edge of the tie the chapter was about with its new state, different from its old edge."
-# Story route (2026-12-18): only when the request carries `next_route`.
-craft_next: "The next chapter is about {tie}{pressure}. Leave a hook it can pick up, and do not start it here."
-craft_next_pressure: ", and it puts this to work: {pressure}"

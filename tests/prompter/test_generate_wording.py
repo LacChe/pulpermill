@@ -188,7 +188,7 @@ def test_the_first_and_the_last_chapter_are_written_differently():
     assert "Open the story where ordinary life was: Tides and ledgers." in p_first and "What just broke it: The ledger is gone." in p_first
     assert "## How the last chapter ended" not in p_first and "## The story so far" not in p_first
     assert "This is the last chapter" in p_last and "settles what it set in motion" in p_last
-    assert "makes the next chapter matter" in p_mid and "makes the next chapter matter" not in p_last
+    assert "Leave the tie standing differently" in p_mid and "Leave the tie standing differently" not in p_last
     assert "Open the story" not in p_mid and "This is the last chapter" not in p_mid
     assert len({p_first, p_last, p_mid}) == 3
 
@@ -533,7 +533,7 @@ def test_the_chapter_is_the_writers_text_and_nothing_else():
 
 
 def test_the_version_follows_the_wording():
-    assert "+generate:generate-20:" in load_prompter("mill").version
+    assert "+generate:generate-21:" in load_prompter("mill").version
 
 
 # ---- A5: the spotlight tie is named by id -------------------------------------------------------------------------------
@@ -841,13 +841,7 @@ def test_the_new_edge_names_what_is_wanted_or_feared_and_stops_there_and_events_
     assert "what drives the tie now" not in gen.events_prompt(one_tie(), CHAPTER)
 
 
-def test_the_writer_is_told_the_next_chapters_tie_only_with_a_next_route():
+def test_the_writer_is_not_asked_to_set_up_the_next_chapter():
     request = base()
-    plain = gen.write_prompt(request)
-    assert "The next chapter is about" not in plain
-    assert gen.write_prompt({**request, "next_route": None}) == plain
     nxt = {"chapter": request["chapter"] + 1, "tie": "Suvi and Marit", "pressure": "Debts are written, never spoken.", "role": "turn", "note": ""}
-    text = gen.write_prompt({**request, "next_route": nxt})
-    assert "The next chapter is about Suvi and Marit, and it puts this to work: Debts are written, never spoken." in text
-    last = {**request, "chapter": request["chapter_count"], "next_route": nxt}
-    assert "The next chapter is about" not in gen.write_prompt(last)
+    assert gen.write_prompt({**request, "next_route": nxt}) == gen.write_prompt(request)
