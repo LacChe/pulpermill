@@ -50,7 +50,7 @@ other_person: "Act 2 says what {other} wants from this chapter and what {other} 
 spotlight_names: "Name both ends of the spotlight tie, {tie_from} and {tie_to}, in the plan (a first or last name is enough, written as on the cards), so that the writer knows whose tie the chapter is about."
 
 # R6. Both must move, distinctly.
-movement: "The end point must stand clearly apart from the starting point, and it must grow out of how the collision ended. By the end of the chapter, the edge of the spotlight tie (what drives {tie_from} in it) and the protagonist's aim must each have moved to a distinctly new state: the aim reached, lost or turned into a new one, and the want behind the edge answered in the chapter, before the last act: given, refused or dropped, so that the tie is different afterwards. Show both in Act 4 through what people do and the facts that have changed (a thing held, lost or moved, a place, a promise, a standing between people), and end Act 4 on the one consequence the outcome leaves standing for the next chapter, with a person, an object or a date in it."
+movement: "The end point must stand clearly apart from the starting point, and it must grow out of how the collision ended. By the end of the chapter, the edge of the spotlight tie (what drives {tie_from} in it) and the protagonist's aim must each have moved to a distinctly new state: the aim reached, lost or given up, and the want behind the edge answered in the chapter, before the last act: given, refused or dropped, so that the tie is different afterwards. Show both in Act 4 through what people do and the facts that have changed (a thing held, lost or moved, a place, a promise, a standing between people)."
 movement_last: "The end point must stand clearly apart from the starting point, and it must grow out of how the collision ended. By the end of the chapter, the edge of the spotlight tie (what drives {tie_from} in it) and the protagonist's aim must each have reached a final state: the aim reached, lost or given up, and the want behind the edge answered for good: given, refused or dropped, with the tie settled. Show both in Act 4 through what people do and the facts that have changed (a thing held, lost or moved, a place, a promise, a standing between people), with nothing left open."
 
 # R5. Minor characters: the reason, the method (what they do, one telling detail) and the scale (only people are limited), never the carriers of the plot.
@@ -215,8 +215,6 @@ route_roles:
   payoff: "payoff (an earlier thread comes due)"
   climax: "climax (the story's hardest choice)"
 route_role_line: "This chapter's part in the story is {role}; let the chapter do that work."
-route_next: "The next chapter is about {tie}{pressure}. Let the closing consequence of this chapter leave something that chapter can pick up; do not start that chapter's story here."
-route_next_pressure: ", and it puts this to work: {pressure}"
 brainstorm_used_returning: "This chapter returns to a tie an earlier chapter was built on, so it may share who stands in the way. Every idea must still differ from every line of the kinds already used above in the kind of turning point and in the kind of consequence left standing at the end. Changing only surface details, the place, the time or an object, does not count as different."
 route_note_line: "The route's note for it: {note}"
 decide_route: "When options are close, prefer the one that does that work; it is part of how far an option moves the story."
