@@ -146,9 +146,7 @@ def build_decide_prompt(request: dict, options: list[tuple[int, str]], order: li
     first = c["chapter"] == 1
     names = ", ".join(criteria[:-1]) + f" and {criteria[-1]}" if len(criteria) > 1 else criteria[0]
     output = w["decide_output"].format(criteria=names, language=context.language_name(request.get("language")), held_limit=HELD_MAX, limit=PHRASE_ASK)
-    here = context.route_here(request, w, factor)
-    here = here + " " + w["decide_route"] if here else ""
-    task = [w["decide_task"], here, w["decide_combos"] if combos is not None else "", *(w[f"decide_{k}_first" if first else f"decide_{k}"] for k in criteria), output]
+    task = [w["decide_task"], w["decide_combos"] if combos is not None else "", *(w[f"decide_{k}_first" if first else f"decide_{k}"] for k in criteria), output]
     blocks = [role, *c["blocks"], context.section(c["heads"]["decide"], shown), context.section(c["heads"]["task"], "\n\n".join(x for x in task if x))]
     return "\n\n".join(b for b in blocks if b)
 

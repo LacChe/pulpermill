@@ -48,20 +48,22 @@ def test_a_squeeze_drops_the_route_after_the_pressure_sentence():
     assert "where the story is going" not in context.squeeze_cuts(request, 0.85)
 
 
-def test_the_brainstorm_and_the_decider_read_this_chapters_role_and_note():
+def test_the_brainstorm_and_the_plan_follow_this_chapters_note_and_the_decider_does_not_see_it():
     from pulpermill.prompter.mill import decide
     request = base()
     chapter = request["chapter"]
     routed = {**request, "route": [entry(chapter, "turn")]}
     brainstorm = plan.build_brainstorm_prompt(routed)
-    assert "This chapter's part in the story is turn" in brainstorm and "The route's note for it: The ledger turns up." in brainstorm
+    assert "This chapter's part in the story is turn" in brainstorm and "All three ideas carry it out" in brainstorm
     options = [(1, "One."), (2, "Two."), (3, "Three.")]
     order = [0, 1, 2]
     decider = decide.build_decide_prompt(routed, options, order)
-    assert "This chapter's part in the story is turn" in decider and "The route's note for it: The ledger turns up." in decider
-    assert "prefer the one that does that work" in decider
-    # the plan itself names the role once and the note once (in the route block)
-    assert plan.build_prompt(routed).count("The ledger turns up.") == 1
+    assert decider == decide.build_decide_prompt(request, options, order)       # the ideas are judged on their own merit
+    planned = plan.build_prompt(routed)
+    assert "The four points carry it out" in planned
+    # the note is said once in each prompt, and a squeeze that drops the route block keeps it
+    for text in (brainstorm, planned, plan.build_brainstorm_prompt(routed, 0.7), plan.build_prompt(routed, 0.7)):
+        assert text.count("The ledger turns up.") == 1
     # no route, or no entry for this chapter: nothing changes
     for other in ({**request, "route": []}, {**request, "route": [entry(chapter + 1)]}):
         assert plan.build_brainstorm_prompt(other).count("This chapter's part in the story") == 0

@@ -272,7 +272,7 @@ Beat values determine the immediate situation the writer is asked to develop:
 - **Aim** gives the scene direction.
 - **Plan** describes the intended path.
 - **Outcome** describes what should be true when the scene ends.
-- **Role** and **Note** come from the route call, not from the planner: the chapter's part in the arc and a short note. They reach the planner as `route` (this chapter and the next three) in words. The page also sends the next chapter to `generate` as `next_route`, which the writer prompt does not use.
+- **Role** and **Note** come from the route call, not from the planner: the chapter's part in the arc and a short note. They reach the planner as `route` (this chapter and the next three) in words; the brainstorm and the plan are told to carry out this chapter's note, and the decider sees neither role nor note. The page also sends the next chapter to `generate` as `next_route`, which the writer prompt does not use.
 
 The beat is still a proposal or editable planning record until the browser accepts it.
 

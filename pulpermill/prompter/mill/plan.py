@@ -15,7 +15,7 @@ from pulpermill.prompter.base import Flow, Step
 from . import common, context, decide, driver, repeat, select
 from .context import cut_events, language_name, mentions_part, names_of, norm, pressure_of, protagonist_name, route_here, route_of, section, squeeze_cuts
 
-VERSION = "plan-34"
+VERSION = "plan-35"
 IDEA = "idea"            # in choose mode: the number (1 to 3) of the idea the plan builds on, which is also the number of its combination; the reply turns it into `picked`
 IDEA_USE = "idea_use"      # the plan step's own account of which brainstorm idea it built on: for the run's trace only, never in the reply
 MAX_OUTPUT = 1000          # where + when + aim + about 150 words of plan, with room to spare; the context keeps this much free
@@ -175,7 +175,7 @@ def build_brainstorm_prompt(request: dict, factor: float = 1.0, combos: list[dic
     role = w["brainstorm_role"].format(chapter=chapter, total=total) if total else w["brainstorm_role_unknown_total"].format(chapter=chapter)
     task = _task_block(c)
     task.append(w["brainstorm_task"])
-    task.append(route_here(request, w, factor))
+    task.append(route_here(request, w, "route_note_brainstorm"))
     task.append(w["brainstorm_outcomes"])
     if combos is not None:
         task.append(w["brainstorm_combos"])
@@ -239,9 +239,7 @@ def build_prompt(request: dict, factor: float = 1.0, brainstorm: str = "", combo
         w["people_rule"],
         _chapter_note(w, chapter, total, route_returns(request, names)),
     ]
-    routed = {int(e["chapter"]): e for e in route_of(request, factor)}
-    if chapter in routed:
-        task.append(route_here(request, w, factor, note=False))
+    task.append(route_here(request, w, "route_note_plan"))
     retry = request.get("retry")
     if retry:
         beat = retry.get("beat") or {}

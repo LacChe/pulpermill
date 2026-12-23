@@ -204,7 +204,7 @@ abstract_verbs: [feel, understand, realize, realise, accept, heal, grow, process
 abstract_starts: ["make peace", "come to terms", "find peace", "find closure", "find herself", "find himself", "find themselves", "find meaning", "figure out her life", "figure out his life", "figure out their life", "figure out who", "learn to let go", "learn to trust", "learn to love", "be happy", "be at peace"]
 aim_lead_phrases: ["is trying to", "is determined to", "is after", "sets out to", "wants to", "needs to", "tries to", "hopes to", "aims to", "resolves to", "decides to", "plans to", "intends to", "seeks to", "must", "wants", "needs"]
 # Story route (2026-12-18): only in a prompt whose request carries a route.
-route_lead: "The story has been laid out ahead. Each line gives a chapter, its part in the story, the tie it is about and the rule or object it puts to work:"
+route_lead: "The story has been laid out ahead. Each line gives a chapter, its part in the story, the tie it is about and the rule or object it puts to work: The later lines only show what is coming."
 route_item: "Chapter {chapter}{now}: {role}, about {tie}"
 route_now: " (this chapter)"
 route_pressure: ", and it puts this to work: {pressure}"
@@ -216,5 +216,5 @@ route_roles:
   climax: "climax (the story's hardest choice)"
 route_role_line: "This chapter's part in the story is {role}; let the chapter do that work."
 brainstorm_used_returning: "This chapter returns to a tie an earlier chapter was built on, so it may share who stands in the way. Every idea must still differ from every line of the kinds already used above in the kind of turning point and in the kind of consequence left standing at the end. Changing only surface details, the place, the time or an object, does not count as different."
-route_note_line: "The route's note for it: {note}"
-decide_route: "When options are close, prefer the one that does that work; it is part of how far an option moves the story."
+route_note_brainstorm: "The route's note for this chapter: {note} All three ideas carry it out, each in its own way and each still with its fixed ending. Where the story so far has overtaken the note, follow the story."
+route_note_plan: "The route's note for this chapter: {note} The four points carry it out. Where it disagrees with the idea you build on or with the story so far, follow those."
