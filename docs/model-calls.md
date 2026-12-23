@@ -110,7 +110,7 @@ The result helps the browser decide whether the story-start gate can proceed. It
 
 `route` looks at the whole remaining story at once. For every chapter from the first unplanned one to the last it picks the tie (the spotlight) and the rule or object (the pressure) the chapter is built on, a role (`setup`, `escalate`, `turn`, `payoff` or `climax`) and a note of about 200 characters. The model answers by number from numbered lists; the browser maps the numbers back to ids. The reply must cover every chapter in order, and the last chapter must be a `payoff` or `climax`.
 
-The browser lands the picks as skeleton beats (tie, pressure, role, note; no aim or plan). Chapters that already have a plan are left alone. Later `plan` requests carry this chapter and the next three as `route`, and `generate` carries the next chapter as `next_route`, which the writer prompt does not use. With no route, the `plan` prompts are unchanged.
+The browser lands the picks as skeleton beats (tie, pressure, role, note; no aim or plan). Chapters that already have a plan are left alone. Later `plan` requests carry this chapter and the next three as `route`, and `generate` carries the next chapter as `next_route`, which the writer prompt does not use. This chapter's note is in the brainstorm task (all three ideas carry it out) and the plan task (the four points carry it out), and a squeeze keeps it there; the decider does not see the role or the note. With no route, the `plan` prompts are unchanged.
 
 ## `plan`
 

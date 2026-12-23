@@ -54,20 +54,20 @@ def route_text(request: dict, w: dict, factor: float = 1.0) -> str:
         if e.get("pressure"):
             line += w["route_pressure"].format(pressure=str(e["pressure"]).strip().rstrip("."))
         line += "."
-        if r.s(e.get("note")):
+        if n != chapter and r.s(e.get("note")):      # this chapter's note is in the task (route_here), so it is not said twice
             line += " " + r.sentence(r.s(e["note"]))
         lines.append(line)
     return (w["route_lead"] + "\n" + "\n".join(lines)) if lines else ""
 
 
-def route_here(request: dict, w: dict, factor: float = 1.0, note: bool = True) -> str:
-    """The route's line for this chapter alone: its role, and the note when it has one. "" with no route entry for this chapter, so a prompt
-    without a route is unchanged. The brainstorm and the decider add it to their task with the note; the plan has the note in its route block already, so it takes the role alone."""
-    here = next((e for e in route_of(request, factor) if int(e["chapter"]) == int(request["chapter"])), None)
+def route_here(request: dict, w: dict, note: str) -> str:
+    """The task's line for this chapter's route entry: its role, and its note worded by `w[note]` (the brainstorm and the plan each have their
+    own). "" with no route entry for this chapter. A squeeze never drops it: only the route block goes."""
+    here = next((e for e in route_of(request) if int(e["chapter"]) == int(request["chapter"])), None)
     if not here:
         return ""
     line = w["route_role_line"].format(role=w["route_roles"].get(here.get("role"), here.get("role")))
-    return line + (" " + w["route_note_line"].format(note=r.sentence(r.s(here["note"]))) if note and r.s(here.get("note")) else "")
+    return line + (" " + w[note].format(note=r.sentence(r.s(here["note"]))) if r.s(here.get("note")) else "")
 
 
 def squeeze_cuts(request: dict, factor: float, table: bool = False) -> list[str]:
