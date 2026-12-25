@@ -16,6 +16,7 @@
   <div class="app-header">
     <header class="bar">
       <h1 data-text="page.title"></h1>
+      <button type="button" id="header-toggle" class="header-toggle" aria-expanded="false" data-text="page.menu"></button>
       <label class="project-name">
         <span class="visually-hidden" data-text="page.projectName"></span>
         <input type="text" id="title" class="text-control" data-text-attrs="placeholder:app.untitled" autocomplete="off">
@@ -63,6 +64,7 @@
   <section id="column-switcher" class="column-switcher" role="group" data-text-attrs="aria-label:page.columnSwitcher">
     <button type="button" class="column-switch active" data-column="cards" data-text="page.cardsColumn"></button>
     <button type="button" class="column-switch" data-column="planning" data-text="page.planningColumn"></button>
+    <select id="tab-pick" class="text-control tab-pick" data-text-attrs="aria-label:page.tabPick"></select>
   </section>
   <div id="workspace" class="workspace" data-column="cards">
     <section class="cards-column" data-text-attrs="aria-label:page.cardsColumn">

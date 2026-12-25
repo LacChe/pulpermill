@@ -23,7 +23,9 @@
     "cardsColumn": "Design",
     "planningColumn": "Write",
     "chaptersLabel": "Chapters",
-    "language": "Language"
+    "language": "Language",
+    "menu": "Menu",
+    "tabPick": "Section"
   },
   "theme": {
     "label": "Theme",

@@ -34,6 +34,7 @@ import {
 import { createLock, applyLock } from "./busy.js";
 import { section, fill, msg, joinList, setText, applyStaticText, hasText, BOOT_FAILURE } from "./text.js";
 import { LANGUAGES, DEFAULT_LANGUAGE, normalizeLanguage, loadBundles, replaceContents, applyLanguageToProject } from "./lang.js";
+import { mountHeaderToggle, mountTabPick } from "./smallscreen.js";
 
 const LABELS = section("labels");     // labels.tabNames: a tab holds all of a many-per-project card, so it is named in the plural
 const STRINGS = section("app");
@@ -112,6 +113,8 @@ function goToWrite() {
 
 for (const switchButton of columnSwitches) switchButton.addEventListener("click", () => selectColumn(switchButton.dataset.column));
 selectColumn("cards");
+mountHeaderToggle(document.getElementById("header-toggle"), document.querySelector(".app-header"));
+mountTabPick(document.getElementById("tab-pick"), { workspace, cards: cardsNav, chapters: chaptersNav });
 window.addEventListener("resize", syncWorkspaceLayout);
 new ResizeObserver(syncWorkspaceLayout).observe(document.body);
 new MutationObserver(syncWorkspaceLayout).observe(document.body, {
