@@ -382,18 +382,6 @@ main.locked input:disabled, main.locked select:disabled, main.locked textarea:di
 .field-system .field-label { font-weight: 400; color: var(--muted); }
 .field-system .text-control { font-family: var(--font-mono); font-size: var(--fs-small); }
 
-.end-panel { background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius-l); padding: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4); display: grid; gap: var(--sp-3); }
-.end-panel h3 { margin: 0; font-size: var(--fs-heading); }
-.end-panel h4 { margin: 0 0 var(--sp-1); font-size: var(--fs-label); color: var(--muted); font-weight: 600; }
-.end-panel p { margin: 0; }
-.after-changes { margin: var(--sp-1) 0 0; padding-left: 20px; }
-.after-story { display: grid; gap: var(--sp-3); }
-.after-summary { display: grid; gap: var(--sp-2); }
-.after-edit > summary, .after-edit-item > summary { cursor: pointer; font-weight: 600; }
-.after-edit-body { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
-.after-edit-item { border: var(--bw) solid var(--line); border-radius: var(--radius-m); padding: var(--sp-2) var(--sp-3); }
-.after-edit-card { margin-top: var(--sp-2); }
-.after-edit-card .card > h2, .after-edit-card .card > .summary { display: none; }
 
 
 @media (max-width: 960px) {
@@ -481,9 +469,8 @@ dialog.ask::backdrop { background: var(--backdrop); }
 .elapsed { color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-small); }
 
 /* Depth: each nesting level is one step lighter. Add new components to the list for their level. */
-.option, .item, .plan-cast-box, .import-choice, .after-edit-item { background: var(--surface-2); }
-.item .item, .item .option, .item .plan-cast-box, .after-edit-item .group,
-.after-edit-item .item, .after-edit-item .option { background: var(--surface-3); }
+.option, .item, .plan-cast-box, .import-choice { background: var(--surface-2); }
+.item .item, .item .option, .item .plan-cast-box { background: var(--surface-3); }
 .item-compact { background: none; }
 .option.option:has(input:checked) { background: var(--accent-soft); }
 

@@ -1,6 +1,5 @@
-// What the model said, kept in the project so the writer can read it again after reopening the file: what the page showed after a chapter was made (chapter notes), and what it noticed at the end of
-// the story (the end note). No DOM, so Node can test it. The shapes are the Pydantic models ChapterNote and
-// EndNote in pulpermill/schema/project.py, and tests/shared/contract-vectors.json holds an example both sides check.
+// What the model said, kept in the project so the writer can read it again after reopening the file: what the page showed after a chapter was made (chapter notes). No
+// DOM, so Node can test it. The shape is the Pydantic model ChapterNote in pulpermill/schema/project.py, and tests/shared/contract-vectors.json holds an example both sides check.
 //
 // These are display records. They are never sent to a model, and nobody edits them. A note is replaced as a whole when the
 // thing it is about is made again, and is dropped when that thing is gone (pruneNotes). A project with no notes has none
@@ -51,30 +50,8 @@ export function chapterNoteFor(project, chapterId) {
   return out;
 }
 
-// ---- The end note: {problems, madeFrom} ---------------------------------------------------------------------------------
-export function setEndNote(project, { problems = 0, madeFrom }) {
-  const note = { id: newId(), problems: Number(problems) || 0 };
-  if (typeof madeFrom === "string" && madeFrom) note.made_from = madeFrom;
-  project.end_note = note;
-}
-
-// The writer edited the copy: only the count of problems changes.
-export function setEndProblems(project, problems) {
-  if (isObject(project.end_note)) project.end_note.problems = Number(problems) || 0;
-}
-
-export function endNoteFor(project) {
-  const note = project.end_note;
-  if (!isObject(note)) return null;
-  return { problems: Number(note.problems) || 0, madeFrom: typeof note.made_from === "string" && note.made_from ? note.made_from : null };
-}
-
-export function copyEndNote(project) { return isObject(project.end_note) ? copy(project.end_note) : null; }
-export function putEndNote(project, note) { if (note) project.end_note = copy(note); else delete project.end_note; }
-
 // ---- Tidying ------------------------------------------------------------------------------------------------------
-// Drops notes about something that is gone: a chapter that does not exist, an end note with no
-// after-story copy. Returns true when it removed anything.
+// Drops notes about a chapter that does not exist. Returns true when it removed anything.
 export function pruneNotes(project) {
   let changed = false;
   const chapters = new Set((project.chapters ?? []).map((c) => c.id));
@@ -86,6 +63,5 @@ export function pruneNotes(project) {
     if (kept.length !== (Array.isArray(project[key]) ? project[key].length : 0)) changed = true;
     if (kept.length) project[key] = kept; else delete project[key];
   }
-  if ("end_note" in project && !(isObject(project.end_note) && project.after_story)) { delete project.end_note; changed = true; }
   return changed;
 }

@@ -8,7 +8,6 @@ import { bundle } from "./text-setup.mjs";
 import { withSpotlight, tieInWords, requiredCast, castProblem, CAST_MAX } from "../../web/plan.js";
 import { effectiveProject } from "../../web/effective.js";
 import { lockStaticCards, storyStarted, cardLocked, STATIC_CARDS } from "../../web/gate.js";
-import { makeAfterStory, afterStoryChanges } from "../../web/endstory.js";
 import { fill } from "../../web/text.js";
 
 const WEB = new URL("../../web/", import.meta.url);
@@ -88,33 +87,10 @@ test("starting the story locks all five static cards and leaves the Outline open
   assert.ok(!cardLocked(p, "outline"));
 });
 
-test("the end copy shows the final ties in words, with before and after, like Characters and World", () => {
-  const p = story();
-  p.setup.chapter_count = 1;
-  p.shifts.entries.push(
-    { id: "s1", beat: "b0000001", card: "entanglements", target: null,
-      patch: { ties: [{ op: "replace", id: "t1000001", values: { edge: "to let her daughter go" } }, { op: "remove", id: "t1000002" }] } },
-    { id: "s2", beat: "b0000001", card: "characters", target: "c0000001", patch: { fear: "Being left" } });
-  const made = makeAfterStory(p);
-  assert.ok(made.ok);
-  const lines = afterStoryChanges(schema, p, made.after);
-  const tieLines = lines.filter((l) => l.card === "entanglements");
-  assert.ok(tieLines.some((l) => l.kind === "changed" && l.before === "to bring her daughter home" && l.after === "to let her daughter go"), "an edge that moved: before and after");
-  assert.ok(tieLines.some((l) => l.kind === "removed"), "a tie that went");
-  assert.ok(lines.some((l) => l.card === "characters" && l.who === "Suvi" && l.before === "Being found out" && l.after === "Being left"));
-  assert.deepEqual(p.entanglements.ties.map((t) => t.id), ["t1000001", "t1000002"], "the original cards are not touched");
-});
-
-test("the end needs every chapter written, and asks the model for nothing", () => {
-  const p = story();
-  assert.deepEqual(makeAfterStory(p), { ok: false, reason: "not_done" });
-  assert.equal(typeof bundle.end.reasons.not_done, "string");
-});
-
 // ---- The wording the panels read ---------------------------------------------------------------------
 
 // Every `STRINGS.key` (and STRINGS.group.key) a panel file reads is a key of its section in the bundle, so no panel shows a bare key.
-const PANELS = { "planpanel.js": "plan", "generatepanel.js": "generate", "chapterpanel.js": "app", "runall.js": "runall", "endpanel.js": "end", "story.js": "story", "welcomestrip.js": "welcome", "exportmenu.js": "export" };
+const PANELS = { "planpanel.js": "plan", "generatepanel.js": "generate", "chapterpanel.js": "app", "runall.js": "runall", "story.js": "story", "welcomestrip.js": "welcome", "exportmenu.js": "export" };
 for (const [file, name] of Object.entries(PANELS)) {
   test(`${file} reads only strings the ${name} section has`, () => {
     const code = readFileSync(new URL(file, WEB), "utf8").split("\n").map((line) => line.split("//")[0]).join("\n");

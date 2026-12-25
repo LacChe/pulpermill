@@ -82,10 +82,6 @@
     "shiftTwice": "Two changes were given for {what}, so the second was left out.",
     "laterStale": "The {n} later chapter(s) were written from the old version. They stay as they are, and their beats are marked stale."
   },
-  "endstory": {
-    "untitled": "(untitled)",
-    "partOf": "{field}, {title}: {part}"
-  },
   "labels": {
     "addCharacter": "+ Add",
     "addCharacterHelp": "Add a character",
@@ -364,35 +360,6 @@
     "undoBlocked": "Undo can't put chapter {n} back as it was: the chapters, records or shifts have changed since. Nothing was changed.",
     "undoneGenerate": "Took chapter {n} out again and put the story back as it was."
   },
-  "end": {
-    "title": "End of the story",
-    "help": "Finishing the story needs no model. The page folds every shift into the cards and keeps the result as a separate after-story copy of Style, Characters, World and Entanglements. Your own cards stay as they are.",
-    "button": "Finish the story",
-    "buttonAgain": "Finish it again",
-    "confirmAgain": "Finish the story again? The after-story copy you have now will be replaced, along with any edits you made to it. You can undo it afterwards.",
-    "editTitle": "Edit the after-story copy",
-    "editHelp": "The copy is yours to correct. Change anything you like; nothing here goes to a model. Your cards above are not touched, and finishing the story again replaces the copy, edits and all.",
-    "editStyle": "Style",
-    "editWorld": "World",
-    "editPerson": "Character: {name}",
-    "unnamed": "Unnamed",
-    "done": "The story is finished. The after-story copy is saved.",
-    "undo": "Undo",
-    "undone": "Put the after-story copy back as it was.",
-    "problems": "The copy has {n} problem(s) that its card would stop generation on. It is a record of the story's end, so they are only noted.",
-    "changes": "What the story changed",
-    "noChanges": "No shift changed anything.",
-    "added": "{who}: {label}: new, {after}",
-    "changed": "{who}: {label}: {before} → {after}",
-    "worldWho": "World",
-    "stale": "A chapter was written again after this copy was made, so it may be out of date. Finish the story again to refresh it, or keep it and edit it by hand. Your own edits are replaced if you finish it again.",
-    "reasons": {
-      "not_done": "Every chapter has to be written first."
-    },
-    "undoBlocked": "Undo would throw away edits you made to the after-story copy since, so nothing was put back.",
-    "editEntanglements": "Entanglements",
-    "removed": "{who}: {label}: removed, {before}"
-  },
   "import": {
     "title": "Bring in a card",
     "safe": "Nothing changes until you press the button, and you can undo it afterwards.",
@@ -449,7 +416,7 @@
       "eachLead": "Chapter by chapter:",
       "eachText": "plan the chapter, revise the plan, then write it.",
       "fixed": "Chapters can’t be edited by hand. To change one, change its plan and write it again.",
-      "finished": "Every chapter is written. Export your story, or finish it to get an after-story copy of your cards."
+      "finished": "Every chapter is written. Use Export at the top for your story, or for a next project that starts from your cards as the story left them."
     },
     "cards": {
       "style": "How it is written: voice, tense and tone.",

@@ -764,7 +764,7 @@ export function flagsUsed(card) {
 //              and with previous_ending and the beat. The spotlight tie's id is sent inside the beat (beat.spotlight), one of the
 //              ties sent. Reply {ok, chapter_text, events, shifts}. All or nothing: the page
 //              commits the chapter and its records as one unit.
-//   There is no call for the end of the story: the page folds the shifts into the cards itself (endstory.js).
+//   There is no call for the end of the story: the page folds the shifts into the cards itself (nextstory.js).
 //   The page works out everything deterministic (the effective cards, the spotlight, the cast, what is in play, the
 //   seeded random picks) and sends it; the backend renders prose and runs the model, and keeps nothing between calls.
 //   Progress is not streamed: while a long call runs the page asks `status`, which may name the stage
