@@ -19,7 +19,7 @@ import { createRunAll } from "./runall.js";
 import { createProgressBar } from "./progressbar.js";
 import { forgetFolds } from "./folds.js";
 import { createEndPanel } from "./endpanel.js";
-import { createExportPanel } from "./exportpanel.js";
+import { mountExportMenu, download } from "./exportmenu.js";
 import { createChapterPanel } from "./chapterpanel.js";
 import { createImportPanel } from "./importpanel.js";
 import { createWelcomeStrip } from "./welcomestrip.js";
@@ -75,7 +75,6 @@ let generatePanel;
 let collector;
 let runAll;
 let endPanel;
-let exportPanel;
 let chapterPanel;
 let importPanel;
 let welcome;
@@ -270,11 +269,7 @@ function save() {
   pruneNotes(project);     // a note about a beat the writer deleted has nothing to point at
   const text = projectSnapshot(schema, project);
   const file = projectFileName(project);
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  link.download = file;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  download(file, text, "application/json");
   savedSnapshot = text;
   refreshState();
   showNotice(fill(STRINGS.saved, { file }));
@@ -288,6 +283,7 @@ async function startNew() {
 }
 
 document.getElementById("save").addEventListener("click", save);
+mountExportMenu(document.getElementById("export-menu"), { schema: () => schema, getProject: () => project, notice: (text) => showNotice(text) });
 document.getElementById("new").addEventListener("click", startNew);
 document.getElementById("open").addEventListener("click", () => { if (schema) openInput.click(); });
 
@@ -636,7 +632,7 @@ function drawNav() {
 function show() {
   const card = schema.cards[view.card];
   const held = ensureCard(project, card);
-  panelsHost.querySelectorAll(".plan-panel, .generate-panel, .end-panel, .export-panel, .chapter-view").forEach((panel) => panel.remove());
+  panelsHost.querySelectorAll(".plan-panel, .generate-panel, .end-panel, .chapter-view").forEach((panel) => panel.remove());
   let values;
   if (card.many_per_project) {
     if (!findInstance(project, card, view.characterId)) view.characterId = held[0]?.id ?? null;
@@ -680,13 +676,11 @@ function show() {
     // exporting) are drawn under the chapter itself. Writing a chapter again is the chapter's own button.
     if (chapter.written >= chapter.count) {
       endPanel?.draw(panelsHost);
-      exportPanel?.draw(panelsHost);
     }
   } else {
     planPanel?.draw(panelsHost);
     generatePanel?.draw(panelsHost);
     endPanel?.draw(panelsHost);
-    exportPanel?.draw(panelsHost);
   }
   planningColumn.prepend(storyNode);
   drawLock();     // what was just drawn is locked or not by the one answer, not by anything the panels decided
@@ -830,7 +824,6 @@ try {
     goTo: goToCard, goToWrite, usingSample: () => client.state.setting.kind === "mock",
     shownChanged: (shown) => guideButton.setAttribute("aria-expanded", String(shown)),
   });
-  exportPanel = createExportPanel({ schema, getProject: () => project });
   importPanel = createImportPanel(importNode, {
     schema, client, getProject: () => project,
     goTo: goToCard,

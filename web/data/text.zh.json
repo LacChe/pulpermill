@@ -61,15 +61,11 @@
     "stylePart": "-文风",
     "worldPart": "-世界观",
     "characterPart": "-人物-{n}-{name}",
-    "characterLabel": "人物{n}",
     "unnamed": "未命名",
-    "beforeStory": "原始版",
-    "beforeStoryLabel": "原始版：",
     "entanglementsPart": "-关系网",
-    "afterStory": "结局副本",
-    "afterStoryLabel": "结局副本：",
     "project": "pulpermill-项目",
-    "wrongVersion": "这个文件保存于项目格式的第{found}版，而本页读取的是第{expected}版，所以无法打开。"
+    "wrongVersion": "这个文件保存于项目格式的第{found}版，而本页读取的是第{expected}版，所以无法打开。",
+    "nextSuffix": "-续篇"
   },
   "backend": {
     "answered": "后端返回了{status}。",
@@ -428,18 +424,13 @@
     "unlinked": "有{n}处指向本故事中不存在的人物、势力、物品或地点的关联，已留空。"
   },
   "export": {
-    "title": "导出",
-    "story": "故事",
-    "storyHelp": "所有已写的章节合并成一个 Markdown 文件（已写{n}章，共{total}章）。",
-    "storyHelpNoTotal": "所有已写的章节合并成一个 Markdown 文件（已写{n}章）。",
-    "storyNone": "还没有可导出的内容：没有任何章节已写。",
-    "storyButton": "下载故事（.md）",
-    "cards": "卡片",
-    "cardsHelp": "文风、每个人物、世界观和关系网，各自是一个 JSON 文件，可以用在另一个故事里。指向另一个故事里没有的人或事物的关联会留空，就像没有填写一样。故事结束后，被故事改动过的卡片会给出两份，分别是故事开始前和结束后的样子；其他的只给一份。",
-    "download": "下载",
-    "downloadAll": "下载全部卡片文件（.zip）",
-    "project": "项目",
-    "projectHelp": "请使用顶部的“保存”。项目文件包含全部内容，打开它就能让故事恢复原样。"
+    "menu": "导出",
+    "story": "故事（.md）",
+    "cards": "卡片（.zip）",
+    "next": "下一个项目（.json）",
+    "needsChapter": "请先写一章。",
+    "needsAll": "请先写完所有章节。",
+    "nextDone": "已下载 {file}。打开它即可开始下一个故事。"
   },
   "welcome": {
     "title": "欢迎使用 Pulpermill",
