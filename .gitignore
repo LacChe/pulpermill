@@ -56,3 +56,9 @@ __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+
+# --- Local run: the folders are kept, what is put in them is not (model file; logs can hold story text) ---
+/model/*
+!/model/for model
+/output/*
+!/output/for output

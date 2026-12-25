@@ -55,8 +55,14 @@ def open_tunnel(port: int, authtoken: str | None) -> str:
 
 
 def banner(url: str | None, port: int, token_set: bool) -> str:
+    if url is None:      # no tunnel: only this computer is told the address, and there are no notebook secrets
+        return "\n".join(["", "=" * 64, "  Pulpermill backend is ready.",
+                          f"  Address: http://127.0.0.1:{port}",
+                          "  Type that address into \"Model connection\" on the page.",
+                          "  Access token: " + ("type the one you set into the token box" if token_set else "none is set"),
+                          "=" * 64, ""])
     lines = ["", "=" * 64, "  Pulpermill backend is ready.",
-             f"  Address: {url or f'http://127.0.0.1:{port} (no tunnel)'}",
+             f"  Address: {url}",
              "  Type that address into \"Model connection\" on the page.",
              "  Access token: " + ("the one in your PULPERMILL_TOKEN secret (type it into the token box)" if token_set else "none is set; anyone with the address can use the model"),
              "  The address changes every session.", "=" * 64, ""]
@@ -99,15 +105,16 @@ def launch(*, token: str | None = None, ngrok_authtoken: str | None = None, hf_t
            engine: Engine | None = None, downloader: Callable | None = None, wait_for_server: float = 30.0,
            log_path: str | None = "/kaggle/working/pulpermill-runs.jsonl", prompter: str | None = None,
            debug: bool = False, debug_path: str | None = None, trace: bool = False, trace_path: str | None = None,
-           flow: bool = False, flow_path: str | None = None) -> dict[str, Any]:
+           flow: bool = False, flow_path: str | None = None, host: str = "0.0.0.0", run: Callable | None = None) -> dict[str, Any]:
     """Returns {"url", "server", "engine", "config"} (when serve is False; otherwise blocks until the server stops).
-    `engine` lets a test skip the real model; `tunnel=None` skips ngrok. `prompter` names the wording module
+    `engine` lets a test or a fake run skip the real model; `tunnel=None` skips ngrok; `host` is the address to bind; `run` answers
+    the calls instead of the pipelines (the canned one, with a fake engine). `prompter` names the wording module
     (a folder under pulpermill/prompter/; default: the Config's, `stub`); an unknown name stops the launch before the model is loaded.
     `debug=True` turns on the debug capture (debuglog.py): every refused attempt's problem line and raw reply go to a file beside the run
     log (`pulpermill-debug.jsonl`, or `debug_path`). That file holds story text: do not share or commit it. Off by default."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", stream=sys.stdout)
     model = replace(Config().model, **(overrides or {}))
-    config = Config(token=token or None, host="0.0.0.0", port=port, model=model, log_path=log_path, debug_path=debug_file(log_path, debug, debug_path),
+    config = Config(token=token or None, host=host, port=port, model=model, log_path=log_path, debug_path=debug_file(log_path, debug, debug_path),
                     trace_path=trace_file(log_path, trace, trace_path), flow_path=flow_file(log_path, flow, flow_path),
                     **({"prompter": prompter} if prompter else {}))
     load_prompter(config.prompter)       # an unknown name fails here, before the model is downloaded and loaded
@@ -124,7 +131,7 @@ def launch(*, token: str | None = None, ngrok_authtoken: str | None = None, hf_t
         path = download.ensure_model(model, **({"downloader": downloader} if downloader else {}))
         engine = load(model, path)
     selftest(engine, config)
-    server = uvicorn.Server(uvicorn.Config(create_app(config, engine), host=config.host, port=port, log_level="warning"))
+    server = uvicorn.Server(uvicorn.Config(create_app(config, engine, run), host=config.host, port=port, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True, name="uvicorn")
     thread.start()
     deadline = time.monotonic() + wait_for_server
