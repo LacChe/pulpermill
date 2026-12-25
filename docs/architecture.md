@@ -152,7 +152,7 @@ The [web/](/home/x/Documents/GitHub/pulpermill/web/) directory contains the brow
 | Generation | Build `generate` requests and apply chapter results |
 | Effective state | Overlay accepted earlier shifts before later calls |
 | Client transport | Send requests, poll status, stop jobs, and recover errors |
-| Panels | Present cards, plans, chapters, end-story, and export interactions |
+| Panels | Present cards, plans, chapters, and export interactions |
 
 ### Schema and contract
 

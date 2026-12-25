@@ -11,7 +11,6 @@ flowchart TD
     P --> C[Chapters]
     P --> E[Event summaries]
     P --> S[Accepted shifts]
-    P --> A[After-story copy]
 
     F --> F1[Style]
     F --> F2[Characters]
@@ -233,7 +232,8 @@ stateDiagram-v2
     [*] --> Preparing
     Preparing --> Started: Pass story-start checks
     Started --> Started: Edit outline and develop chapters
-    Started --> Finished: Create after-story copy
+    Started --> Finished: Write the last chapter
+    Finished --> [*]: Export the next project
 ```
 
 When the story starts, the browser applies story locks to the five static foundation cards:
@@ -303,16 +303,17 @@ Some cards can stand alone more easily than others:
 
 This separation prevents relationships, ownership, and current story state from being hidden inside portable descriptions.
 
-## After-story copy
+## Next project
 
-The after-story copy is created from the browser’s final state. It contains:
+Once every chapter is written, **Export → Next project** downloads a new project that stands on its own:
 
-- Style
-- Characters
-- World
-- Final Entanglements
+| Part | In the next project |
+|---|---|
+| Title, language, Style, World | Copied |
+| Characters, Entanglements | Copied with every recorded change applied, ids unchanged |
+| Everything else (Setup, Outline, chapters, events, shifts, locks, fill material, notes) | Blank |
 
-The original project remains intact. The copy represents the state after the story’s accepted changes have been folded into the cards and can be downloaded or used as a new starting point.
+No model is called and the original project is not changed.
 
 ## A compact example
 

@@ -16,10 +16,6 @@ flowchart LR
 
 ## Terms
 
-### After-story
-
-The browser-created copy of the story’s final state after the chapters have been developed. It contains the final Style, Characters, World, and Entanglements cards. The current browser creates it locally rather than calling the registered backend `finish` operation.
-
 ### Aim
 
 What the protagonist is trying to achieve in a chapter. It is one of the planner’s beat fields and should interact with the chapter’s spotlight and pressure.
@@ -93,7 +89,7 @@ The model call that proposes card values from a user note and/or example chapter
 
 ### Finish
 
-A registered backend model-call capability for finishing-related work. It is not the operation currently used by the browser’s end-story panel, which creates the after-story copy locally.
+A registered backend model-call capability for finishing-related work. The browser does not call it yet.
 
 ### Generate
 
@@ -123,6 +119,10 @@ The language model engine that receives prepared prompt material and returns pro
 
 A public operation that asks the model-facing backend flow to produce a judgment, proposal, plan, prose, or finishing result.
 
+### Next project
+
+A new project exported from a finished one. It holds Style, World, and the Characters and Entanglements as the story left them; everything else is blank.
+
 ### Outline
 
 The growing project card containing one beat per chapter. It remains active after the foundation cards are locked.
@@ -145,7 +145,7 @@ The model-facing layer that selects call flows, builds prompts, defines internal
 
 ### Project
 
-The complete saved story state. A project contains metadata, cards, outline beats, chapters, event summaries, shifts, locks, fill material, and optional after-story data.
+The complete saved story state. A project contains metadata, cards, outline beats, chapters, event summaries, shifts, locks, and fill material.
 
 ### Renderer
 
@@ -209,9 +209,9 @@ The card describing what exists and what is true: overview, places, objects, pow
 
 A chapter is the prose. Events are the compact structured account of what happened in that prose.
 
-### Finish versus after-story
+### Finish versus next project
 
-The `finish` call is a registered backend capability. The after-story is the browser-created final card copy currently used by the active end-story workflow.
+The `finish` call is a registered backend capability. The next project is the file the browser exports once every chapter is written, built without a model call.
 
 ### Public call versus internal step
 
@@ -269,7 +269,6 @@ The table below is the current starting vocabulary for UI and documentation loca
 
 | English | Chinese | Meaning |
 |---|---|---|
-| After-story | 故事后篇 | Browser-created copy of the final story state |
 | Aim | 目标 | What the protagonist is trying to achieve in a chapter |
 | Backend | 后端 | Python service that executes requests |
 | Beat | 节拍 | Structured plan for one chapter |

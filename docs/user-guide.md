@@ -17,8 +17,7 @@ flowchart LR
     I --> J[Review text and changes]
     J -->|accept and continue| F
     J -->|regenerate or revise| F
-    J --> K[Create after-story copy]
-    K --> L[Save or export]
+    J --> L[Save or export]
 ```
 
 ## 1. Create or open a project
@@ -154,23 +153,21 @@ flowchart TD
     F --> D
 ```
 
-## 9. Finish the story
+## 9. Save
 
-When you finish developing chapters, the end-story interface creates the after-story copy from the browser’s current project state. This is a local browser-side operation in the current workflow.
+**Save** in the top bar downloads the project file. It holds everything needed to continue, including partway through a story.
 
-The backend has a registered `finish` model-call capability, but the current end-story panel does not use that call for its after-story operation.
+## 10. Export
 
-## 10. Save and export
+**Export** in the top bar gives:
 
-Save the project when you want to preserve the complete editable state. Export options can produce the story and project materials in the formats supported by the browser application.
+| Choice | File | Available |
+|---|---|---|
+| Story | Every written chapter as markdown | Once a chapter is written |
+| Cards | A zip of Style, each character, World and Entanglements, as they were before the story. Unzip it to use **Import card…** | Always |
+| Next project | A new project file with the cards as the story left them and everything else blank | Once every chapter is written |
 
-The browser is the source of the saved project state:
-
-```text
-Cards + outline + chapters + events + accepted shifts
-                         ↓
-                  saved or exported project
-```
+Open the next project to start another story from where this one ended. Today only relationship ties change during a story, so Characters and World carry over as they were.
 
 ## A small example
 

@@ -286,7 +286,7 @@ The registered `finish` request uses the base character cards and event summarie
 
 The protagonist must be one of the characters sent, and at least one character and event entry are required.
 
-The current browser end-story panel creates its after-story copy locally and does not call `finish`. The endpoint remains available as a registered backend capability for clients or flows that use it.
+The browser does not call `finish`: **Export → Next project** applies the recorded shifts locally. The endpoint remains available as a registered backend capability for clients or flows that use it.
 
 ## Job lifecycle
 
