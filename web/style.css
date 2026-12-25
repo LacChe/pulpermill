@@ -393,6 +393,26 @@ main.locked input:disabled, main.locked select:disabled, main.locked textarea:di
   .notice { max-width: var(--content-width); }
 }
 
+/* A phone. The header closes to the name and one button, and the column switch and the tabs share one line, the tabs as a
+   picklist. While the model works, its progress and Stop stay in sight with the header closed. */
+.header-toggle, .tab-pick { display: none; }
+@media (max-width: 600px) {
+  .header-toggle { display: inline-block; margin-left: auto; }
+  .header-toggle::after { content: " ▾"; }
+  .header-toggle[aria-expanded="true"]::after { content: " ▴"; }
+  .app-header:not(.open) :is(.project-name, .save-state, .bar-actions) { display: none; }
+  .app-header:not(.open) .backend-bar > :not(.run-progress, #stop, #collect) { display: none; }
+  .app-header:not(.open) .backend-bar:not(:has(> .run-progress:not([hidden]), > #stop:not([hidden]), > #collect:not([hidden]))) { display: none; }
+  .workspace { padding: 0 var(--sp-3); }
+  .column-switcher { padding: 0 var(--sp-3); gap: 0; align-items: stretch; }
+  .column-switch { flex: none; }
+  .column-switch[data-column="cards"] { border-radius: var(--radius-s) 0 0 var(--radius-s); }
+  .column-switch[data-column="planning"] { border-radius: 0 var(--radius-s) var(--radius-s) 0; border-left: 0; }
+  .tab-pick { display: block; flex: 1; min-width: 0; margin-left: var(--sp-3); }
+  .tab-pick[hidden] { display: none; }
+  #cards, #chapters { display: none; }
+}
+
 .import-panel { max-width: var(--content-width); margin: var(--sp-3) auto 0; padding: var(--sp-4) var(--sp-4); background: var(--panel); border: var(--bw) solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-l); display: grid; gap: var(--sp-3); }
 .import-panel[hidden] { display: none; }
 .import-panel h3 { margin: 0; font-size: var(--fs-heading); }

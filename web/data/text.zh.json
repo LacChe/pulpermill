@@ -23,7 +23,9 @@
     "cardsColumn": "设计",
     "planningColumn": "写作",
     "chaptersLabel": "章节",
-    "language": "语言"
+    "language": "语言",
+    "menu": "菜单",
+    "tabPick": "栏目"
   },
   "theme": {
     "label": "主题",
