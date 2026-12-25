@@ -318,6 +318,27 @@ Use the model-backed launcher after configuring:
 
 Always wait for the self-test and ready banner before connecting the browser.
 
+## Running on your own computer
+
+Needs Python 3.13 or newer. From the repository folder:
+
+```bash
+pip install -r pulpermill/backend/requirements.txt
+python run_local.py --fake      # canned replies: no model, no GPU
+```
+
+In a second terminal, serve the page:
+
+```bash
+python -m http.server 8080 --bind 127.0.0.1 -d web
+```
+
+Open `http://127.0.0.1:8080` and enter `http://127.0.0.1:8000` in **Model connection**. The server answers only this computer. Projects saved on another copy of the page (such as the GitHub Pages one) are kept by the browser for that address: export and import them to move them.
+
+For the real model, install a `llama-cpp-python` build that matches your GPU, put `mlabonne_gemma-3-27b-it-abliterated-Q6_K.gguf` in `model/`, and run `python run_local.py`. Nothing is downloaded. The model is split across two GPUs by default (`tensor_split` in `pulpermill/backend/config.py`). This has not yet been tried on local hardware.
+
+Logs go to `output/`. The `--debug`, `--trace` and `--flow` logs hold story text. Other options: `--port` and `--token` (or `PULPERMILL_TOKEN`).
+
 ## Running on Kaggle
 
 The model-backed server runs from `notebooks/pulpermill_backend.ipynb`. Open it in the Kaggle editor, set up the session as below, and use **Run All**. The last cell keeps running; the address is printed in a box when the server is ready.
