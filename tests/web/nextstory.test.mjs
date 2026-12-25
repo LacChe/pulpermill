@@ -50,3 +50,10 @@ test("the finished project is not changed, and the two share nothing", () => {
   next.world.places.length = 0;
   assert.equal(JSON.stringify(p), before);
 });
+
+test("a save that still holds an after-story copy opens without it", () => {
+  const old = { ...story(), after_story: { style: {}, characters: [], world: {}, entanglements: {} }, end_note: { id: "e1", problems: 0 } };
+  const read = readProject(JSON.stringify(old), schema);
+  assert.equal(read.ok, true);
+  assert.deepEqual(["after_story" in read.project, "end_note" in read.project], [false, false]);
+});

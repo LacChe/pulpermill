@@ -334,6 +334,8 @@ export function readProject(text, schema) {
     const fine = card.many_per_project ? Array.isArray(held) && held.every(isObject) : isObject(held);
     if (!fine) return { ok: false, reason: "damaged", card: id };
   }
+  delete data.after_story;     // a save from before the next project replaced the after-story copy still opens; the copy is dropped
+  delete data.end_note;
   data.output_language = normalizeLanguage(data.output_language);     // an older file has none; a stray code becomes the default
   return { ok: true, project: data };
 }
