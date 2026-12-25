@@ -77,7 +77,7 @@ Pulpermill exposes six model-call types:
 | `style_fit` | Check whether the protagonist and style fit together |
 | `plan` | Propose the next chapter beat |
 | `generate` | Write a chapter and extract its structured consequences |
-| `finish` | Provide the registered finishing operation |
+| `finish` | Update the characters after the last chapter |
 
 The browser may combine several internal prompt steps into one public operation. For example, `generate` writes the chapter, summarizes what happened, and proposes relationship changes before returning one result for review.
 

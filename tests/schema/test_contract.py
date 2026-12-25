@@ -18,7 +18,7 @@ from pulpermill.schema.shifts import validate_patch, SHIFT_CARDS
 from pulpermill.schema.outline import Beat
 from pulpermill.schema.entanglements import Entanglements
 
-STORY_CALLS = ("route", "plan", "generate")
+STORY_CALLS = ("route", "plan", "generate", "finish")
 PRESSURE_CALLS = ("plan", "generate")         # the story calls that carry a spotlight pressure: a route picks its own
 REMOVED_NAMES = ["goal", "story_goal", "goal_plan", "earlier_goals", "legal_shifts", "open_plants", "available_reveals", "use_counts", "standing",
                  "offstage", "latest_shifts", "Shift", "GoalChange", "Change", "NewKnowledge", "shown", "thinking", "STAGES", "end_story"]
@@ -133,7 +133,7 @@ def test_every_call_has_a_valid_and_an_invalid_request_and_reply_example():
 
 
 def test_the_replies_cover_exactly_the_calls_the_contract_has():
-    assert set(contract.REPLIES) == {"status", "job", "cancel", "fill", "judge", "style_fit", "finish"} | set(STORY_CALLS)
+    assert set(contract.REPLIES) == {"status", "job", "cancel", "fill", "judge", "style_fit"} | set(STORY_CALLS)
     assert {c["call"] for c in VECTORS["replies"]} == set(contract.REPLIES)
 
 
@@ -167,6 +167,8 @@ HAND_WRITTEN = {
     "a route request with no options is for a world with no rule or object",
     "a plan request carries where the story is going: this chapter and the next few, in words",
     "a generate request carries what the next chapter is built on",
+    "a finish request carries the summaries and the base characters",
+    "a finish request for a story of one chapter",
 }
 
 
@@ -398,20 +400,19 @@ def test_a_chapters_shifts_are_for_the_entanglements_only():
             parse_reply("generate", {**base, "shifts": [{"card": card, "target": target, "patch": {"x": "y"}}]})
 
 
-# ---- finish: the end of the story (one patch per character, from the summaries only) ----------------------------------------------------
+# ---- finish: the end of the story (the characters as the story left them, from the summaries only) ----------------------------------------------------
 def test_the_finish_request_carries_the_summaries_and_the_base_characters_and_no_chapter_text():
     assert set(FinishRequest.model_fields) == {"call", "schema_version", "language", "job_id", "project", "tag", "setup", "protagonist", "characters", "events"}
-    assert set(FinishReply.model_fields) == {"ok", "shifts"}
+    assert set(FinishReply.model_fields) == {"ok", "characters", "failed"}
 
 
-def test_a_finish_reply_is_for_characters_only_and_has_one_entry_per_character():
-    entry = {"card": "characters", "target": "c1", "patch": {"fear": "x"}}
-    assert parse_reply("finish", {"ok": True, "shifts": [entry]}).shifts[0].target == "c1"
-    for bad in ([{"card": "entanglements", "patch": {"ties": [{"op": "replace", "id": "t1", "values": {"edge": "x"}}]}}],
-                [{"card": "world", "patch": {"history": "x"}}],
-                [entry, {**entry, "patch": {"flaw": "y"}}]):
+def test_a_finish_reply_answers_each_character_once_and_only_with_changes():
+    entry = {"id": "c1", "changes": {"fear": "x"}}
+    assert parse_reply("finish", {"ok": True, "characters": [entry], "failed": ["c2"]}).characters[0].id == "c1"
+    for bad in ({"characters": [entry, entry], "failed": []}, {"characters": [entry], "failed": ["c1"]},
+                {"characters": [{"id": "c1", "changes": {}}], "failed": []}):
         with pytest.raises(ValidationError):
-            parse_reply("finish", {"ok": True, "shifts": bad})
+            parse_reply("finish", {"ok": True, **bad})
 
 
 def test_a_finish_request_needs_a_protagonist_among_its_characters_and_something_to_read():

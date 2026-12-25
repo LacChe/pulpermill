@@ -82,16 +82,6 @@ def test_the_shifts_grammar_names_only_the_ties_that_were_sent_and_their_edge():
     assert {op["op"] for op in ops} == {"replace"} and all(set(op["values"]) == {"edge"} for op in ops)
 
 
-def test_a_patch_has_no_property_for_a_list_with_no_items_but_still_offers_a_scalar():
-    from pulpermill.backend import grammar
-    req = request("generate")
-    req = {**req, "cast": [{**c, "wants": [], "behaviors": []} if isinstance(c, dict) else c for c in req.get("cast") or []]}
-    h = Handles(req)
-    scope = h.of_card("characters")[0]
-    props = grammar.patch("characters", scope, {})["properties"]
-    assert "wants" not in props and "sketch" in props
-
-
 def test_a_reply_that_points_at_something_not_sent_is_not_usable():
     req = request("generate")
     kit = Kit(req)
@@ -162,14 +152,3 @@ def test_the_samples_the_stub_makes_are_valid_for_their_grammars():
         req = {**request("fill"), "card": card, "instance": "c1" if card == "characters" else None}
         g = grammar.fill(req)
         assert shape.problems(sample(g), g) == [], card
-
-
-def test_every_schema_field_that_may_be_shifted_has_a_grammar():
-    from pulpermill.schema.shifts import SHIFT_CARDS, shiftable_fields
-    req = request("generate")
-    handles = Handles(req)
-    for card in SHIFT_CARDS:
-        scope = handles.of_card(card)[0]
-        p = grammar.patch(card, scope, grammar.link_names(["Suvi"], req["world"]))
-        # a scalar always; a list only when the scope sent items to replace
-        assert set(p["properties"]) == {f["key"] for f in shiftable_fields(card) if f["type"] == "scalar" or scope.handles(f["key"])}

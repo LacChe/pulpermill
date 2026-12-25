@@ -91,7 +91,7 @@ export function inputsKey(schema, project, beat) {
 // ---- Turning the reply into records ----------------------------------------------------------
 
 // Every id the project holds anywhere, so a new id is never one already in use.
-function usedIds(value, out = new Set()) {
+export function usedIds(value, out = new Set()) {
   if (Array.isArray(value)) for (const v of value) usedIds(v, out);
   else if (value && typeof value === "object") {
     if (typeof value.id === "string") out.add(value.id);

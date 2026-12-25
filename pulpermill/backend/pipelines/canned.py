@@ -52,4 +52,4 @@ def generate(request, ctx):
 
 def finish(request, ctx):
     _think(ctx, ["finish"])
-    return {"ok": True, "shifts": []}      # nobody changed notably: a valid end of story
+    return {"ok": True, "characters": [], "failed": []}      # nobody changed: a valid end of story

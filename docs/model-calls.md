@@ -18,7 +18,7 @@ flowchart LR
     S --> SR[Style-fit result]
     P --> PR[Chapter beat]
     G --> GR[Chapter and consequences]
-    E --> ER[Finishing result]
+    E --> ER[Updated characters]
 ```
 
 | Call | Purpose | Main result |
@@ -29,7 +29,7 @@ flowchart LR
 | `route` | Decide, once, which tie and which rule or object each remaining chapter is built on, and its role | One pick per chapter |
 | `plan` | Propose the next chapter beat | Structured beat |
 | `generate` | Write a chapter and extract its consequences | Chapter text, event summary, and shifts |
-| `finish` | Provide the registered finishing operation | Finishing-related structured result |
+| `finish` | Update the characters after the last chapter | Changed fields per character |
 
 The browser validates and applies results. The model does not directly edit the project.
 
@@ -204,22 +204,20 @@ The browser validates the result and decides whether to commit the chapter, even
 
 ### What it does
 
-`finish` is a registered backend and prompter capability for finishing-related model work.
+`finish` brings the characters up to date after the last chapter. **Export → Next project** calls it.
 
-### Current browser behavior
+It runs one step per character. Each step reads the protagonist, the opening, every chapter's event record and that one character's card, never a chapter's text. It returns only the fields the story changed: a single-value field as its new value, a list (wants, values, behaviors) as the whole new list. Name, age, sex and appearance never change, and the World is not touched.
 
-The browser does not call `finish` yet. **Export → Next project** applies the recorded shifts locally.
+A step has two attempts. If neither is usable, that character is listed as failed, their card stays as it was, and the page says so.
 
 ```mermaid
 flowchart LR
-    A[Completed browser project] --> B[Export next project]
-    B --> C[New project file]
-
-    D[Other client or future flow] -. may request .-> E[finish]
-    E --> F[Model-generated finishing result]
+    A[Export next project] --> B[finish: one step per character]
+    B --> C[Browser applies the changes to a copy]
+    C --> D[New project file]
 ```
 
-This distinction matters: a call can exist in the backend contract without being part of the active browser path.
+A stopped or failed call downloads nothing, and the open project is never changed.
 
 ## Public calls versus internal steps
 

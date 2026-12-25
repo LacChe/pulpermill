@@ -399,7 +399,8 @@
     "next": "Next project (.json)",
     "needsChapter": "Write a chapter first.",
     "needsAll": "Write every chapter first.",
-    "nextDone": "Downloaded {file}. Open it to start the next story."
+    "nextDone": "Downloaded {file}. Open it to start the next story.",
+    "nextPartly": "Downloaded {file}. These characters could not be updated and are unchanged: {names}."
   },
   "welcome": {
     "title": "Welcome to Pulpermill",
@@ -499,7 +500,7 @@
       "shifts": "Recording: what changed",
       "fill": "Filling: the {card} card",
       "judge": "Checking: the card's rules",
-      "finish": "Wrapping up: how people changed",
+      "finish": "Updating characters: {n} of {of}",
       "route": "Routing: the story's shape"
     }
   },
@@ -516,7 +517,8 @@
     "events_changed": "Mock change.",
     "edge": "Mock edge after chapter {n}",
     "style_fit": "This is a mock answer: the protagonist's personality is flagged, so the chosen voice may not suit them.",
-    "route_note": "Mock route note for chapter {n}."
+    "route_note": "Mock route note for chapter {n}.",
+    "fear": "Mock fear after the story."
   },
   "resume": {
     "collect": "Collect",

@@ -32,6 +32,7 @@ export function jobOf(request) {
     card: call === "fill" ? request.card ?? null : null,
     rules: call === "judge" ? (Array.isArray(request.rules) ? request.rules.length : 1) : null,
     chapter: Number.isInteger(request?.chapter) ? request.chapter : null,
+    ...(call === "finish" ? { people: request.characters?.length ?? 1 } : {}),
     choose: Boolean(request?.choose),
   };
 }
@@ -51,7 +52,8 @@ export function expectedKeys(job) {
     ];
   }
   if (job.call === "generate") return ["write", "events", "shifts"];
-  return [job.call];                         // style_fit, fill, judge (all its rules are one segment), finish
+  if (job.call === "finish") return Array(job.people ?? 1).fill("finish");     // one step per character
+  return [job.call];                         // style_fit, fill, judge (all its rules are one segment)
 }
 
 // What learning has seen on one backend: how long each step took, and how the steps ran against their seeds. `save` is told after every
@@ -98,7 +100,7 @@ export function createTracker({ memory = createMemory() } = {}) {
   let stepStart = 0;
   let high = 0;
   let passedBrainstorm = false;
-  const staged = () => job.call === "plan" || job.call === "generate";
+  const staged = () => ["plan", "generate", "finish"].includes(job.call);
 
   const keyOf = (name) => {
     if (name === "label") return passedBrainstorm ? "labelIdeas" : "labelEarlier";
@@ -123,6 +125,12 @@ export function createTracker({ memory = createMemory() } = {}) {
     },
     stage(stage, now = stepStart) {
       if (!job || !stage || !staged()) return;
+      if (job.call === "finish") {                      // every step has the same name, so its number says which it is
+        const index = Math.min(stage.index, steps.length) - 1;
+        if (index > at) { leave(now); at = index; stepStart = now; }
+        steps[at].confirmed = true;
+        return;
+      }
       const key = keyOf(stage.name);
       if (steps[at].key === key) { steps[at].confirmed = true; return; }
       leave(now);
@@ -152,7 +160,8 @@ export function createTracker({ memory = createMemory() } = {}) {
       let sum = 0;
       const marks = weights.slice(0, -1).map((w) => (sum += w) / total);
       const step = steps[at];
-      return { label: { key: step.key, card: job.card }, fraction: high, slow: elapsed > SLOW_AFTER * usual, marks };
+      const label = job.call === "finish" ? { key: step.key, card: job.card, n: at + 1, of: steps.length } : { key: step.key, card: job.card };
+      return { label, fraction: high, slow: elapsed > SLOW_AFTER * usual, marks };
     },
   };
 }
@@ -167,5 +176,5 @@ const STEP_TEXT = {
 
 // "Planning: brainstorming three ideas". A step the page has no words for gets the generic line.
 export function stepText(label, cardName) {
-  return Object.hasOwn(STEP_TEXT, label.key) ? msg(STEP_TEXT[label.key], { card: cardName ?? "" }) : msg("progress.generic");
+  return Object.hasOwn(STEP_TEXT, label.key) ? msg(STEP_TEXT[label.key], { card: cardName ?? "", n: label.n ?? 1, of: label.of ?? 1 }) : msg("progress.generic");
 }

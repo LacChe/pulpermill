@@ -310,10 +310,11 @@ Once every chapter is written, **Export → Next project** downloads a new proje
 | Part | In the next project |
 |---|---|
 | Title, language, Style, World | Copied |
-| Characters, Entanglements | Copied with every recorded change applied, ids unchanged |
+| Characters | Updated by the model (`finish`) to who they are after the story; name, age, sex and appearance unchanged |
+| Entanglements | Copied with every recorded change applied, ids unchanged |
 | Everything else (Setup, Outline, chapters, events, shifts, locks, fill material, notes) | Blank |
 
-No model is called and the original project is not changed.
+The original project is not changed.
 
 ## A compact example
 

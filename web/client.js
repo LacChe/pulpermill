@@ -13,13 +13,14 @@
 import {
   readPlanReply, readRouteReply, readGenerateReply, readStage,
   failure, STORY_CALLS, readStatus, fillRequest, readFillReply, planFill, judgeRequest, readJudgeReply, styleFitRequest,
-  readStyleFitReply,
+  readStyleFitReply, readFinishReply,
 } from "./logic.js";
 import { jobOf } from "./progress.js";
 import { generateGate, generateRequest, applyGenerated, inputsKey, regenerateGate, regenerateKey, applyRegenerated } from "./generate.js";
 import { msg } from "./text.js";
 import { planGate, planRequest, landBeat, beatBlockers } from "./plan.js";
 import { routeGate, routeRequest, landRoute } from "./route.js";
+import { finishRequest } from "./nextstory.js";
 
 // ---- The backend setting ----------------------------------------------------
 // "mock" (the default, so the page works with nothing running) or the address of a backend.
@@ -74,7 +75,7 @@ export function blockedByPage(setting, pageProtocol) {
 // tests/schema/test_contract.py reads this table and wants a number after each call's name.
 export const DEFAULT_TIMEOUTS = {
   status: 5000, fill: 1200000, judge: 1200000, style_fit: 1200000,
-  route: 1200000, plan: 1200000, generate: 1200000,
+  route: 1200000, plan: 1200000, generate: 1200000, finish: 3600000,
 };
 
 // The fallback when the body is not an answer. It agrees with HTTP_STATUS in pulpermill/contract.py.
@@ -478,6 +479,15 @@ export function routeStory(client, schema, project) {
       return landed.ok ? { ok: true, beats: landed.beats, kept: landed.kept, chapter: gate.chapter } : landed;
     }),
   };
+}
+
+// Bring the characters up to date after the last chapter: one call, one step per person. Nothing is changed: it resolves to
+// {ok: true, characters, failed} (see readFinishReply), or the call's failure.
+export function updateCharacters(client, schema, project) {
+  const request = finishRequest(schema, project);
+  if (!request) return refused("not_done");
+  const call = client.start(request);
+  return { stop: call.stop, done: call.done.then((reply) => readFinishReply(schema, reply)) };
 }
 
 // Write the next chapter: one call that writes it and reads it. Nothing is changed: it resolves to

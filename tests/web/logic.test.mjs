@@ -1262,6 +1262,13 @@ const vectorsApi = await import("../../web/logic.js");
 const planApi = await import("../../web/plan.js");
 const generateApi = await import("../../web/generate.js");
 const routeApi = await import("../../web/route.js");
+const nextApi = await import("../../web/nextstory.js");
+
+const finishedStory = () => {
+  const p = story();
+  p.setup.chapter_count = 1;
+  return p;
+};
 
 test("the golden requests are exactly what the page builds", () => {
   const project = {
@@ -1295,6 +1302,7 @@ test("the golden requests are exactly what the page builds", () => {
     generate: generateApi.generateRequest(schema, twoStories, twoStories.outline.beats[1]),
     generate_chapter_1: generateApi.generateRequest(schema, opening(), opening().outline.beats[0]),
     generate_two_ties: generateApi.generateRequest(schema, twoTies, twoTies.outline.beats[1]),
+    finish: nextApi.finishRequest(schema, finishedStory()),
   };
   const golden = contractVectors.requests.filter((v) => v.golden);
   assert.deepEqual(golden.map((v) => v.golden).sort(), Object.keys(built).sort(), "every request the page makes has a golden case");
@@ -1313,12 +1321,12 @@ test("every valid reply is read and every invalid one refused", () => {
       case "route": return vectorsApi.readRouteReply(v.data);
       case "plan": return vectorsApi.readPlanReply(v.data);
       case "generate": return vectorsApi.readGenerateReply(v.data);
+      case "finish": return vectorsApi.readFinishReply(schema, v.data);
       default: throw new Error(`no reader for ${v.call}`);
     }
   };
-  // The finish call (the end of the story) is the backend's so far: the page reads its reply from step 4 of plan 5.
-  const replies = contractVectors.replies.filter((v) => v.call !== "finish");
-  assert.deepEqual([...new Set(replies.map((v) => v.call))].sort(), ["cancel", "fill", "generate", "job", "judge", "plan", "route", "status", "style_fit"]);
+  const replies = contractVectors.replies;
+  assert.deepEqual([...new Set(replies.map((v) => v.call))].sort(), ["cancel", "fill", "finish", "generate", "job", "judge", "plan", "route", "status", "style_fit"]);
   for (const v of replies) {
     const result = read(v);
     // A failure the backend may send is read as a failure with its kind; any other reply is read when it is valid.
@@ -1335,7 +1343,7 @@ test("a busy status may name its stage as {name, index, of}; an idle one never h
   assert.deepEqual(vectorsApi.readStatus({ ok: true, state: "busy", stage: { name: "dreaming", index: 1 } }), { ok: true, state: "busy", stage: { name: "dreaming", index: 1, of: null } });
   assert.deepEqual(vectorsApi.readStatus({ ok: true, state: "idle", stage }), { ok: true, state: "idle" });
   assert.equal(vectorsApi.readStatus({ ok: true, state: "busy", stage: "write" }).error.kind, "bad_output");
-  assert.deepEqual(vectorsApi.STORY_CALLS, ["route", "plan", "generate"]);
+  assert.deepEqual(vectorsApi.STORY_CALLS, ["route", "plan", "generate", "finish"]);
 });
 
 test("a chapter reply is tidied: text kept, events trimmed, the shifts read as they are", () => {

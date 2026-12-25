@@ -89,7 +89,7 @@ The model call that proposes card values from a user note and/or example chapter
 
 ### Finish
 
-A registered backend model-call capability for finishing-related work. The browser does not call it yet.
+The model call that says who each character is once the story is over. **Export → Next project** uses it.
 
 ### Generate
 
@@ -117,11 +117,11 @@ The language model engine that receives prepared prompt material and returns pro
 
 ### Model call
 
-A public operation that asks the model-facing backend flow to produce a judgment, proposal, plan, prose, or finishing result.
+A public operation that asks the model-facing backend flow to produce a judgment, proposal, plan, prose, or character update.
 
 ### Next project
 
-A new project exported from a finished one. It holds Style, World, and the Characters and Entanglements as the story left them; everything else is blank.
+A new project exported from a finished one. It holds Style, World, and the Characters and Entanglements as the story left them (the model updates the Characters); everything else is blank.
 
 ### Outline
 
@@ -211,7 +211,7 @@ A chapter is the prose. Events are the compact structured account of what happen
 
 ### Finish versus next project
 
-The `finish` call is a registered backend capability. The next project is the file the browser exports once every chapter is written, built without a model call.
+The `finish` call asks the model how the characters changed. The next project is the file the browser builds from that answer and the recorded shifts.
 
 ### Public call versus internal step
 
