@@ -2,13 +2,13 @@
 //   python -m pulpermill.backend --fake --port 8000 &        (canned replies: shifts are empty, so the shift checks only prove the plumbing)
 //   node tools/smoke_page.mjs http://127.0.0.1:8000 [token]
 // tests/e2e/test_e2e.py runs it against the real runner with the stub prompter and a scripted fake engine, where shifts are real.
-// The story: start (five cards locked), plan and write chapters 1 to 3, write chapter 2 again, plan and write chapter 4, finish.
+// The story: start (five cards locked), plan and write chapters 1 to 3, write chapter 2 again, plan and write chapter 4, build the next project.
 import { fileURLToPath } from "node:url";
 import { readyProject, schema } from "../tests/web/helpers.mjs";
 import "../tests/web/text-setup.mjs";
 import { createClient, parseBackendSetting, planChapter, generateChapter, regenerateChapter, checkStyleFit } from "../web/client.js";
 import { ensureBeat, placeBeat, planRequest, newBeat, castProblem, requiredCast, chapterInfo } from "../web/plan.js";
-import { makeAfterStory } from "../web/endstory.js";
+import { nextProject } from "../web/nextstory.js";
 import { STATIC_CARDS, lockStaticCards, cardLocked, storyStarted, startGate } from "../web/gate.js";
 import { commitChapter, commitRegenerated } from "../web/generate.js";
 import { effectiveProject, applyPatch } from "../web/effective.js";
@@ -152,14 +152,14 @@ export async function runStory(address, token = "", { log = console.log } = {}) 
   if (!r4) return results;
   say("every chapter is written", chapterInfo(project).done === true);
 
-  // ---- Finish the story ----
-  const end = makeAfterStory(project);
-  say("end of story (no call)", end.ok === true, end.reason ?? "");
-  if (end.ok) {
+  // ---- The next project ----
+  const next = nextProject(schema, project);
+  say("the next project is built (no call)", next !== null);
+  if (next) {
     const byHand = foldByHand(project, Infinity);
-    say("the end copy of Characters, World and Entanglements is the fold of all shifts", same([end.after.characters, end.after.world, end.after.entanglements], [byHand.characters, byHand.world, byHand.entanglements]));
+    say("the next project's Characters, World and Entanglements are the fold of all shifts", same([next.characters, next.world, next.entanglements], [byHand.characters, byHand.world, byHand.entanglements]));
     say("the original Characters, World and Entanglements are untouched", same(cardsOf(project), base));
-    say("the end copy keeps Style as it was", same(end.after.style, project.style));
+    say("the next project keeps Style as it was", same(next.style, project.style));
   }
 
   // ---- Export and import ----
