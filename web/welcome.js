@@ -11,7 +11,7 @@ import { chapterInfo } from "./plan.js";
 
 export const PHASE_IDS = ["design", "write"];
 
-// {phases, cards, stop, canStart, started, written, count, allWritten, finished}
+// {phases, cards, stop, canStart, started, written, count, allWritten}
 //   phases      [{id, state}] in the order above
 //   cards       [{id, ready, stopId}] for the five cards the story starts from: ready means nothing on it stops the story yet;
 //               stopId is the character that stops it, for the Characters card
@@ -19,7 +19,6 @@ export const PHASE_IDS = ["design", "write"];
 //   canStart    every card is sound and the story has not started
 //   written, count   chapters written, and the chapter count the Setup card holds (0 before it is set)
 //   allWritten  every chapter is written
-//   finished    the story was finished (the after-story copy exists)
 export function welcomePhases(schema, project) {
   const gate = startGate(schema, project);
   const started = storyStarted(project);
@@ -37,6 +36,6 @@ export function welcomePhases(schema, project) {
     phases, cards,
     stop: first ? { card: first.card, id: first.id, name: first.name } : null,
     canStart: gate.ok && !started,
-    started, written: info.written, count: info.count, allWritten: info.done, finished: Boolean(project.after_story),
+    started, written: info.written, count: info.count, allWritten: info.done,
   };
 }

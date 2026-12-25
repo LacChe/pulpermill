@@ -372,7 +372,6 @@ test("one failed status check among good ones does not end the call", async () =
 import { readyProject } from "./helpers.mjs";
 import { lockStaticCards } from "../../web/gate.js";
 import { planChapter, generateChapter, regenerateChapter } from "../../web/client.js";
-import { makeAfterStory } from "../../web/endstory.js";
 import { ensureBeat } from "../../web/plan.js";
 
 async function startedProject() {
@@ -514,20 +513,6 @@ test("writing chapter 1 again goes back to the state going into it", async () =>
   assert.equal(result.outcome.chapter.id, p.chapters[0].id);
   assert.match(result.outcome.before, /Mock chapter 1/);
   assert.equal((await regenerateChapter(client, schema, p, 9).done).reason, "no_chapter");
-});
-
-test("the end of the story needs no model call", async () => {
-  const p = await startedProject();
-  assert.equal(makeAfterStory(p).reason, "not_done");
-  const { writeNext } = await import("./helpers.mjs");
-  p.setup.chapter_count = 1;
-  const mock = countingMock();
-  await writeNext(mockClient(mock), p);
-  mock.seen.length = 0;
-  const done = makeAfterStory(p);
-  assert.equal(done.ok, true);
-  assert.equal(mock.seen.length, 0);
-  assert.ok(done.after.entanglements.ties.some((t) => t.edge === "Mock edge after chapter 1"), "the chapter's edge is folded in");
 });
 
 test("every request to a real backend skips the ngrok warning, and carries the token only when one is set", async () => {

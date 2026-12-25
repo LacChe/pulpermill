@@ -75,16 +75,6 @@ class Chapter(Item):
     text: str = spec("textarea", None, "note", filled_by="writer")
 
 
-class AfterStory(Item):
-    """The end-of-story copy: Style, Characters, World and the final Entanglements, updated to reflect what happened (the
-    shifts folded into the cards by the page). Nothing else. The originals stay untouched in the project, so a new story
-    can start fresh or from this copy. The user can download it."""
-    style: Style = spec(None, None, "card", card_of="style", filled_by="code")
-    characters: list[Characters] = spec(None, None, "card", repeat=True, uncapped=True, card_of="characters", filled_by="code")
-    world: World = spec(None, None, "card", card_of="world", filled_by="code")
-    entanglements: Entanglements = spec(None, None, "card", card_of="entanglements", filled_by="code")     # the final ties and holdings
-
-
 # ---- What the model said, kept so the user can read it again after reopening the file -------------------------
 # Display records: the page shows them and nobody edits them. They are never sent to a model, and the pipeline does not
 # read them. Each is replaced as a whole when the thing it is about is made again, and goes when that thing goes.
@@ -103,15 +93,6 @@ class ChapterNote(Item):
     changes: list[ChangeLine] = spec(None, None, "pairs", required=False, default=[], repeat=True, uncapped=True)
     warnings: list[TextItem] = spec(None, None, "pairs", required=False, default=[], repeat=True, uncapped=True)
     before: str | None = spec("textarea", None, "note", required=False, filled_by="code")
-
-
-class EndNote(Item):
-    """What the page noticed about the end-of-story copy: how many problems the copy has that its card would stop
-    generating on, and what it was made from."""
-    problems: int = spec("number", None, "note", required=False, default=0, filled_by="code")
-    # A short fingerprint of the written chapters the copy was made from. The page compares it with the chapters as they are
-    # now, and says the copy may be out of date when they differ. Display only; a note without it is never called out of date.
-    made_from: str | None = spec("text", None, "note", required=False, filled_by="code")
 
 
 class Project(Item):
@@ -140,11 +121,9 @@ class Project(Item):
 
     # The story
     chapters: list[Chapter] = spec(None, "story", "pairs", repeat=True, uncapped=True)
-    after_story: AfterStory | None = spec(None, "story", "card", required=False, card_of="after_story")
 
     # What the model said (display only; see ChapterNote)
     chapter_notes: list[ChapterNote] = spec(None, "notes", "pairs", required=False, default=[], repeat=True, uncapped=True)
-    end_note: EndNote | None = spec(None, "notes", "card", required=False, card_of="end_note")
 
     # Locks on what the user edits (the UI sets them; they say nothing about the story itself)
     locks: list[Lock] = spec(None, "locks", "pairs", required=False, default=[], repeat=True, uncapped=True)
@@ -167,13 +146,6 @@ PROJECT_RULES = [
                  "chapters", "card_notes", "fill_sources", "chapter_notes", "locks"],
          when="a link in any card, note or lock points at something that does not exist in this project (for example a protagonist who is not among the characters)",
          check="links_resolve"),
-    Rule(id="after_story_ready", severity="block", fields=["after_story", "chapters", "setup"],
-         when="an end-of-story copy exists before every chapter up to Setup's chapter count is written",
-         check="after_story_ready"),
-    Rule(id="after_story_ids_match", severity="block", fields=["after_story", "characters", "world", "entanglements"],
-         when="the updated characters, world and entanglements do not keep the ids of the originals, including the ids of every "
-              "character, place, object, group, rule and term, and of the ties and holdings (so links and comparisons stay meaningful)",
-         check="ids_match"),
     Rule(id="note_character_for_characters", severity="block", fields=["card_notes"],
          when="a note for the Characters card does not say which character it is about",
          check="required_if", params={"field": "character", "when": {"card": "characters"}}),

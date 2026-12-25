@@ -1,12 +1,11 @@
-// Getting the story out: the chapters as one markdown file, and each portable card as its own JSON file. No DOM, so Node can
-// test it. (The project file is the Save button's.)
+// Getting the story out: the chapters as one markdown file, and each portable card as its own JSON file (zipped by the Export
+// menu). No DOM, so Node can test it. (The project file is the Save button's.)
 //
 // A card file looks like this, and readCardFile reads it back:
 //   { "pulpermill_card": "characters", "schema_version": 1, "values": { ...the card's fields, ids included... } }
 // The cards that go out are Style, each Character, World and Entanglements; Setup and the Outline belong to one story only.
 // A card that links to other cards (Entanglements) holds their ids, so in another story a link to a person, group, thing or place
-// that is not there comes in blank, as if it had not been filled in, and the rest of the card comes in. When the story has
-// an after-story copy, the cards it changed go out too, named "after-story".
+// that is not there comes in blank, as if it had not been filled in, and the rest of the card comes in.
 //
 // Bringing a card file in (planImport, applyImport) is the other way round, and only into a card that is not locked. A
 // character comes in as a new character or in place of one the writer already has; Style and World replace the card.
@@ -18,7 +17,6 @@ import {
 import { cardLocked } from "./gate.js";
 import { msg } from "./text.js";
 import { sameValue as sameJson, untouched } from "./undo.js";
-import { chapterInfo } from "./plan.js";
 
 export const CARD_FILE_KEY = "pulpermill_card";
 
@@ -41,58 +39,27 @@ export function cardsZipName(project) {
   return `${slug(project.title, msg("files.untitled"))}${msg("files.cardsSuffix")}.zip`;
 }
 
+export function nextFileName(project) {
+  return `${slug(project.title, msg("files.untitled"))}${msg("files.nextSuffix")}.json`;
+}
+
 // One card as the text of a file.
 export function cardFileText(schema, cardId, values) {
   return `${JSON.stringify({ [CARD_FILE_KEY]: cardId, schema_version: schema.schema_version, values }, null, 2)}\n`;
 }
 
-// Content, not the order of keys, decides whether two cards are the same.
-const canon = (value) => JSON.stringify(value, (key, v) => (isObject(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => x.localeCompare(y))) : v));
-
-// Every card file the project can give: [{name, label, text}]: Style, each character, the world and the entanglements. Once the story has ended, a card that the story left as it was is given once, under its plain name. A card the story changed (in a
-// story the model wrote, that is the Entanglements card: a chapter changes the edge of a tie) is given twice, as it was before the story
-// and as it is after it, and the names and labels say which is which.
+// Every card that can go into another story: [{name, text}], for Style, each character, the world and the entanglements, as they
+// were before the story. The cards as the story left them are in the next project (nextstory.js).
 export function cardFiles(schema, project) {
   const settled = settledProject(schema, project);
-  const after = project.after_story
-    ? settledProject(schema, { ...project, style: project.after_story.style, characters: project.after_story.characters, world: project.after_story.world, entanglements: project.after_story.entanglements })
-    : null;
   const base = slug(project.title, msg("files.untitled"));
-  const files = [];
-  const add = (prefix, label, cardId, values, part) => files.push({
-    name: `${base}${prefix ? `-${prefix}` : ""}${part}.json`, label, text: cardFileText(schema, cardId, values),
-  });
-  const BEFORE = [msg("files.beforeStory"), msg("files.beforeStoryLabel")];
-  const AFTER = [msg("files.afterStory"), msg("files.afterStoryLabel")];
-  // One card: its plain file, or, when the story changed it, the before and the after.
-  const give = (cardId, label, was, now, part) => {
-    if (!now || canon(was) === canon(now)) { add("", label, cardId, was, part); return; }
-    add(BEFORE[0], `${BEFORE[1]}${label}`, cardId, was, part);
-    add(AFTER[0], `${AFTER[1]}${label}`, cardId, now, part);
-  };
-  const characterFile = (c, at) => {
-    const name = instanceName(c);
-    return [name || msg("files.characterLabel", { n: at + 1 }), msg("files.characterPart", { n: at + 1, name: slug(name, msg("files.unnamed")) })];
-  };
-  give("style", schema.cards.style.label, settled.style, after?.style, msg("files.stylePart"));
-  settled.characters.forEach((c, at) => {
-    const [label, part] = characterFile(c, at);
-    give("characters", label, c, after?.characters.find((x) => x.id === c.id), part);
-  });
-  (after?.characters ?? []).forEach((c, at) => {       // a person the story added exists only after it
-    if (settled.characters.some((x) => x.id === c.id)) return;
-    const [label, part] = characterFile(c, at);
-    add(AFTER[0], `${AFTER[1]}${label}`, "characters", c, part);
-  });
-  give("world", schema.cards.world.label, settled.world, after?.world, msg("files.worldPart"));
-  give("entanglements", schema.cards.entanglements.label, settled.entanglements, after?.entanglements, msg("files.entanglementsPart"));
-  return files;
-}
-
-// What the story export offers right now: {chapters, total}.
-export function storyCounts(project) {
-  const info = chapterInfo(project);
-  return { chapters: info.written, total: info.count };
+  const file = (cardId, values, part) => ({ name: `${base}${part}.json`, text: cardFileText(schema, cardId, values) });
+  return [
+    file("style", settled.style, msg("files.stylePart")),
+    ...settled.characters.map((c, at) => file("characters", c, msg("files.characterPart", { n: at + 1, name: slug(instanceName(c), msg("files.unnamed")) }))),
+    file("world", settled.world, msg("files.worldPart")),
+    file("entanglements", settled.entanglements, msg("files.entanglementsPart")),
+  ];
 }
 
 // ---- Reading a card file back ------------------------------------------------------------------

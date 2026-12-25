@@ -48,14 +48,12 @@ test("chapters written are counted, and Write is done once all are written", asy
   };
   await write();
   let facts = welcomePhases(schema, project);
-  assert.deepEqual([facts.written, facts.allWritten, facts.finished], [1, false, false]);
+  assert.deepEqual([facts.written, facts.allWritten], [1, false]);
   assert.deepEqual(states(project), { design: "done", write: "next" });
   await write();
   facts = welcomePhases(schema, project);
   assert.deepEqual([facts.written, facts.allWritten], [2, true]);
   assert.deepEqual(states(project), { design: "done", write: "done" });
-  project.after_story = { style: {}, characters: [], world: {}, entanglements: {} };
-  assert.equal(welcomePhases(schema, project).finished, true);
 });
 
 test("the guide changes nothing in the project", async () => {

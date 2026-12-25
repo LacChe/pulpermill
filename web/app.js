@@ -18,8 +18,7 @@ import { createCollector } from "./collect.js";
 import { createRunAll } from "./runall.js";
 import { createProgressBar } from "./progressbar.js";
 import { forgetFolds } from "./folds.js";
-import { createEndPanel } from "./endpanel.js";
-import { createExportPanel } from "./exportpanel.js";
+import { mountExportMenu, download } from "./exportmenu.js";
 import { createChapterPanel } from "./chapterpanel.js";
 import { createImportPanel } from "./importpanel.js";
 import { createWelcomeStrip } from "./welcomestrip.js";
@@ -74,8 +73,6 @@ let planPanel;
 let generatePanel;
 let collector;
 let runAll;
-let endPanel;
-let exportPanel;
 let chapterPanel;
 let importPanel;
 let welcome;
@@ -235,7 +232,6 @@ function replaceProject(next, savedAs = next) {
   chapterPanel?.reset();
   runAll?.reset();
   collector && checkBackend();          // the backend may be working for this project, or have its result waiting
-  endPanel?.reset();
   importPanel?.reset();
   view = { card: "style", characterId: null, chapter: null };
   titleInput.value = project.title;
@@ -270,11 +266,7 @@ function save() {
   pruneNotes(project);     // a note about a beat the writer deleted has nothing to point at
   const text = projectSnapshot(schema, project);
   const file = projectFileName(project);
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  link.download = file;
-  link.click();
-  URL.revokeObjectURL(link.href);
+  download(file, text, "application/json");
   savedSnapshot = text;
   refreshState();
   showNotice(fill(STRINGS.saved, { file }));
@@ -288,6 +280,7 @@ async function startNew() {
 }
 
 document.getElementById("save").addEventListener("click", save);
+mountExportMenu(document.getElementById("export-menu"), { schema: () => schema, getProject: () => project, notice: (text) => showNotice(text) });
 document.getElementById("new").addEventListener("click", startNew);
 document.getElementById("open").addEventListener("click", () => { if (schema) openInput.click(); });
 
@@ -636,7 +629,7 @@ function drawNav() {
 function show() {
   const card = schema.cards[view.card];
   const held = ensureCard(project, card);
-  panelsHost.querySelectorAll(".plan-panel, .generate-panel, .end-panel, .export-panel, .chapter-view").forEach((panel) => panel.remove());
+  panelsHost.querySelectorAll(".plan-panel, .generate-panel, .chapter-view").forEach((panel) => panel.remove());
   let values;
   if (card.many_per_project) {
     if (!findInstance(project, card, view.characterId)) view.characterId = held[0]?.id ?? null;
@@ -676,17 +669,9 @@ function show() {
   const chapter = chapterState();
   if (chapter && view.chapter <= chapter.written) {
     chapterPanel?.draw(panelsHost, view.chapter);
-    // Once every chapter is written no tab is left to plan, so the steps that come after the last chapter (ending the story,
-    // exporting) are drawn under the chapter itself. Writing a chapter again is the chapter's own button.
-    if (chapter.written >= chapter.count) {
-      endPanel?.draw(panelsHost);
-      exportPanel?.draw(panelsHost);
-    }
   } else {
     planPanel?.draw(panelsHost);
     generatePanel?.draw(panelsHost);
-    endPanel?.draw(panelsHost);
-    exportPanel?.draw(panelsHost);
   }
   planningColumn.prepend(storyNode);
   drawLock();     // what was just drawn is locked or not by the one answer, not by anything the panels decided
@@ -711,7 +696,7 @@ function redrawAll() {
   show();
   drawConnection();
   refreshState();
-  for (const part of [planPanel, generatePanel, chapterPanel, endPanel, importPanel]) part?.refresh();
+  for (const part of [planPanel, generatePanel, chapterPanel, importPanel]) part?.refresh();
 }
 
 async function changeLanguage(code) {
@@ -830,7 +815,6 @@ try {
     goTo: goToCard, goToWrite, usingSample: () => client.state.setting.kind === "mock",
     shownChanged: (shown) => guideButton.setAttribute("aria-expanded", String(shown)),
   });
-  exportPanel = createExportPanel({ schema, getProject: () => project });
   importPanel = createImportPanel(importNode, {
     schema, client, getProject: () => project,
     goTo: goToCard,
@@ -838,14 +822,9 @@ try {
     changed: () => touchState(), redraw: () => show(),
     notice: (text, kind, action) => showNotice(text, kind, action),
   });
-  endPanel = createEndPanel({
-    schema, client, getProject: () => project, backendWhere, errorText,
-    changed: () => touchState(), redraw: () => show(),
-    notice: (text, kind, action) => showNotice(text, kind, action),
-  });
   chapterPanel = createChapterPanel({ schema, client, getProject: () => project, redo: (written, number, later) => generatePanel.again(written, number, later) });
   tabIcon = mountTabIcon(client, { onChange: drawTitle });
-  client.onChange(() => { drawConnection(); welcome?.draw(); storyBar.draw(); planPanel.refresh(); generatePanel.refresh(); chapterPanel.refresh(); endPanel.refresh(); importPanel.refresh(); });
+  client.onChange(() => { drawConnection(); welcome?.draw(); storyBar.draw(); planPanel.refresh(); generatePanel.refresh(); chapterPanel.refresh(); importPanel.refresh(); });
   drawConnection();
   // Read the earlier copy before anything can tidy it away: a blank, clean project clears the copy it finds.
   const recovered = readRecovery(store.get() ?? "", schema);

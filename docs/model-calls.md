@@ -208,12 +208,12 @@ The browser validates the result and decides whether to commit the chapter, even
 
 ### Current browser behavior
 
-The current browser end-story workflow does not use the backend `finish` call. The end-story panel creates the after-story copy locally from the browser’s project state.
+The browser does not call `finish` yet. **Export → Next project** applies the recorded shifts locally.
 
 ```mermaid
 flowchart LR
-    A[Completed browser project] --> B[End-story panel]
-    B --> C[Local after-story copy]
+    A[Completed browser project] --> B[Export next project]
+    B --> C[New project file]
 
     D[Other client or future flow] -. may request .-> E[finish]
     E --> F[Model-generated finishing result]

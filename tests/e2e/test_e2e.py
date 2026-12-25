@@ -48,7 +48,7 @@ def test_every_step_of_the_story_passes(story):
     "regenerating chapter 2 drops the shifts of chapter 2 and later and keeps chapter 1's",
     "planning the same chapter again builds the same request",
     "a stop in the middle of a generate leaves the project unchanged",
-    "the end copy of Characters, World and Entanglements is the fold of all shifts",
+    "the next project's Characters, World and Entanglements are the fold of all shifts",
     "the original Characters, World and Entanglements are untouched",
     "exporting and importing a project gives the same project",
     "the story produced shifts to fold (so the fold checks are not empty)",

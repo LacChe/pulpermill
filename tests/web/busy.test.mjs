@@ -76,6 +76,6 @@ test("every button that starts a model call is marked, and no other button is", 
     const found = (source.match(/callsModel\(|"data-calls"/g) ?? []).length;
     assert.equal(found, count, `${file} marks ${count} model-call buttons`);
   }
-  assert.doesNotMatch(read("endpanel.js"), /callsModel|data-calls/, "ending the story needs no model");
   assert.doesNotMatch(read("importpanel.js"), /callsModel|data-calls/, "importing needs no model");
+  assert.doesNotMatch(read("exportmenu.js"), /callsModel|data-calls/, "exporting needs no model");
 });

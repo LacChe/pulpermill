@@ -31,7 +31,7 @@ flowchart LR
     W --> V[Review text and changes]
     V -->|continue| T
     V -->|regenerate or revise| T
-    V --> E[Finish and export]
+    V --> E[Export]
 ```
 
 The project is built from:

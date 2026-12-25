@@ -67,6 +67,13 @@ body {
 .language-switch button { border: 0; border-radius: 0; padding: var(--sp-2) var(--sp-3); }
 .language-switch button + button { border-left: var(--bw) solid var(--line); }
 .language-switch button[aria-pressed="true"] { background: var(--accent-soft); font-weight: 600; }
+/* The list is placed against the header, not the button, so it stays on screen wherever the button wraps to. */
+.export-menu > summary { list-style: none; cursor: pointer; color: var(--text); background: var(--btn); border: var(--bw) solid var(--line); border-radius: var(--radius-s); padding: var(--sp-2) var(--sp-4); }
+.export-menu > summary::-webkit-details-marker { display: none; }
+.export-menu > summary::after { content: " ▾"; }
+.export-menu > summary:hover { border-color: var(--line-strong); background: var(--btn-hover); }
+.export-menu-list { position: absolute; right: var(--sp-5); margin-top: var(--sp-1); z-index: 1; display: grid; gap: var(--sp-2); width: max-content; max-width: min(18rem, 80vw); padding: var(--sp-3); color: var(--text); background: var(--panel); border: var(--bw) solid var(--line-strong); border-radius: var(--radius-m); }
+.export-menu-list p { margin: 0; }
 .project-name { flex: 1 1 200px; max-width: 420px; margin: 0 var(--sp-4); }
 .project-name .text-control { font-weight: 600; }
 .save-state { color: var(--muted); font-size: var(--fs-small); margin-right: auto; white-space: nowrap; }
@@ -375,26 +382,7 @@ main.locked input:disabled, main.locked select:disabled, main.locked textarea:di
 .field-system .field-label { font-weight: 400; color: var(--muted); }
 .field-system .text-control { font-family: var(--font-mono); font-size: var(--fs-small); }
 
-.end-panel { background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius-l); padding: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4); display: grid; gap: var(--sp-3); }
-.end-panel h3 { margin: 0; font-size: var(--fs-heading); }
-.end-panel h4 { margin: 0 0 var(--sp-1); font-size: var(--fs-label); color: var(--muted); font-weight: 600; }
-.end-panel p { margin: 0; }
-.after-changes { margin: var(--sp-1) 0 0; padding-left: 20px; }
-.after-story { display: grid; gap: var(--sp-3); }
-.after-summary { display: grid; gap: var(--sp-2); }
-.after-edit > summary, .after-edit-item > summary { cursor: pointer; font-weight: 600; }
-.after-edit-body { display: grid; gap: var(--sp-2); margin-top: var(--sp-2); }
-.after-edit-item { border: var(--bw) solid var(--line); border-radius: var(--radius-m); padding: var(--sp-2) var(--sp-3); }
-.after-edit-card { margin-top: var(--sp-2); }
-.after-edit-card .card > h2, .after-edit-card .card > .summary { display: none; }
 
-.export-panel { background: var(--panel); border: var(--bw) solid var(--line); border-radius: var(--radius-l); padding: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4); display: grid; gap: var(--sp-3); }
-.export-panel h3 { margin: 0; font-size: var(--fs-heading); }
-.export-panel h4 { margin: var(--sp-2) 0 0; font-size: var(--fs-label); color: var(--muted); font-weight: 600; }
-.export-panel p { margin: 0; }
-.export-files { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
-.export-files li { display: flex; gap: var(--sp-3); align-items: center; }
-.export-files li > button { margin-left: auto; }
 
 @media (max-width: 960px) {
   .column-switcher { display: flex; }
@@ -404,7 +392,6 @@ main.locked input:disabled, main.locked select:disabled, main.locked textarea:di
   .cards-column, .planning-column { height: calc(100dvh - var(--workspace-top, 0px) - 16px - var(--footer-h)); }
   .notice { max-width: var(--content-width); }
 }
-.export-label { font-weight: 600; min-width: 12rem; }
 
 .import-panel { max-width: var(--content-width); margin: var(--sp-3) auto 0; padding: var(--sp-4) var(--sp-4); background: var(--panel); border: var(--bw) solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-l); display: grid; gap: var(--sp-3); }
 .import-panel[hidden] { display: none; }
@@ -482,9 +469,8 @@ dialog.ask::backdrop { background: var(--backdrop); }
 .elapsed { color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--fs-small); }
 
 /* Depth: each nesting level is one step lighter. Add new components to the list for their level. */
-.option, .item, .plan-cast-box, .import-choice, .after-edit-item { background: var(--surface-2); }
-.item .item, .item .option, .item .plan-cast-box, .after-edit-item .group,
-.after-edit-item .item, .after-edit-item .option { background: var(--surface-3); }
+.option, .item, .plan-cast-box, .import-choice { background: var(--surface-2); }
+.item .item, .item .option, .item .plan-cast-box { background: var(--surface-3); }
 .item-compact { background: none; }
 .option.option:has(input:checked) { background: var(--accent-soft); }
 

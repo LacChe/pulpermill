@@ -61,15 +61,11 @@
     "stylePart": "-文风",
     "worldPart": "-世界观",
     "characterPart": "-人物-{n}-{name}",
-    "characterLabel": "人物{n}",
     "unnamed": "未命名",
-    "beforeStory": "原始版",
-    "beforeStoryLabel": "原始版：",
     "entanglementsPart": "-关系网",
-    "afterStory": "结局副本",
-    "afterStoryLabel": "结局副本：",
     "project": "pulpermill-项目",
-    "wrongVersion": "这个文件保存于项目格式的第{found}版，而本页读取的是第{expected}版，所以无法打开。"
+    "wrongVersion": "这个文件保存于项目格式的第{found}版，而本页读取的是第{expected}版，所以无法打开。",
+    "nextSuffix": "-续篇"
   },
   "backend": {
     "answered": "后端返回了{status}。",
@@ -85,10 +81,6 @@
     "shiftPartLeftOut": "对{what}的一部分改动被略去了：{why}。",
     "shiftTwice": "对{what}给出了两处改动，所以第二处被略去了。",
     "laterStale": "之后的{n}章是按旧版本写的。它们保持原样，对应的细纲已标记为已过期。"
-  },
-  "endstory": {
-    "untitled": "（未命名）",
-    "partOf": "{field}，{title}：{part}"
   },
   "labels": {
     "addCharacter": "+ 添加",
@@ -368,35 +360,6 @@
     "undoBlocked": "撤销无法把第{n}章恢复原样：此后章节、记录或变动已有变化。没有任何改动。",
     "undoneGenerate": "已撤回第{n}章，故事恢复原样。"
   },
-  "end": {
-    "title": "故事结尾",
-    "help": "完结故事不需要模型。页面会把所有变动并入各张卡片，并把结果另存为文风、人物、世界观和关系网的结局副本。你自己的卡片保持原样。",
-    "button": "完结故事",
-    "buttonAgain": "重新完结",
-    "confirmAgain": "重新完结故事？你现在的结局副本会被替换，你对它做的修改也会一并丢失。之后你可以撤销。",
-    "editTitle": "编辑结局副本",
-    "editHelp": "这份副本由你来修正。想改什么都可以；这里的内容不会发送给模型。上方你自己的卡片不会受影响，而重新完结故事会替换这份副本，连同你的修改。",
-    "editStyle": "文风",
-    "editWorld": "世界观",
-    "editPerson": "人物：{name}",
-    "unnamed": "未命名",
-    "done": "故事已完结，结局副本已保存。",
-    "undo": "撤销",
-    "undone": "已把结局副本恢复原样。",
-    "problems": "这份副本有{n}个问题，若在卡片上会阻止生成。它只是故事结局的记录，所以只作记录，不做处理。",
-    "changes": "故事改变了什么",
-    "noChanges": "没有任何变动改变了内容。",
-    "added": "{who}：{label}：新增，{after}",
-    "changed": "{who}：{label}：{before} → {after}",
-    "worldWho": "世界观",
-    "stale": "这份副本生成之后，有一章被重新写过，所以它可能已过期。重新完结故事可以刷新它，也可以保留并手动编辑。如果重新完结，你自己的修改会被替换。",
-    "reasons": {
-      "not_done": "所有章节都要先写完。"
-    },
-    "undoBlocked": "撤销会丢掉你此后对结局副本做的修改，所以什么都没有恢复。",
-    "editEntanglements": "关系网",
-    "removed": "{who}：{label}：已删除，{before}"
-  },
   "import": {
     "title": "导入卡片",
     "safe": "按下按钮之前不会有任何改动，之后你也可以撤销。",
@@ -428,18 +391,13 @@
     "unlinked": "有{n}处指向本故事中不存在的人物、势力、物品或地点的关联，已留空。"
   },
   "export": {
-    "title": "导出",
-    "story": "故事",
-    "storyHelp": "所有已写的章节合并成一个 Markdown 文件（已写{n}章，共{total}章）。",
-    "storyHelpNoTotal": "所有已写的章节合并成一个 Markdown 文件（已写{n}章）。",
-    "storyNone": "还没有可导出的内容：没有任何章节已写。",
-    "storyButton": "下载故事（.md）",
-    "cards": "卡片",
-    "cardsHelp": "文风、每个人物、世界观和关系网，各自是一个 JSON 文件，可以用在另一个故事里。指向另一个故事里没有的人或事物的关联会留空，就像没有填写一样。故事结束后，被故事改动过的卡片会给出两份，分别是故事开始前和结束后的样子；其他的只给一份。",
-    "download": "下载",
-    "downloadAll": "下载全部卡片文件（.zip）",
-    "project": "项目",
-    "projectHelp": "请使用顶部的“保存”。项目文件包含全部内容，打开它就能让故事恢复原样。"
+    "menu": "导出",
+    "story": "故事（.md）",
+    "cards": "卡片（.zip）",
+    "next": "下一个项目（.json）",
+    "needsChapter": "请先写一章。",
+    "needsAll": "请先写完所有章节。",
+    "nextDone": "已下载 {file}。打开它即可开始下一个故事。"
   },
   "welcome": {
     "title": "欢迎使用 Pulpermill",
@@ -458,7 +416,7 @@
       "eachLead": "逐章写：",
       "eachText": "先规划这一章，修改细纲，再写出来。",
       "fixed": "章节不能手动编辑。想改某一章，请修改它的细纲，再重写一遍。",
-      "finished": "所有章节都已写完。你可以导出故事，也可以完结故事，得到卡片的结局副本。"
+      "finished": "所有章节都已写完。可用顶部的“导出”取得故事，或生成下一个项目：它以故事结束时的卡片为起点。"
     },
     "cards": {
       "style": "怎么写：口吻、人称、时态和语气。",

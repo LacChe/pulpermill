@@ -11616,11 +11616,6 @@
         "changes": [],
         "warnings": []
       }
-    ],
-    "end_note": {
-      "id": "e0000001",
-      "problems": 2,
-      "made_from": "a1b2c3d4"
-    }
+    ]
   }
 }
