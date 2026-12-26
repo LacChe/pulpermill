@@ -268,7 +268,7 @@ class GenerateRequest(_StoryRequest):
 
 
 class FinishRequest(Envelope):
-    """After the last chapter: how did the story change each person? The model reads the chapters' event records and the Characters
+    """After the last chapter: who is each person now? The model reads the chapters' event records and the Characters
     cards as they were before the story began, never a chapter's text (added 2026-11-07, so older requests stay valid)."""
     call: Literal["finish"]
     setup: dict[str, Any]                   # the Setup card: the protagonist's id and the opening (normal, disruption)
@@ -479,17 +479,23 @@ class GenerateReply(Strict):
         return self
 
 
+class CharacterUpdate(Strict):
+    """What the story changed of one person's card: a single-value field as its new value, a list field as the whole new list, its items without
+    ids (the page makes them)."""
+    id: str
+    changes: dict[str, Any] = Field(min_length=1)
+
+
 class FinishReply(Strict):
     ok: Literal[True]
-    shifts: list[ShiftOut]               # at most one per character, for Characters only: the most notable change the whole story made to that person
+    characters: list[CharacterUpdate]      # only the people the story changed
+    failed: list[str]                      # the ids of the people no usable answer came for: their cards stay as they were
 
     @model_validator(mode="after")
-    def _one_per_character(self):
-        if any(s.card != "characters" for s in self.shifts):
-            raise ValueError("the end of the story changes the Characters only")
-        targets = [s.target for s in self.shifts]
-        if len(targets) != len(set(targets)):
-            raise ValueError("at most one shift per character")
+    def _one_answer_per_character(self):
+        ids = [c.id for c in self.characters] + self.failed
+        if len(ids) != len(set(ids)):
+            raise ValueError("one answer per character")
         return self
 
 

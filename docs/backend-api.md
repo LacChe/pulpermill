@@ -76,7 +76,7 @@ The `job_id` must be 8–64 characters and contain only letters, numbers, `_`, o
 | `route` | Effective story context, every spotlight tie, every rule and object, earlier beats/events | One pick per chapter: tie, pressure, role, note |
 | `plan` | Effective story context, selected spotlight, earlier beats/events, options, optional `route` | Structured plan result |
 | `generate` | Effective story context, earlier events, previous ending, beat | Chapter, events, and shifts |
-| `finish` | Setup, protagonist, base characters, event summaries | Finishing shifts/result |
+| `finish` | Setup, protagonist, base characters, event summaries | Changed character fields, failed ids |
 
 The browser prepares and reduces story context before sending `plan` or `generate`. The backend does not select the cast, create project IDs, or apply shifts.
 
@@ -286,7 +286,17 @@ The registered `finish` request uses the base character cards and event summarie
 
 The protagonist must be one of the characters sent, and at least one character and event entry are required.
 
-The browser does not call `finish`: **Export → Next project** applies the recorded shifts locally. The endpoint remains available as a registered backend capability for clients or flows that use it.
+The reply holds only the characters the story changed, and the ids of any that got no usable answer:
+
+```json
+{
+  "ok": true,
+  "characters": [{ "id": "mara", "changes": { "fear": "...", "wants": [{ "text": "..." }] } }],
+  "failed": []
+}
+```
+
+A list field is the whole new list, without item ids. The browser calls `finish` for **Export → Next project**, and reports its progress as one `finish` step per character.
 
 ## Job lifecycle
 

@@ -283,7 +283,9 @@ async function startNew() {
 }
 
 document.getElementById("save").addEventListener("click", save);
-mountExportMenu(document.getElementById("export-menu"), { schema: () => schema, getProject: () => project, notice: (text) => showNotice(text) });
+mountExportMenu(document.getElementById("export-menu"), {
+  schema: () => schema, getProject: () => project, client: () => client, errorText, notice: (text, kind) => showNotice(text, kind),
+});
 document.getElementById("new").addEventListener("click", startNew);
 document.getElementById("open").addEventListener("click", () => { if (schema) openInput.click(); });
 

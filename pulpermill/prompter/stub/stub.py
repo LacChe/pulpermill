@@ -191,22 +191,20 @@ class _Generate(_Base):
 
 
 class _Finish(_Base):
-    """The end of the story: one step, the patches per person."""
+    """One step for the first person only: enough to show the shape of the reply."""
 
     def _step(self) -> Step:
-        g = self.kit.grammar
-        return Step("finish", lambda f: _prompt("finish", self.request, f), "json", 1500, g.obj({"shifts": g.finish()}),
-                    lambda v: self.kit.finish_problem(v["shifts"]), "structured", False)
+        return Step("finish", lambda f: _prompt("finish", self.request, f), "json", 1500, self.kit.grammar.finish(), _is_object, "structured", False)
 
     def next(self, results):
         return None if results else self._step()
 
     def reply(self, results):
-        return {"shifts": results[0]["shifts"]}
+        person = self.request["characters"][0]
+        return {"characters": [{"id": person["id"], "changes": results[0]}] if results[0] else [], "failed": []}
 
     def script(self):
-        out = [{"card": "characters", "target": scope.label, "patch": {"fear": "A new fear."}} for scope in self.kit.handles.of_card("characters")[:1]]
-        return [json.dumps({"shifts": out})]
+        return [json.dumps({"fear": "A new fear."})]
 
 
 # ---- The script ---------------------------------------------------------------------------------------------------------

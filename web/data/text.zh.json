@@ -399,7 +399,8 @@
     "next": "下一个项目（.json）",
     "needsChapter": "请先写一章。",
     "needsAll": "请先写完所有章节。",
-    "nextDone": "已下载 {file}。打开它即可开始下一个故事。"
+    "nextDone": "已下载 {file}。打开它即可开始下一个故事。",
+    "nextPartly": "已下载 {file}。以下人物未能更新，保持原样：{names}。"
   },
   "welcome": {
     "title": "欢迎使用 Pulpermill",
@@ -499,7 +500,7 @@
       "shifts": "记录：改变了什么",
       "fill": "填写：{card}卡片",
       "judge": "检查：卡片的规则",
-      "finish": "收尾：人物有了怎样的变化",
+      "finish": "更新人物：第 {n} 个，共 {of} 个",
       "route": "定路线：故事的走向"
     }
   },
@@ -516,7 +517,8 @@
     "events_changed": "示例变化：有些事悄悄变了。",
     "edge": "示例：第{n}章之后，想要多一分信任",
     "style_fit": "这是示例答复：主角的性格被标记了，所以你选的文风可能不适合他。",
-    "route_note": "示例路线：第{n}章的线索。"
+    "route_note": "示例路线：第{n}章的线索。",
+    "fear": "故事结束后的模拟恐惧。"
   },
   "resume": {
     "collect": "领取",

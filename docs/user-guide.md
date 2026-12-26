@@ -167,7 +167,7 @@ flowchart TD
 | Cards | A zip of Style, each character, World and Entanglements, as they were before the story. Unzip it to use **Import card…** | Always |
 | Next project | A new project file with the cards as the story left them and everything else blank | Once every chapter is written |
 
-Open the next project to start another story from where this one ended. Today only relationship ties change during a story, so Characters and World carry over as they were.
+Open the next project to start another story from where this one ended. Making it asks the model to update each character from what happened in the chapters, with a progress bar and **Stop**. If one character cannot be updated, they are carried over unchanged and named in a notice. The World carries over as it was.
 
 ## A small example
 

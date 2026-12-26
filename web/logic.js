@@ -766,7 +766,8 @@ export function flagsUsed(card) {
 //              and with previous_ending and the beat. The spotlight tie's id is sent inside the beat (beat.spotlight), one of the
 //              ties sent. Reply {ok, chapter_text, events, shifts}. All or nothing: the page
 //              commits the chapter and its records as one unit.
-//   There is no call for the end of the story: the page folds the shifts into the cards itself (nextstory.js).
+//   finish     After the last chapter: who is each person now? Request {setup, protagonist, characters, events}. Reply
+//              {ok, characters: [{id, changes}], failed: [ids]}: a changed field's new value, a changed list whole and without ids.
 //   The page works out everything deterministic (the effective cards, the spotlight, the cast, what is in play, the
 //   seeded random picks) and sends it; the backend renders prose and runs the model, and keeps nothing between calls.
 //   Progress is not streamed: while a long call runs the page asks `status`, which may name the stage
@@ -811,7 +812,7 @@ export function limitInWords(limit) {
 export const ERROR_KINDS = ["busy", "bad_request", "bad_output", "too_long", "stopped", "server", "unauthorized", "unreachable", "timeout"];
 
 // The calls that take long enough to show progress for. A busy backend may name the stage it is in (see readStage).
-export const STORY_CALLS = ["route", "plan", "generate"];
+export const STORY_CALLS = ["route", "plan", "generate", "finish"];
 
 export function envelope(schema, project, call) {
   return { call, schema_version: schema.schema_version, language: project.output_language || schema.lang };
@@ -1439,3 +1440,28 @@ CHECKS.similar_to_earlier = ({ card, rule, values, project }) => {
     })
     .map((t) => place(t, key));
 };
+
+// The end of the story's reply: what it changed of each person, and who got no answer. A change is a new value for a field that is not
+// fixed: text for a single-value field, the whole new list (items without ids) for a list field.
+export function readFinishReply(schema, reply) {
+  const checked = readReply(reply);
+  if (!checked.ok) return checked;
+  if (!onlyKeys(checked, ["ok", "characters", "failed"])) return bad("the characters reply has a field nobody knows.");
+  const { characters, failed } = checked;
+  if (!Array.isArray(characters) || !Array.isArray(failed) || !failed.every(isText)) return bad("the characters reply is missing its lists.");
+  const fields = new Map(schema.cards.characters.fields.filter((f) => !f.fixed).map((f) => [f.key, f]));
+  const fits = ([key, value]) => {
+    const field = fields.get(key);
+    if (!field) return false;
+    if (!field.repeat) return isText(value);
+    const parts = new Set(field.item_fields.map((f) => f.key));
+    return Array.isArray(value) && value.every((item) => isObject(item) && Object.entries(item).every(([k, v]) => parts.has(k) && isText(v)));
+  };
+  const seen = new Set(failed);
+  for (const person of characters) {
+    if (!isObject(person) || !onlyKeys(person, ["id", "changes"]) || !isText(person.id) || seen.has(person.id)) return bad("a character is answered badly or twice.");
+    seen.add(person.id);
+    if (!isObject(person.changes) || !Object.keys(person.changes).length || !Object.entries(person.changes).every(fits)) return bad("a character's changes do not fit the card.");
+  }
+  return { ok: true, characters, failed };
+}

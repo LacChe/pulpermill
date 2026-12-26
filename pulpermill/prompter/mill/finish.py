@@ -1,23 +1,21 @@
-"""The `finish` call, one step: after the last chapter, the most notable change the whole story made to each person. It reads only what the chapters'
-Events records say (never a chapter's text) and the Characters cards as they were before the story began, so it knows the field names and the
-current values. The reply is the contract's FinishReply: at most one patch per character, none for a character the story did not move. Wording lives in
-text/en/finish.yaml.
+"""The `finish` call: after the last chapter, how the story left each person, one step per character. A step reads only what the chapters'
+Events records say (never a chapter's text) and that one person's card, and answers with the fields the story changed: a single-value field as
+its new value, a list field as the whole new list, so items can be added or dropped. Wording lives in text/en/finish.yaml.
 
-The step has two attempts and then a last resort of no shifts: the story is never blocked by this call. Nothing is judged afterwards. Names, never ids,
-reach the prompt: a person is named by label and a list item by its handle."""
+A step has two attempts and then gives that person up: they are named in the reply's `failed` and the others still go through. Names, never
+ids, reach the prompt, and the model never says who it is answering about: the step knows."""
 import json
 from typing import Any
 
 from pulpermill.prompts import render as r
 from pulpermill.prompts import textfiles as tx
 from pulpermill.prompter.base import Flow, Step
-from pulpermill.schema.shifts import shiftable_fields
 
 from . import common
 
-VERSION = "finish-1"
-MAX_OUTPUT = 3000        # one patch of a few fields per person, for a cast of a dozen, with room to spare
-ATTEMPTS = 2             # then no shifts
+VERSION = "finish-2"
+MAX_OUTPUT = 3000        # a whole card rewritten, every field at its cap, with room to spare
+ATTEMPTS = 2             # then this person is reported as failed
 
 
 def _lang(request: dict) -> str:
@@ -26,32 +24,25 @@ def _lang(request: dict) -> str:
     return names.get(code) or names.get(code.split("-")[0]) or code
 
 
-def _item_text(item: dict, factor: float) -> str:
-    parts = [r.s(v) for k, v in item.items() if k != "id" and isinstance(v, (str, int, float)) and r.s(v)]
-    return common.clip(" — ".join(parts), factor)
+def _item(item: dict) -> dict:
+    """A list item's words, without its id."""
+    return {k: v for k, v in item.items() if k != "id" and r.s(v)}
 
 
-def _people(request: dict, kit: Any, factor: float) -> str:
-    """Each person: the name and sketch, then every shiftable field that holds something, a list item with its handle."""
+def _sheet(person: dict, fields: list[str], factor: float) -> str:
+    """The person's card: every field that may change and holds something, a list one item to a line."""
     w = common.load_text("finish")
-    people = {p.get("id"): p for p in request.get("characters") or []}
-    blocks = []
-    for scope in kit.handles.of_card("characters"):
-        person = people.get(scope.target) or {}
-        sketch = common.clip(r.s(person.get("sketch")), factor)
-        lines = [w["person_head"].format(name=scope.label, sketch=sketch) if sketch else scope.label]
-        for f in shiftable_fields("characters"):
-            key = f["key"]
-            if key == "sketch":
-                continue
-            if f["type"] == "scalar":
-                if r.s(person.get(key)):
-                    lines.append(w["field_line"].format(key=key, value=common.clip(r.s(person[key]), factor)))
-            else:
-                lines += [w["item_line"].format(handle=scope.of(key, i["id"]), text=_item_text(i, factor))
-                          for i in person.get(key) or [] if isinstance(i, dict) and i.get("id")]
-        blocks.append("\n".join(lines))
-    return "\n\n".join(blocks)
+    lines = [w["person_head"].format(name=r.s(person.get("name")), age=r.s(person.get("age")), sex=r.s(person.get("sex")))]
+    for key in fields:
+        value = person.get(key)
+        if isinstance(value, list):
+            items = [w["item_line"].format(text="; ".join(w["field_line"].format(key=k, value=common.clip(r.s(v), factor))
+                                                          for k, v in _item(i).items())) for i in value if isinstance(i, dict)]
+            if items:
+                lines += [w["list_head"].format(key=key), *items]
+        elif r.s(value):
+            lines.append(w["field_line"].format(key=key, value=common.clip(r.s(value), factor)))
+    return "\n".join(lines)
 
 
 def _chapters(request: dict, factor: float) -> str:
@@ -68,7 +59,7 @@ def _chapters(request: dict, factor: float) -> str:
     return "\n".join(out)
 
 
-def build_prompt(request: dict, kit: Any, factor: float = 1.0) -> str:
+def build_prompt(request: dict, person: dict, kit: Any, factor: float = 1.0) -> str:
     w = common.load_text("finish")
     setup = request.get("setup") or {}
     names = r.names_by_id({"characters": request.get("characters") or []})
@@ -76,43 +67,56 @@ def build_prompt(request: dict, kit: Any, factor: float = 1.0) -> str:
     for key, line in (("normal", "opening_normal"), ("disruption", "opening_break")):
         if r.s(setup.get(key)):
             opening.append(r.sentence(w[line].format(value=common.clip(r.s(setup[key]), factor))))
-    fields = ", ".join(f["key"] for f in shiftable_fields("characters"))
+    fields = list(kit.grammar.finish()["properties"])
     return "\n\n".join([
         w["role"],
         "\n".join(opening),
         w["chapters_lead"] + "\n" + _chapters(request, factor),
-        w["people_lead"] + "\n\n" + _people(request, kit, factor),
-        w["task"],
-        w["rules"].format(fields=fields),
+        w["person_lead"] + "\n\n" + _sheet(person, fields, factor),
+        w["task"].format(name=r.s(person.get("name"))),
+        w["rules"].format(fields=", ".join(fields)),
         w["finish_example"],
         w["format"].format(language=_lang(request)),
     ])
 
 
-def finish_problem(kit: Any, value: Any) -> str | None:
-    """The kit's own check of the entries: only known people, one entry each, a patch that fits the card."""
-    return kit.finish_problem((value or {}).get("shifts") if isinstance(value, dict) else None)
+def changes(person: dict, value: dict) -> dict:
+    """What the reply really changes: a field left blank, or returned as it already is, is not a change."""
+    out = {}
+    for key, new in value.items():
+        old = person.get(key)
+        if isinstance(new, list):
+            new = [_item(i) for i in new if _item(i)]
+            old = [_item(i) for i in old or []]
+        if r.s(new) if isinstance(new, str) else new:
+            if new != old:
+                out[key] = new
+    return out
 
 
 class FinishFlow(Flow):
     def __init__(self, request: dict, kit: Any):
         self.request, self.kit = request, kit
-        self.notes = {"finish_fallback": False}
+        self.people = request.get("characters") or []
+        self.notes = {"finish_failed": 0}
 
-    def _step(self) -> Step:
-        g = self.kit.grammar
-
-        def nobody():
-            self.notes["finish_fallback"] = True
-            return {"shifts": []}
-        return Step("finish", lambda f: build_prompt(self.request, self.kit, f), "json", MAX_OUTPUT, g.obj({"shifts": g.finish()}),
-                    lambda v: finish_problem(self.kit, v), "structured", True, ATTEMPTS, nobody, squeezed=common.clip_cuts)
+    def _step(self, person: dict) -> Step:
+        def give_up():
+            self.notes["finish_failed"] += 1
+            return None
+        return Step("finish", lambda f: build_prompt(self.request, person, self.kit, f), "json", MAX_OUTPUT, self.kit.grammar.finish(),
+                    None, "structured", True, ATTEMPTS, give_up, squeezed=common.clip_cuts)
 
     def next(self, results):
-        return None if results else self._step()
+        return self._step(self.people[len(results)]) if len(results) < len(self.people) else None
+
+    def worst_case(self):
+        return [self._step(person) for person in self.people]
 
     def reply(self, results):
-        return {"shifts": results[0]["shifts"]}
+        done = [(person, changes(person, value)) for person, value in zip(self.people, results) if value is not None]
+        return {"characters": [{"id": person["id"], "changes": new} for person, new in done if new],
+                "failed": [person["id"] for person, value in zip(self.people, results) if value is None]}
 
 
 def build_flow(request, kit) -> Flow:
@@ -120,7 +124,6 @@ def build_flow(request, kit) -> Flow:
 
 
 def script(request: dict, kit: Any) -> list[str]:
-    """What a fake engine must return for a valid reply: one entry, for the first person, changing their fear."""
-    entries = [{"card": "characters", "target": scope.label, "patch": {"fear": "Now afraid of being the one who stays behind."}}
-               for scope in kit.handles.of_card("characters")[:1]]
-    return [json.dumps({"shifts": entries})]
+    """What a fake engine must return for a valid reply: a new fear for the first person, nothing for the others."""
+    return [json.dumps({"fear": "Now afraid of being the one who stays behind."} if n == 0 else {})
+            for n, _ in enumerate(request.get("characters") or [])]

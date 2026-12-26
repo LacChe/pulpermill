@@ -2,7 +2,10 @@ import "./text-setup.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { story, schema } from "./fixture.mjs";
-import { nextProject } from "../../web/nextstory.js";
+import { finishRequest, nextProject } from "../../web/nextstory.js";
+import { exportNext } from "../../web/exportmenu.js";
+import { createClient } from "../../web/client.js";
+import { createMock } from "../../web/mock.js";
 import { projectSnapshot, readProject, settledProject } from "../../web/logic.js";
 import { storyStarted } from "../../web/gate.js";
 
@@ -56,4 +59,51 @@ test("a save that still holds an after-story copy opens without it", () => {
   const read = readProject(JSON.stringify(old), schema);
   assert.equal(read.ok, true);
   assert.deepEqual(["after_story" in read.project, "end_note" in read.project], [false, false]);
+});
+
+test("the model is asked about the characters only once every chapter is written", () => {
+  assert.equal(finishRequest(schema, story()), null);
+  const request = finishRequest(schema, finished());
+  assert.deepEqual([request.call, request.protagonist, request.events.length], ["finish", "c0000001", 1]);
+  assert.equal(request.characters.find((c) => c.id === "c0000001").fear, "Being left");
+});
+
+test("the model's changes replace a field or a whole list, whose items get new ids", () => {
+  const p = finished();
+  const next = nextProject(schema, p, [{ id: "c0000001", changes: { flaw: "Trusts too fast", wants: [{ text: "To stay" }, { text: "To be found" }] } }]);
+  const suvi = next.characters.find((c) => c.id === "c0000001");
+  assert.equal(suvi.flaw, "Trusts too fast");
+  assert.deepEqual(suvi.wants.map((w) => w.text), ["To stay", "To be found"]);
+  assert.equal(new Set(suvi.wants.map((w) => w.id)).size, 2);
+  assert.equal(suvi.name, p.characters[0].name);
+  assert.equal(readProject(projectSnapshot(schema, next), schema).ok, true);
+});
+
+// Export → Next project against a client that answers `reply`.
+const exportWith = async (reply) => {
+  const p = finished();
+  const saved = [], notices = [];
+  const client = { start: () => ({ done: Promise.resolve(reply), stop() {} }) };
+  await exportNext({ schema: () => schema, getProject: () => p, client: () => client, errorText: (e) => e.kind, notice: (text) => notices.push(text) },
+    p, (name, data) => saved.push(JSON.parse(data)));
+  return { saved, notices };
+};
+
+test("the download holds the new characters, and the notice names anyone who could not be updated", async () => {
+  const { saved, notices } = await exportWith({ ok: true, characters: [{ id: "c0000001", changes: { fear: "New" } }], failed: ["c0000002"] });
+  assert.equal(saved[0].characters[0].fear, "New");
+  assert.match(notices[0], /could not be updated.*Marit/);
+});
+
+test("a call that fails, is stopped or answers badly downloads nothing and says why", async () => {
+  for (const [reply, kind] of [[{ ok: false, error: { kind: "stopped" } }, "stopped"], [{ ok: true, shifts: [] }, "bad_output"]]) {
+    const { saved, notices } = await exportWith(reply);
+    assert.deepEqual([saved, notices], [[], [kind]]);
+  }
+});
+
+test("the sample model answers for every character", async () => {
+  const client = createClient({ setting: { kind: "mock" }, mock: createMock(schema, { delay: 0 }) });
+  const reply = await client.start(finishRequest(schema, finished())).done;
+  assert.equal(reply.characters.length, finished().characters.length);
 });

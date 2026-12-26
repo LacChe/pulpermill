@@ -9054,6 +9054,68 @@
       }
     },
     {
+      "name": "a finish request the page builds",
+      "golden": "finish",
+      "valid": true,
+      "data": {
+        "call": "finish",
+        "schema_version": 4,
+        "language": "en",
+        "setup": {
+          "protagonist": "c0000001",
+          "normal": "",
+          "disruption": ""
+        },
+        "protagonist": "c0000001",
+        "characters": [
+          {
+            "id": "c0000001",
+            "name": "Suvi",
+            "age": 31,
+            "sex": "female",
+            "appearance": "Ink on her cuffs.",
+            "sketch": "An archivist who keeps score.",
+            "wants": [
+              {
+                "id": "w0000001",
+                "text": "To be left alone with the records"
+              }
+            ],
+            "fear": "Being found out",
+            "flaw": "She hoards what she knows",
+            "values": [],
+            "behaviors": [
+              {
+                "id": "h0000001",
+                "state": "When cornered",
+                "tendency": "she goes quiet and counts"
+              }
+            ]
+          },
+          {
+            "id": "c0000002",
+            "name": "Marit",
+            "age": 58,
+            "sex": "female",
+            "appearance": "Grey braid.",
+            "sketch": "Suvi's mother, a fisher.",
+            "wants": [],
+            "fear": "",
+            "flaw": "",
+            "values": [],
+            "behaviors": []
+          }
+        ],
+        "events": [
+          {
+            "chapter": 1,
+            "happened": "Suvi learned the board has the ledger.",
+            "changed": "Suvi now knows the board is hunting her."
+          }
+        ]
+      }
+    },
+    {
       "name": "finish with no events",
       "valid": false,
       "data": {
@@ -11400,15 +11462,15 @@
       "valid": true,
       "data": {
         "ok": true,
-        "shifts": [
+        "characters": [
           {
-            "card": "characters",
-            "target": "c0000001",
-            "patch": {
+            "id": "c0000001",
+            "changes": {
               "fear": "Being left with nobody to tell"
             }
           }
-        ]
+        ],
+        "failed": []
       }
     },
     {
@@ -11417,47 +11479,42 @@
       "valid": true,
       "data": {
         "ok": true,
-        "shifts": [
+        "characters": [
           {
-            "card": "characters",
-            "target": "c0000001",
-            "patch": {
+            "id": "c0000001",
+            "changes": {
               "fear": "Being left with nobody to tell"
             }
           },
           {
-            "card": "characters",
-            "target": "c0000002",
-            "patch": {
-              "flaw": "She still keeps her own counsel, but not from her daughter"
+            "id": "c0000002",
+            "changes": {
+              "flaw": "She still keeps her own counsel"
             }
           }
-        ]
+        ],
+        "failed": []
       }
     },
     {
-      "name": "an end of story with a replace on a list item",
+      "name": "an end of story with a new list",
       "call": "finish",
       "valid": true,
       "data": {
         "ok": true,
-        "shifts": [
+        "characters": [
           {
-            "card": "characters",
-            "target": "c0000001",
-            "patch": {
+            "id": "c0000001",
+            "changes": {
               "wants": [
                 {
-                  "op": "replace",
-                  "id": "w0000001",
-                  "values": {
-                    "text": "To let her mother into the records"
-                  }
+                  "text": "To let her mother into the records"
                 }
               ]
             }
           }
-        ]
+        ],
+        "failed": []
       }
     },
     {
@@ -11466,48 +11523,26 @@
       "valid": true,
       "data": {
         "ok": true,
-        "shifts": []
+        "characters": [],
+        "failed": []
       }
     },
     {
-      "name": "an end of story with a shift for the entanglements",
+      "name": "an end of story where one person failed",
       "call": "finish",
-      "valid": false,
+      "valid": true,
       "data": {
         "ok": true,
-        "shifts": [
+        "characters": [
           {
-            "card": "entanglements",
-            "target": null,
-            "patch": {
-              "ties": [
-                {
-                  "op": "replace",
-                  "id": "t1000001",
-                  "values": {
-                    "edge": "to let go"
-                  }
-                }
-              ]
+            "id": "c0000001",
+            "changes": {
+              "fear": "Being left with nobody to tell"
             }
           }
-        ]
-      }
-    },
-    {
-      "name": "an end of story with a shift for the world",
-      "call": "finish",
-      "valid": false,
-      "data": {
-        "ok": true,
-        "shifts": [
-          {
-            "card": "world",
-            "target": null,
-            "patch": {
-              "history": "A flood."
-            }
-          }
+        ],
+        "failed": [
+          "c0000002"
         ]
       }
     },
@@ -11517,62 +11552,64 @@
       "valid": false,
       "data": {
         "ok": true,
-        "shifts": [
+        "characters": [
           {
-            "card": "characters",
-            "target": "c0000001",
-            "patch": {
+            "id": "c0000001",
+            "changes": {
               "fear": "Being left with nobody to tell"
             }
           },
           {
-            "card": "characters",
-            "target": "c0000001",
-            "patch": {
-              "flaw": "x"
+            "id": "c0000001",
+            "changes": {
+              "fear": "Being left with nobody to tell"
             }
           }
-        ]
+        ],
+        "failed": []
       }
     },
     {
-      "name": "an end of story with a character shift that names no one",
+      "name": "an end of story with a person both changed and failed",
       "call": "finish",
       "valid": false,
       "data": {
         "ok": true,
-        "shifts": [
+        "characters": [
           {
-            "card": "characters",
-            "target": null,
-            "patch": {
-              "fear": "x"
+            "id": "c0000001",
+            "changes": {
+              "fear": "Being left with nobody to tell"
             }
           }
+        ],
+        "failed": [
+          "c0000001"
         ]
       }
     },
     {
-      "name": "an end of story with an empty patch",
+      "name": "an end of story with empty changes",
       "call": "finish",
       "valid": false,
       "data": {
         "ok": true,
-        "shifts": [
+        "characters": [
           {
-            "card": "characters",
-            "target": "c0000001",
-            "patch": {}
+            "id": "c0000001",
+            "changes": {}
           }
-        ]
+        ],
+        "failed": []
       }
     },
     {
-      "name": "an end of story with no shifts list",
+      "name": "an end of story with no characters list",
       "call": "finish",
       "valid": false,
       "data": {
-        "ok": true
+        "ok": true,
+        "failed": []
       }
     },
     {
@@ -11581,7 +11618,8 @@
       "valid": false,
       "data": {
         "ok": true,
-        "shifts": [],
+        "characters": [],
+        "failed": [],
         "events": {
           "happened": "x"
         }

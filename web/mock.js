@@ -1,5 +1,5 @@
 // A stand-in for the backend, so the page can be built, tested and shown on GitHub Pages with no model running.
-// It answers the same calls the real backend will (fill, judge, style_fit, route, plan, generate, status) (see "The backend contract" in logic.js) in the same shapes,
+// It answers the same calls the real backend will (fill, judge, style_fit, route, plan, generate, finish, status) (see "The backend contract" in logic.js) in the same shapes,
 // so the page cannot tell the difference. It writes no story: its answers are plain samples that are valid for the
 // schema, which is enough to see every state the page has to handle.
 //
@@ -179,17 +179,24 @@ export function createMock(schema, options = {}) {
       : { ok: true, fits: true, message: "" };
   };
 
+  // Everyone ends the story with a new fear.
+  const finish = (request) => ({
+    ok: true, failed: [],
+    characters: (request.characters ?? []).map((c) => ({ id: c.id, changes: { fear: msg("mock.fear") } })),
+  });
+
   // What a bad output looks like for each call: the envelope is fine, the content is not.
   const garbled = (call) => (call === "fill" ? { ok: true, values: ["not", "a", "card"] }
     : call === "judge" ? { ok: true, results: "none" }
     : call === "route" ? { ok: true, picks: "none" }
     : call === "plan" ? { ok: true, beat: "not a beat" }
-    : call === "generate" ? { ok: true, chapter_text: "", events: {}, shifts: [] } : { ok: true, fits: "maybe" });
+    : call === "generate" ? { ok: true, chapter_text: "", events: {}, shifts: [] }
+    : call === "finish" ? { ok: true, characters: "none" } : { ok: true, fits: "maybe" });
 
   // The stages a story call goes through, so status can say where it is: {name, index, of}. Each takes an equal share of the delay.
   const STAGES_OF = { route: ["route"], plan: ["brainstorm", "plan"], generate: ["write", "events", "shifts"] };
-  async function through(call, signal) {
-    const list = STAGES_OF[call] ?? [];
+  async function through(call, signal, request) {
+    const list = call === "finish" ? (request.characters ?? []).map(() => "finish") : STAGES_OF[call] ?? [];
     if (!list.length) return wait(delay, signal);
     for (const [i, name] of list.entries()) { stage = { name, index: i + 1, of: list.length }; await wait(delay / list.length, signal); }
   }
@@ -204,7 +211,7 @@ export function createMock(schema, options = {}) {
         throw new TypeError("Failed to fetch");
       }
       if (scripted === "timeout") await wait(Infinity, signal);
-      await through(request?.call, signal);
+      await through(request?.call, signal, request);
       const nth = served;
       served += 1;
       if (scripted === "bad_output") return garbled(request.call);
@@ -216,6 +223,7 @@ export function createMock(schema, options = {}) {
         case "route": return route(request);
         case "plan": return plan(request);
         case "generate": return generate(request);
+        case "finish": return finish(request);
         default: return failure("bad_request", `The mock does not know the call ${request?.call}.`);
       }
     } finally {

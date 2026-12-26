@@ -3,11 +3,11 @@ what a free-written reply is checked against (shape.py). Only the keywords llama
 enum, const, items, properties, required, anyOf, minItems, maxItems, additionalProperties.
 
 Three grammars come ready made, because they follow from the cards alone: a card fill (`fill`), the planner's fields of a beat
-(`plan_beat`), the shifts of a chapter (`shifts`, the new edge of ties) and the shifts at the end of the story (`finish`, one patch per person). The shape of any other reply (a
+(`plan_beat`), the shifts of a chapter (`shifts`, the new edge of ties) and a person's card at the end of the story (`finish`). The shape of any other reply (a
 judge's answer, an extractor's) is the prompter's, built from the small pieces at the top. Link fields are limited to the names the
 request sent (the `ref` of the field says which names); where a request sent none, a link is plain text.
 
-In a Chinese story every grammar that has free-text strings (the fill, the planner's beat, the events record, the shifts of a chapter and of the
+In a Chinese story every grammar that has free-text strings (the fill, the planner's beat, the events record, the shifts of a chapter and the cards at the
 end) limits them to the story's script (`script_pattern`), so a step cannot answer in English however its prompt is worded."""
 import json
 import re
@@ -16,7 +16,7 @@ from typing import Any
 
 from pulpermill.schema import CARDS
 from pulpermill.schema.common import MAX_ITEMS
-from pulpermill.schema.shifts import CHAPTER_SHIFT_CARDS, MAX_SHIFTS_PER_CHAPTER, shiftable_fields
+from pulpermill.schema.shifts import CHAPTER_SHIFT_CARDS, MAX_SHIFTS_PER_CHAPTER
 
 from . import cards
 from .handles import Handles
@@ -262,25 +262,6 @@ def _item_props(card: str, key: str, names: list[str], refs: dict) -> Schema:
     return _clean({"type": "object", "properties": {n: items[n] for n in names}}, refs, False)["properties"]
 
 
-def patch(card: str, scope, refs: dict) -> Schema:
-    """What one card's patch may hold: every shiftable field (P2), a scalar as its new value and a list as `replace` operations on the items
-    this scope sent. The model may only replace: `add` and `remove` are not generated (the schema and the overlay still accept them). A list
-    field the scope has no handles for has no valid operation, so it is left out."""
-    model = card_model_schema(card)["properties"]
-    props: dict[str, Schema] = {}
-    for f in shiftable_fields(card):
-        key = f["key"]
-        if f["type"] == "scalar":
-            props[key] = _clean({"type": "object", "properties": {key: model[key]}}, refs, False)["properties"][key]
-            continue
-        ids = scope.handles(key)
-        if not ids:
-            continue
-        op = obj({"op": {"const": "replace"}, "id": one_of(ids), "values": obj(_item_props(card, key, f["item_fields"], refs), [])})
-        props[key] = {"type": "array", "items": op, "minItems": 1, "maxItems": MAX_ITEMS}
-    return {"type": "object", "properties": props, "required": [], "additionalProperties": False}
-
-
 def edge_patch(scope, refs: dict) -> Schema:
     """What a chapter's patch of the Entanglements may hold: `replace` operations on the ties this scope sent, each with a new `edge` and, when the chapter
     changed what the two are to each other, a new `bond`. A tie's ends and the holdings do not change in a chapter."""
@@ -300,14 +281,11 @@ def shifts(request: dict, handles: Handles) -> Schema:
     return _in_story_script({"type": "array", "items": variants[0], "maxItems": 1}, request)
 
 
-def finish(request: dict, handles: Handles) -> Schema:
-    """The `shifts` list at the end of the story: at most one entry per character, each for the Characters card, as the contract's ShiftOut with
-    the character named by label and a list item by its handle. Every shiftable field of the card may be in the patch (`patch`). Which person an
-    entry is for is part of its shape, so one person's patch can only point at that person's own items; that there is one entry per person is
-    checked by `assemble.finish_shifts`, which a grammar cannot say."""
-    refs = link_names([s.label for s in handles.of_card("characters")], None)
-    variants = [obj({"card": {"const": "characters"}, "target": {"const": scope.label}, "patch": patch("characters", scope, refs)})
-                for scope in handles.of_card("characters")]
-    if not variants:
-        return {"type": "array", "items": text(), "maxItems": 0}
-    return _in_story_script({"type": "array", "items": variants[0] if len(variants) == 1 else {"anyOf": variants}, "maxItems": len(variants)}, request)
+def finish(request: dict) -> Schema:
+    """What the end of the story may rewrite of one person's card: every field that is not fixed, all optional, a list field as the whole new
+    list. It is the same for every person, and empty when the story changed nothing."""
+    schema = _clean(card_model_schema("characters"), None, True, item_required=True)
+    for node in schema["properties"].values():
+        if node.get("type") == "array":
+            node["minItems"] = 1
+    return _in_story_script(schema, request)
