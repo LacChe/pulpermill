@@ -114,8 +114,4 @@ The documentation describes the current implementation. When an older design not
 
 ## License
 
-Pulpermill is licensed under the [GNU Affero General Public License, version 3](LICENSE). See [NOTICE](NOTICE) for the copyright line.
-
-You may use, change and share it. If you share it, or let others use a changed version over a network, you must make your source available under the same license, mark your changes and keep the copyright notices.
-
-The license does not cover the language model. No model is included here, and a model you add keeps its own terms (Gemma models are subject to [Google's Gemma terms](https://ai.google.dev/gemma/terms)).
+[AGPL-3.0](LICENSE), copyright in [NOTICE](NOTICE). Language models are not covered and keep their own terms.
