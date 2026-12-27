@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from pulpermill.prompter.base import Flow, Step
-from pulpermill.prompts import budget, tokens
+from pulpermill.prompts import budget
 
 from . import assemble, debuglog, flowlog, language as lang, shape, trace as tracelog
 from .errors import BackendError
@@ -57,10 +57,7 @@ class Result:
 
 
 def measure(ctx: RunContext, item: budget.Sized) -> budget.Measure:
-    """How much of the context the prompt takes. Uses the page's own tokenizer files when they are installed (what the tests and the
-    budgets are written against) and the engine's count when they are not."""
-    if tokens.available():
-        return budget.measure(item)
+    """How much of the context the prompt takes, by the engine's own count."""
     return budget.Measure(item.name, ctx.engine.count_tokens(item.text), budget.input_limit(item.max_output), item.max_output)
 
 

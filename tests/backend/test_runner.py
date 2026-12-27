@@ -211,19 +211,14 @@ def test_free_text_in_the_wrong_language_or_empty_is_retried():
     assert run(ctx, text_step()) == [ENGLISH]
 
 
-def test_the_note_is_left_out_when_it_would_not_fit_and_the_engines_count_is_used_without_the_tokenizer_files():
-    ctx, engine, _ = make()
-    real = runner.tokens.available
-    runner.tokens.available = lambda: False                      # one word, one token, as the fake engine counts
-    try:
-        engine.script("bad", GOOD)
-        run(ctx, json_step("word " * (budget.input_limit(400) - 2)))
-        assert "could not be used" not in engine.prompts[1]
-        with pytest.raises(BackendError) as e:
-            run(ctx, json_step("word " * (budget.input_limit(400) + 5)))
-        assert e.value.kind == "too_long"
-    finally:
-        runner.tokens.available = real
+def test_the_note_is_left_out_when_it_would_not_fit_by_the_engines_count():
+    ctx, engine, _ = make()                                      # one word, one token, as the fake engine counts
+    engine.script("bad", GOOD)
+    run(ctx, json_step("word " * (budget.input_limit(400) - 2)))
+    assert "could not be used" not in engine.prompts[1]
+    with pytest.raises(BackendError) as e:
+        run(ctx, json_step("word " * (budget.input_limit(400) + 5)))
+    assert e.value.kind == "too_long"
 
 
 def test_the_problem_is_short_and_one_line():

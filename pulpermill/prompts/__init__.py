@@ -1,4 +1,4 @@
-"""Generic card renderers, the token budget, the tokenizer and the wording-file loader. No model, no server: text in, text out.
+"""Generic card renderers, the token budget, the token estimate and the wording-file loader. No model, no server: text in, text out.
 Story wording does not live here; it belongs in a prompter under
 ``pulpermill/prompter/<name>/``."""
 from .render import (Report, render_style, render_cast, render_world, render_entanglements, render_setup,

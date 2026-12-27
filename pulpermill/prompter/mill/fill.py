@@ -117,11 +117,9 @@ def field_guidance(card: str, keys: list[str]) -> str:
 def check_input_sizes(note: str, chapter: str) -> None:
     """The writer's own text is never cut to fit: a note or an example chapter over its limit (budgets.yaml) is refused as `too_long`, so the
     writer shortens it. (The page shows the same limits and does not send what is over them.)"""
-    if not tokens.available():      # the runner's whole-prompt check still applies, with the engine's own count
-        return
     b = budget.budgets()
     for name, text, limit in (("note", note, b["fill_note"]), ("example chapter", chapter, b["fill_chapter"])):
-        n = tokens.count(text) if text else 0
+        n = tokens.estimate(text)
         if n > limit:
             raise budget.PromptTooLong(budget.Measure(name, n, limit, 0))
 

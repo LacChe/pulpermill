@@ -221,7 +221,6 @@ def test_every_squeeze_factor_still_holds_the_essentials_and_only_shrinks_in_ord
     assert "Chase number 9" in prompts[0.3] or "Chapter 9" in prompts[0.3]    # the newest history is the last thing cut
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_the_planner_fits_the_context_at_some_squeeze_for_a_large_story():
     flow = plan.build_flow(big(), Kit(big()))
     made, factor, measures = budget.fit(lambda f: [budget.Sized(s.name, s.text(f), s.max_output) for s in flow.worst_case()])
@@ -573,7 +572,6 @@ def test_the_worst_case_counts_the_brainstorm_and_the_plan_carries_one_of_the_lo
     assert len(steps[2].text(1.0)) > len(plan.build_prompt(request)) + len(stand_in)
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_the_whole_plan_flow_fits_the_context_at_a_full_cast_of_five_without_any_squeeze():
     request = inflate(base(), cast=5, each=5, ties=6, chapters=9, chars=900)
     request["earlier_beats"] = [{"chapter": n, "where": "The Quay", "when": "Morning", "aim": f"Chase number {n} across the harbour", "plan": "x"} for n in range(1, 10)]
@@ -582,7 +580,7 @@ def test_the_whole_plan_flow_fits_the_context_at_a_full_cast_of_five_without_any
     made, factor, measures = budget.fit(lambda f: [budget.Sized(s.name, s.text(f), s.max_output) for s in flow.worst_case()])
     assert factor == 1.0 and all(m.ok for m in measures) and len(measures) == 3
     brainstorm, decide_step = flow.worst_case()[:2]
-    assert tokens.count(decide_step.text(1.0)) < tokens.count(brainstorm.text(1.0))      # the decider reads only the setup, the story so far and the options: the lighter of the two
+    assert tokens.estimate(decide_step.text(1.0)) < tokens.estimate(brainstorm.text(1.0))      # the decider reads only the setup, the story so far and the options: the lighter of the two
 
 
 def test_the_prompter_version_changes_with_the_plan_wording():
@@ -752,10 +750,9 @@ def test_the_plan_prompts_say_the_aim_starts_from_where_the_last_chapter_left_th
 def test_three_ideas_of_the_stated_length_fit_the_brainstorm_cap_with_room_to_spare():
     idea = " ".join(["Someone goes after something and meets a person who stands in the way, and it costs them dearly."] * 9).split()[:130]
     reply = "\n".join(f"Option {n}\n" + " ".join(idea) for n in (1, 2, 3))
-    assert len(idea) == 130 and tokens.count(reply) * 2 < plan.BRAINSTORM_OUTPUT                    # at most half the cap, so a longer idea still fits
+    assert len(idea) == 130 and tokens.estimate(reply) * 2 < plan.BRAINSTORM_OUTPUT                    # at most half the cap, so a longer idea still fits
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_the_whole_choose_flow_with_the_decider_showing_each_option_its_combination_fits_at_a_full_cast_of_five_without_any_squeeze():
     from test_select import options_of
     request = inflate(base(), cast=5, each=5, ties=6, chapters=9, chars=900)

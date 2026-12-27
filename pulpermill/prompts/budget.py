@@ -1,6 +1,7 @@
 """Token budgets, generic: `measure` says how many tokens a prompt takes, what it may take, and what is left; `fit` finds the fullest
 squeeze at which every prompt of a call fits. Nothing here knows what a prompt is for: the caller says how much room its reply needs
 (a step's `max_output`). The backend answers `too_long` (413) before it spends any time on a call that cannot fit."""
+import math
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -46,8 +47,13 @@ def input_limit(max_output: int) -> int:
     return b["n_ctx"] - max_output - b["margin"]
 
 
+# The estimate can run a quarter under a real count, so a measure made without a model is raised by a third.
+SAFETY = 4 / 3
+
+
 def measure(item: Sized) -> Measure:
-    return Measure(item.name, tokens.chat_tokens(item.text), input_limit(item.max_output), item.max_output)
+    """A measure without a model, on the safe side. The server measures with the engine's own count (backend/runner.py)."""
+    return Measure(item.name, math.ceil(tokens.estimate(item.text) * SAFETY), input_limit(item.max_output), item.max_output)
 
 
 class PromptTooLong(Exception):

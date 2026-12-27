@@ -222,7 +222,6 @@ def test_every_squeeze_factor_keeps_the_note_the_guidance_and_the_fields_and_onl
         assert CHAPTER.split()[-1] in text                                                  # and so does its end, where late facts sit
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 @pytest.mark.parametrize("card", CARDS)
 def test_a_long_chapter_with_large_related_cards_fits_the_context_at_some_squeeze(card):
     request = big()

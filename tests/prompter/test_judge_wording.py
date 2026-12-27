@@ -160,7 +160,6 @@ def test_the_check_wants_each_item_answered_exactly_once():
 
 # ---- squeeze and fit ---------------------------------------------------------------------------------------------------------------
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_every_rule_step_at_its_heaviest_fits_the_context():
     request = judge_request("world", "object_has_stakes", ["objects", "places"])
     request["values"]["objects"] = [{"id": f"o{n:07d}", "name": f"Thing {n}", "description": "Long. " * 400, "significance": "Long. " * 400} for n in range(1, 13)]

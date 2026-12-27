@@ -122,8 +122,6 @@ def test_the_version_follows_the_wording():
 
 def test_the_largest_story_fits_the_budget():
     """Twelve chapters of long records and a big cast, every text at its cap: the prompt fits at some squeeze, as the runner needs."""
-    if not tokens.available():
-        pytest.skip("the Gemma tokenizer files are not installed")
     import story_sizes as cases
     big = request(characters=cases.inflate({"cast": copy.deepcopy(BASE["characters"])}, cast=12, chapters=1)["cast"],
                   events=[{"chapter": n, "happened": cases.prose(2400, n), "changed": cases.prose(2400, n + 3)} for n in range(1, 13)])
