@@ -3,7 +3,7 @@
 import { section, fill } from "./text.js";
 
 export const THEMES = ["timber", "circuit", "flour", "paper", "stone", "pulp"];     // footer order; each id has a block in themes.css and a name in the text bundle
-export const DEFAULT_THEME = "timber";
+export const DEFAULT_THEME = "pulp";
 export const THEME_KEY = "pulpermill.theme";         // index.html reads the same key in its head, so a saved choice is on before the first paint
 export const STRINGS = section("theme");
 
