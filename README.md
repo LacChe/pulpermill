@@ -111,3 +111,7 @@ The current documentation is being rebuilt as a set of focused, current-state re
 ## Current-state rule
 
 The documentation describes the current implementation. When an older design note conflicts with the code, the current code and its tests are the source of truth.
+
+## License
+
+[AGPL-3.0](LICENSE), copyright in [NOTICE](NOTICE). Language models are not covered and keep their own terms.
