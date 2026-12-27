@@ -11,9 +11,8 @@ from pulpermill.backend.config import ModelSettings, Sampling
 from pulpermill.backend.engine import download
 from pulpermill.backend.engine.base import CancelFlag
 from pulpermill.backend.engine.gpu import check_memory
-from pulpermill.backend.engine.llama import LlamaEngine, load
+from pulpermill.backend.engine.llama import LlamaEngine, load, chat_text
 from pulpermill.backend.errors import Cancelled
-from pulpermill.prompts import tokens as gemma
 
 
 class FakeLlama:
@@ -65,12 +64,16 @@ def engine(**kw):
     return LlamaEngine(llm, SETTINGS, grammar_factory=lambda schema: ("GRAMMAR", schema)), llm
 
 
+def test_chat_text_trims_the_prompt_like_the_template_does():
+    assert chat_text("  Hello.\n\n") == "<start_of_turn>user\nHello.<end_of_turn>\n<start_of_turn>model\n"
+
+
 def test_the_prompt_is_wrapped_in_the_chat_template_and_tokenized_once_with_one_bos():
     e, llm = engine()
     e.generate("  Write a line.  ", 20)
     assert len(llm.tokenize_calls) == 1
     text, add_bos, special = llm.tokenize_calls[0]
-    assert text == gemma.chat_text("Write a line.") and "<bos>" not in text      # the template carries no <bos> of its own
+    assert text == chat_text("Write a line.") and "<bos>" not in text      # the template carries no <bos> of its own
     assert add_bos is True and special is True                                      # the library adds the one <bos>
     assert llm.completions[0]["prompt"][0] == 1 and llm.completions[0]["prompt"].count(1) == 1
 

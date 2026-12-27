@@ -23,7 +23,7 @@ VERSION = "generate-21"
 
 # The chapter's length: at most the Setup's `chapter_words` (WORDS_DEFAULT when it is blank, decided 3 Nov), or twice that many Han characters for
 # Chinese (as in tools/trial_checks.mjs). WRITE_TOKENS is the safety net for the default cap, so a chapter is never cut mid-sentence, not a target;
-# a larger or smaller cap scales it. Measured with pulpermill/prompts/tokens.py on ordinary narrative prose with dialogue (a 254-word sample
+# a larger or smaller cap scales it. Measured with the Gemma 3 tokenizer on ordinary narrative prose with dialogue (a 254-word sample
 # repeated to length): 1,200 English words = 1,402 tokens; 2,400 Chinese characters = 2,041 tokens.
 # The larger count (Chinese) plus 25 percent is 2,551, rounded up to 2,560. English alone would need only about 1,760.
 OVERSHOOT = 1.25      # the write check only speaks above this share of the cap, so a few extra words never cost a second attempt

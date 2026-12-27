@@ -255,7 +255,6 @@ def test_the_used_table_is_reported_only_when_the_prompt_carries_one():
     assert context.squeeze_cuts(request, 0.85, table=True)[0] == "already-used table and driver lines"
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 @pytest.mark.parametrize("size", ["small", "large"])
 def test_every_step_at_its_heaviest_fits_the_context_at_some_squeeze(size):
     request = big() if size == "large" else base()
@@ -275,17 +274,15 @@ def test_a_chinese_story_states_the_cap_in_characters_at_twice_the_word_figure()
     assert last.startswith("Write only the text of the chapter, in Chinese") or "Chinese" in last
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_the_output_limit_holds_a_chapter_at_the_cap_with_room_to_spare():
     english = " ".join((" ".join([CHAPTER] * 75)).split()[:1200])      # 1,200 words
     chinese = "她走进内库，听见门外的脚步声，没有回头。" * 142          # 17 Han characters a repeat: 2,414, a little over the cap
     assert len(english.split()) == 1200 and len(re.findall(r"[\u4e00-\u9fff]", chinese)) >= 2400
     for text in (english, chinese):
-        assert tokens.count(text) < gen.WRITE_TOKENS, (tokens.count(text), gen.WRITE_TOKENS)
+        assert tokens.estimate(text) < gen.WRITE_TOKENS, (tokens.estimate(text), gen.WRITE_TOKENS)
     assert gen.WRITE_TOKENS == 2560 and gen.WORDS_DEFAULT == 1200
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_chapter_19_of_20_with_18_earlier_events_fits_and_cuts_the_oldest_history_first():
     request = inflate(one_tie(), cast=6, each=5, ties=6, chapters=18, chars=900)
     request["beat"], request["ties"] = one_tie()["beat"], request["ties"][:2]

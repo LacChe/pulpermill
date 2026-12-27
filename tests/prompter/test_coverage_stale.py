@@ -9,7 +9,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ("pulpermill/prompter", "pulpermill/prompts", "evals/trials", "tools")
 SUFFIXES = {".py", ".yaml", ".yml", ".md", ".json", ".mjs", ".js", ".txt", ".csv", ".toml"}
-SKIP = {"tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json"}
 STALE = [("10 to 20 chapters", r"\b(?:10|ten)\s*(?:to|-|–|—|and)\s*(?:20|twenty)\s*chapters?\b"),
          ("1,800 words", r"\b1[,.]?800[- ]?words?\b|\babout 1[,.]?800\b|\b1[,.]?800 to 2[,.]?400 words\b")]
 # These may say the old numbers on a line that says it is history ("before:", "was", "old"): the decision record, and one comment in the trial
@@ -20,7 +19,7 @@ HISTORY = ("pulpermill/prompter/DECISIONS.md", "tools/trial_checks.mjs")
 def text_files():
     for folder in FOLDERS:
         for path in sorted((ROOT / folder).rglob("*")):
-            if path.is_file() and path.suffix in SUFFIXES and path.name not in SKIP and "__pycache__" not in path.parts and path.stat().st_size < 2_000_000:
+            if path.is_file() and path.suffix in SUFFIXES and "__pycache__" not in path.parts and path.stat().st_size < 2_000_000:
                 yield path
 
 

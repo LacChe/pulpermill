@@ -1,5 +1,5 @@
 """C1 item 6 (from A7): the length of a chapter and the range of a story. The writer prompt's last line states the 1,200-word cap; the `write`
-step leaves room for 1,200 English words and 2,400 Chinese characters, measured with the real tokenizer; the overshoot check passes a chapter at the
+step leaves room for 1,200 English words and 2,400 Chinese characters, by the token estimate; the overshoot check passes a chapter at the
 cap and refuses one far over it; the Setup fill tells the model to choose 5 to 10 chapters when the note names no number and to keep a stated one;
 every trial story holds a chapter count from 10 to 20. No model, no network."""
 import json
@@ -43,15 +43,11 @@ def test_the_writer_prompts_last_line_states_the_cap_in_words_and_in_characters(
     assert "1800 to 2400 Chinese characters" in last_zh and "1200 words" not in last_zh, last_zh
 
 
-def test_the_real_tokenizer_is_available_for_the_measure():
-    assert tokens.available(), "the tokenizer files must ship with the repo; the length test measures with them"
-
-
 @pytest.mark.parametrize("language, sample, size", [("en", words_of(1200), "1,200 English words"), ("zh", han_of(2400), "2,400 Chinese characters")])
 def test_the_write_step_leaves_room_for_a_chapter_at_the_cap(language, sample, size):
     flow, _ = flow_for("generate", request(language))
     step = flow.next([])
-    needed = tokens.count(sample)
+    needed = tokens.estimate(sample)
     assert step.name == "write" and step.max_output >= needed, f"{size} take {needed} tokens; the step allows {step.max_output}"
     assert step.max_output < 3 * needed, "the allowance is a safety net, not a licence to run on"
 

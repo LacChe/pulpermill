@@ -2,7 +2,7 @@
 `grammar_factory`, so the logic here is tested with a stand-in and only the loading needs the real library.
 
 How a call runs:
-  1. The user turn is wrapped in Gemma's chat template (pulpermill.prompts.tokens.chat_text) and tokenized ONCE with
+  1. The user turn is wrapped in Gemma's chat template (chat_text) and tokenized ONCE with
      add_bos=True, special=True. The template text carries no <bos> of its own, so there is exactly one.
   2. Prefill is done by hand, one n_batch-sized step at a time, so Stop can land between steps. All but the last
      token is evaluated; llama-cpp-python's own prefix reuse then finds nothing left to do except the last token.
@@ -14,8 +14,6 @@ import logging
 import time
 from typing import Any, Callable
 
-from pulpermill.prompts import tokens as gemma
-
 from ..config import ModelSettings, Sampling
 from ..errors import Cancelled
 from .base import CancelFlag, Engine
@@ -24,6 +22,12 @@ from .gpu import check_memory, free_vram_mb
 log = logging.getLogger("pulpermill")
 
 STOP = ["<end_of_turn>"]
+
+
+def chat_text(user_text: str) -> str:
+    """The exact text Gemma's chat template builds for one user turn, with the model's turn opened. The text is trimmed the way the
+    template trims it. The <bos> is added by the tokenizing call."""
+    return f"<start_of_turn>user\n{user_text.strip()}<end_of_turn>\n<start_of_turn>model\n"
 
 
 class LlamaEngine(Engine):
@@ -37,10 +41,10 @@ class LlamaEngine(Engine):
 
     # -- tokens -------------------------------------------------------------------------------------------------
     def _ids(self, user_text: str) -> list[int]:
-        return list(self.llm.tokenize(gemma.chat_text(user_text).encode("utf-8"), add_bos=True, special=True))
+        return list(self.llm.tokenize(chat_text(user_text).encode("utf-8"), add_bos=True, special=True))
 
     def count_tokens(self, text: str) -> int:
-        """Tokens the model would see for this user turn: <bos> + the chat template. Must equal tokens.chat_tokens(text)."""
+        """Tokens the model would see for this user turn: <bos> + the chat template."""
         return len(self._ids(text))
 
     # -- generation ---------------------------------------------------------------------------------------------

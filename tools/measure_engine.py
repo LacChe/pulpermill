@@ -2,7 +2,7 @@
 (handoff section 8). Prints Markdown to paste into that file, and writes it to a file too.
 
     from tools.measure_engine import measure_all
-    measure_all(engine)              # tokenizer parity, speed, cancellation, free VRAM at the current n_ctx
+    measure_all(engine)              # token estimate against the model, speed, cancellation, free VRAM at the current n_ctx
     from tools.measure_engine import memory_by_ctx
     memory_by_ctx(config.model, path, [8192, 12288, 16384])   # loads and unloads the model for each; slow, run once
 
@@ -16,7 +16,7 @@ from pathlib import Path
 from pulpermill.backend.engine.base import CancelFlag
 from pulpermill.backend.engine.gpu import free_vram_mb
 from pulpermill.backend.errors import Cancelled
-from pulpermill.prompts import tokens as gemma
+from pulpermill.prompts import tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "docs/prompts/samples/prompts"
@@ -30,20 +30,19 @@ ODD_TEXTS = {
 SCHEMA = {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"], "additionalProperties": False}
 
 
-def _padded(words_target_tokens: int = 4000) -> str:
+def _padded(engine, words_target_tokens: int = 4000) -> str:
     base = (SAMPLES / "writer-1-open.txt").read_text()
     text = base
-    while gemma.chat_tokens(text) < words_target_tokens:
+    while engine.count_tokens(text) < words_target_tokens:
         text += "\n\n" + base
     return text
 
 
-def parity(engine) -> list[str]:
-    rows = ["| text | tokens.py | engine | equal |", "| --- | --- | --- | --- |"]
+def estimates(engine) -> list[str]:
+    rows = ["| text | estimate | engine |", "| --- | --- | --- |"]
     texts = {p.name: p.read_text() for p in sorted(SAMPLES.glob("*.txt"))[:3]} | ODD_TEXTS
     for name, text in texts.items():
-        ours, theirs = gemma.chat_tokens(text), engine.count_tokens(text)
-        rows.append(f"| {name} | {ours} | {theirs} | {'yes' if ours == theirs else '**NO**'} |")
+        rows.append(f"| {name} | {tokens.estimate(text)} | {engine.count_tokens(text)} |")
     return rows
 
 
@@ -57,7 +56,7 @@ def _timed(engine, prompt, max_tokens, constraint=None, params=None):
 
 
 def speed(engine) -> list[str]:
-    prompt = _padded(4000)
+    prompt = _padded(engine, 4000)
     rows = ["| run | prompt tokens | prefill s | prefill tok/s | output tokens | generation s | gen tok/s |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for label, constraint, prompt_text, n in [
         ("free text, 4,000-token prompt", None, prompt, 200),
@@ -74,7 +73,7 @@ def speed(engine) -> list[str]:
 
 def cancellation(engine) -> list[str]:
     rows = ["| cancelled during | seconds until the engine was idle |", "| --- | --- |"]
-    for label, prompt, delay in [("generation", "Write a long story about a lighthouse keeper.", 4.0), ("prefill", _padded(4000), 1.0)]:
+    for label, prompt, delay in [("generation", "Write a long story about a lighthouse keeper.", 4.0), ("prefill", _padded(engine, 4000), 1.0)]:
         flag, result = CancelFlag(), {}
 
         def work():
@@ -99,7 +98,7 @@ def vram(engine) -> list[str]:
 
 
 def measure_all(engine, out: str = "backend-notes-draft.md") -> str:
-    parts = ["## Tokenizer parity", *parity(engine), "", "## Speed", *speed(engine), "", "## Cancellation", *cancellation(engine), "", "## Memory", *vram(engine)]
+    parts = ["## Token estimate", *estimates(engine), "", "## Speed", *speed(engine), "", "## Cancellation", *cancellation(engine), "", "## Memory", *vram(engine)]
     text = "\n".join(parts)
     print(text)
     Path(out).write_text(text)

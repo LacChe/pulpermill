@@ -293,7 +293,6 @@ def test_the_notes_hold_only_numbers_and_short_words():
     assert all(isinstance(v, (int, bool)) or (isinstance(v, str) and len(v) < 20) for v in notes.values())
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_the_worst_case_of_the_choose_flow_fits_the_context_for_a_large_story():
     from story_sizes import inflate
     request = inflate(with_events(base()), cast=6, each=5, ties=6, chapters=9, chars=900)
@@ -317,7 +316,6 @@ def test_the_select_prompt_shows_each_chapters_aim_and_asks_for_combinations_tha
     assert "Its aim:" not in select.build_select_prompt(first) and "can carry the next step of that aim" not in select.build_select_prompt(first)
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 def test_the_aims_at_their_longest_still_fit_the_select_the_brainstorm_and_the_plan_prompts():
     """Nine earlier chapters, each with an aim of 300 characters and an ending line of 600 (their caps): the story so far adds this much to every planner prompt."""
     from story_sizes import inflate

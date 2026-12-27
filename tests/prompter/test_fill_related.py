@@ -90,7 +90,6 @@ def test_the_fill_version_moved_with_the_prompt():
     assert fill.VERSION == "fill-4"
 
 
-@pytest.mark.skipif(not tokens.available(), reason="the tokenizer files are not installed")
 @pytest.mark.parametrize("count", [3, 6])
 @pytest.mark.parametrize("card", DERIVED)
 def test_three_or_six_full_characters_fit_the_context_without_any_squeeze(card, count):

@@ -779,10 +779,10 @@ export function flagsUsed(card) {
 export const FILLABLE = ["style", "characters", "world", "entanglements", "setup"];
 
 // How much the writer may give a fill, in tokens: a card's note, and the example chapter. The same numbers as `fill_note` and `fill_chapter` in
-// pulpermill/prompts/budgets.yaml (a test keeps them equal); the backend counts exactly and refuses what is over (too_long).
+// pulpermill/prompts/budgets.yaml (a test keeps them equal); the backend refuses what is over (too_long).
 export const FILL_LIMITS = { note: 2000, chapter: 8000 };
 
-// The page has no tokenizer, so it estimates, a little high on purpose: a Latin letter costs about 0.21-0.24 tokens, a Chinese or Japanese
+// An estimate, a little high on purpose (the backend's copy is pulpermill/prompts/tokens.py): a Latin letter costs about 0.21-0.24 tokens, a Chinese or Japanese
 // character about 0.7, a Korean one about 0.6 (measured on the Gemma 3 tokenizer); any other script is guessed at 0.5.
 export function estimateTokens(text) {
   let total = 0;
