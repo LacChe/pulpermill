@@ -111,3 +111,11 @@ The current documentation is being rebuilt as a set of focused, current-state re
 ## Current-state rule
 
 The documentation describes the current implementation. When an older design note conflicts with the code, the current code and its tests are the source of truth.
+
+## License
+
+Pulpermill is licensed under the [GNU Affero General Public License, version 3](LICENSE), with one [additional attribution term](NOTICE).
+
+You may use, change and share it. If you share it, or let others use a changed version over a network, you must make your source available under the same license, mark your changes and keep the credit to this repository.
+
+The license does not cover the language model. No model is included here, and a model you add keeps its own terms (Gemma models are subject to [Google's Gemma terms](https://ai.google.dev/gemma/terms)).
