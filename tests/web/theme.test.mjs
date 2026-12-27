@@ -10,7 +10,7 @@ import { THEMES, DEFAULT_THEME, THEME_KEY, resolveTheme, readTheme, saveTheme, a
 test("a known theme stays, and anything else is the default", () => {
   for (const id of THEMES) assert.equal(resolveTheme(id), id);
   for (const odd of [undefined, null, "", "Timber", "neon", 3, {}]) assert.equal(resolveTheme(odd), DEFAULT_THEME);
-  assert.equal(DEFAULT_THEME, "timber");
+  assert.equal(DEFAULT_THEME, "pulp");
 });
 
 const memory = (start = {}) => {
@@ -92,9 +92,9 @@ test("the footer is a radio group with one button per theme, named in words, and
   assert.deepEqual(buttons.map((b) => b.dataset.themeId), THEMES);
   assert.deepEqual(buttons.map((b) => b.getAttribute("aria-label")), ["Timber", "Circuit", "Flour", "Paper", "Stone", "Pulp"]);
   for (const button of buttons) { assert.equal(button.getAttribute("role"), "radio"); assert.match(button.getAttribute("title"), /^Use the \w+ theme$/); }
-  assert.deepEqual(checked(buttons), ["timber"]);
-  assert.deepEqual(buttons.map((b) => b.getAttribute("tabindex")), ["0", "-1", "-1", "-1", "-1", "-1"]);
-  assert.equal(doc.documentElement.dataset.theme, "timber");
+  assert.deepEqual(checked(buttons), ["pulp"]);
+  assert.deepEqual(buttons.map((b) => b.getAttribute("tabindex")), ["-1", "-1", "-1", "-1", "-1", "0"]);
+  assert.equal(doc.documentElement.dataset.theme, "pulp");
 });
 
 test("the footer starts on the saved theme", () => {
@@ -115,7 +115,7 @@ test("clicking a theme puts it on the page, saves it, and moves the one tab stop
 });
 
 test("the arrow keys, Home and End move and choose, wrapping round, and other keys are left alone", () => {
-  const { group, buttons, doc, bar } = mounted();
+  const { group, buttons, doc, bar } = mounted({ [THEME_KEY]: "timber" });     // start at the first button, to walk the wrap
   const press = (key) => { const event = { key, prevented: false, preventDefault() { this.prevented = true; } }; group.fire("keydown", event); return event; };
   assert.equal(press("ArrowRight").prevented, true);
   assert.equal(bar.current(), "circuit");

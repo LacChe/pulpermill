@@ -35,7 +35,7 @@
   --backdrop: rgb(0 0 0 / 0.6);                   /* behind a question dialog */
 }
 
-/* Timber: dark oak, cream text, a river-teal accent. The default. Warm where Circuit is cool. */
+/* Timber: dark oak, cream text, a river-teal accent. Warm where Circuit is cool. */
 [data-theme="timber"] {
   color-scheme: dark;
 
@@ -153,7 +153,7 @@
   --bar-rule: 2px solid var(--line);
 }
 
-/* Pulp: a pulp magazine, which is also a pun on the name. Yellowed newsprint, thick black rules, a pulp-red accent, square
+/* Pulp: the default. A pulp magazine, which is also a pun on the name. Yellowed newsprint, thick black rules, a pulp-red accent, square
    corners, capitals for the title, and a black top bar with cream type (see the header scope below). */
 [data-theme="pulp"] {
   color-scheme: light;
