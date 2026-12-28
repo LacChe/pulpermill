@@ -1,116 +1,108 @@
 # Pulpermill
 
-Pulpermill is a browser-based story-building tool. You define a story foundation, shape the next chapter, and use a language model to help write and evolve the story while you remain in control of the project.
+<img src="docs/media/banner.png" alt="Notes become cards, a plan and printed pages, then break back into new cards: Notes, Load, Plan, Mill, Repulp." width="100%">
 
-## How it works
+<p align="center"><img src="docs/media/demo.gif" alt="A character note becomes story cards, the cards become six chapters, and the chapters feed a new cast for the next story." width="640"></p>
 
-```mermaid
-flowchart LR
-    U[User] --> C[Story cards]
-    C --> B[Browser project state]
-    B -->|request| A[Python backend]
-    A -->|prompt flow| M[Language model]
-    M -->|structured result| A
-    A -->|response| B
-    B --> R[Review and commit]
-    R --> N[Next chapter]
-    N --> B
-```
+<p align="center"><strong>Load your story cards. Plan it, mill it, then repulp it into the next one.</strong></p>
 
-The browser owns the active project. It prepares requests, applies validation, reviews model results, commits accepted changes, and saves or exports the project. The backend runs individual operations and does not serve as the permanent story database.
+<img src="docs/media/loop.png" alt="A cycle: cards go into a small machine, become chapters, and come back as changed cards." align="right" width="38%">
 
-## The user journey
+Pulpermill turns story cards into stories, and stories back into cards. Your characters don’t leave a story the way they went in. Take them into the next one, swap some cards around, and see what happens. A local LLM does the writing, one chapter at a time.
 
-```mermaid
-flowchart LR
-    P[Create or open a project] --> F[Fill and edit cards]
-    F --> G[Resolve validation issues]
-    G --> S[Start the story]
-    S --> T[Plan a chapter]
-    T --> W[Generate the chapter]
-    W --> V[Review text and changes]
-    V -->|continue| T
-    V -->|regenerate or revise| T
-    V --> E[Export]
-```
+1. **Load:** describe your style, characters, world and relationships, then set up the opening.
+2. **Plan:** shape each chapter before it’s written.
+3. **Mill:** the model writes it and tracks what changed.
+4. **Repulp:** finish the story, choose Export → Next project to keep your changed characters, swap other cards and start again.
 
-The project is built from:
+[Try it in your browser](https://lacche.github.io/pulpermill/). The demo uses a built-in mock model, so it needs no setup or GPU. Its replies are samples, not real writing.
 
-- **Style** — the intended voice and narrative qualities
-- **Characters** — the people who may participate in the story
-- **World** — places, objects, groups, rules, and terms
-- **Entanglements** — relationships and holdings
-- **Setup** — the protagonist, ordinary situation, disruption, and story length
-- **Outline** — the beat for each chapter
+<br clear="right">
 
-After the story starts, the five foundation cards are locked. The outline remains the place where upcoming chapters are shaped.
+## Inside the mill
 
-## Running on your own computer
+Here is what keeps the cycle turning.
 
-Needs Python 3.13 or newer. From the repository folder:
+### Ground it
+
+<img src="docs/media/card-to-prompt.png" alt="Values from a character card flow into the slots of a prompt." align="right" width="42%">
+
+Every chapter starts from your story cards: style, characters, world, relationships and setup. Prompt templates turn those values into clear instructions and context, so the model works from your material. Short on time? Paste in notes or a sample chapter and let the model fill a card for you.
+
+<br clear="right">
+
+### Engineer the context
+
+More context isn’t always better. Each step gets the parts it needs for its job, within a token budget. When things get tight, Pulpermill compresses the context by trimming material before the model runs.
+
+### Chain the calls
+
+<p align="center"><img src="docs/media/pipeline.png" alt="Four stations on a conveyor: Route, Plan, Generate and Finish." width="90%"></p>
+
+One giant prompt would have to do everything at once. Pulpermill splits the work into an orchestrated workflow, where code decides what runs next.
+
+- **Route** maps the arc across the remaining chapters.
+- **Plan** brainstorms three directions, and a separate judging step picks one.
+- **Generate** writes the chapter, records what happened and proposes relationship changes.
+- **Finish** updates your characters after the last chapter. Plan and Generate repeat for every chapter.
+
+Repetition control labels each chapter’s shape, so new ideas can be checked against recent ones.
+
+### Remember what happened
+
+A rivalry that thaws in one chapter should stay thawed in the next. Accepted changes become part of the story state, and later chapters are planned and written from it. Your original cards stay as they were.
+
+### Keep the model on the rails
+
+<img src="docs/media/guardrails.png" alt="One machine shapes loose text into a form, and another inspects the result." align="right" width="42%">
+
+- **Structured outputs:** grammar-constrained decoding forces JSON replies into the expected shape.
+- **Validation and retries:** a bad reply gets another try.
+- **Reference checks:** the model can only point to items it was given.
+- **LLM-as-judge:** model checks catch card problems and style mismatches.
+- **Language check:** the story should come out in the language you asked for.
+
+<br clear="right">
+
+### Stay in charge
+
+<img src="docs/media/review-and-run-all.png" alt="A person stamps a page at a desk while more pages wait behind." align="right" width="42%">
+
+Plan and write one chapter at a time, and review or redo as you go. Or press **Run all** to plan, write and save every remaining chapter without stopping. Export the finished story as Markdown, or export your cards to reuse. The app speaks English and Chinese.
+
+<br clear="right">
+
+## Run it yourself
+
+You need Python 3.13 or newer. From the repository folder:
 
 ```bash
 pip install -r pulpermill/backend/requirements.txt
-python run_local.py --fake      # canned replies: no model, no GPU
+python run_local.py --fake
 ```
 
-In a second terminal, serve the page:
+In a second terminal:
 
 ```bash
 python -m http.server 8080 --bind 127.0.0.1 -d web
 ```
 
-Open `http://127.0.0.1:8080` and enter `http://127.0.0.1:8000` in **Model connection**. The server answers only this computer. Projects saved on another copy of the page (such as the GitHub Pages one) are kept by the browser for that address: export and import them to move them.
+Open `http://127.0.0.1:8080` and enter `http://127.0.0.1:8000` under **Model connection**.
 
-For the real model, install a `llama-cpp-python` build that matches your GPU, put `mlabonne_gemma-3-27b-it-abliterated-Q6_K.gguf` in `model/`, and run `python run_local.py`. Nothing is downloaded. The model is split across two GPUs by default (`tensor_split` in `pulpermill/backend/config.py`). This has not yet been tried on local hardware.
+For real local inference, install a `llama-cpp-python` build for your GPU and put the model file in `model/`, then run `python run_local.py`. The default setup splits the model across two GPUs, and it hasn’t been tested on local hardware yet. The exact model file is named in the [Technical overview](docs/technical-overview.md), and Kaggle setup is covered in [Running and configuration](docs/running-and-configuration.md).
 
-Logs go to `output/`. The `--debug`, `--trace` and `--flow` logs hold story text. Other options: `--port` and `--token` (or `PULPERMILL_TOKEN`).
+## Under the hood
 
-## Model-assisted operations
+Your project lives in the browser. A Python backend runs one model call at a time through llama.cpp. Run logs are built in, with optional traces of every prompt and reply. Automated tests and card-filling evals help keep changes honest.
 
-Pulpermill exposes six model-call types:
-
-| Call | Purpose |
-|---|---|
-| `fill` | Fill card content from user-provided material |
-| `judge` | Evaluate card content against model-dependent rules |
-| `style_fit` | Check whether the protagonist and style fit together |
-| `plan` | Propose the next chapter beat |
-| `generate` | Write a chapter and extract its structured consequences |
-| `finish` | Update the characters after the last chapter |
-
-The browser may combine several internal prompt steps into one public operation. For example, `generate` writes the chapter, summarizes what happened, and proposes relationship changes before returning one result for review.
-
-## Repository map
-
-```text
-web/                  Browser application and project state
-pulpermill/schema/    Project and card definitions
-pulpermill/contract.py
-                      Browser/backend request boundary
-pulpermill/backend/  HTTP server, jobs, execution, and result assembly
-pulpermill/prompts/  Prompt material renderers and token budgets
-pulpermill/prompter/ Model-facing flows and prompt construction
-tests/                Automated verification
-evals/                Evaluation inputs and tooling
-```
-
-## Documentation
-
-The current documentation is being rebuilt as a set of focused, current-state references:
-
-- [User guide](docs/user-guide.md) — the complete user workflow
-- [Architecture](docs/architecture.md) — how the codebase is connected
-- [Model calls](docs/model-calls.md) — public model operations and their results
-- [Value flow](docs/value-flow.md) — how card values reach prompts and later chapters
-- [Cards and schema](docs/cards-and-schema.md) — the project data model
-- [Backend API](docs/backend-api.md) — the client/backend integration
-- [Running and configuration](docs/running-and-configuration.md) — operating the application
-- [Terminology](docs/terminology.md) — the current product vocabulary
-
-## Current-state rule
-
-The documentation describes the current implementation. When an older design note conflicts with the code, the current code and its tests are the source of truth.
+- [Technical overview](docs/technical-overview.md)
+- [User guide](docs/user-guide.md)
+- [Architecture](docs/architecture.md)
+- [Model calls](docs/model-calls.md)
+- [Value flow](docs/value-flow.md)
+- [Cards and schema](docs/cards-and-schema.md)
+- [Backend API](docs/backend-api.md)
+- [Terminology](docs/terminology.md)
 
 ## License
 
